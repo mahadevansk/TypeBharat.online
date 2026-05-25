@@ -83,7 +83,7 @@ export default function TypingTutorial() {
         </div>
       </div>
 
-      <VirtualKeyboard />
+      <VirtualKeyboard languageCode="ta" />
 
       <div className="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg">
         <h4 className="font-semibold text-blue-900 mb-2">💡 Tips:</h4>

@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Timer, RotateCcw, Trophy } from 'lucide-react';
 import { speedTestTexts } from '@languages/tamil/tamilKeyboard';
 import VirtualKeyboard from '@features/keyboard/components/VirtualKeyboard';
+import { useKeyboard } from '@features/keyboard/hooks/useKeyboard';
+import { registry } from '@languages/registry';
 
 export default function SpeedTest() {
   const [targetText, setTargetText] = useState('');
@@ -15,6 +17,8 @@ export default function SpeedTest() {
   const [errors, setErrors] = useState(0);
   const [currentKeyPress, setCurrentKeyPress] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const tamilLayout = registry.getOrThrow('ta').layout;
+  const { currentKey, handleKeyDown: keyboardKeyDown, handleKeyUp } = useKeyboard(tamilLayout);
 
   useEffect(() => {
     selectRandomText();
@@ -95,6 +99,7 @@ export default function SpeedTest() {
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     setCurrentKeyPress(e.key);
+    keyboardKeyDown(e);
     setTimeout(() => setCurrentKeyPress(''), 200);
   };
 
@@ -160,6 +165,7 @@ export default function SpeedTest() {
           value={typedText}
           onChange={handleTextChange}
           onKeyDown={handleKeyDown}
+          onKeyUp={handleKeyUp}
           disabled={!isStarted || isFinished}
           className="w-full h-32 p-4 text-xl font-tamil border-2 border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none resize-none disabled:bg-gray-100"
           placeholder={isStarted ? 'Start typing...' : 'Click "Start Test" to begin'}
@@ -209,7 +215,7 @@ export default function SpeedTest() {
         )}
       </div>
 
-      <VirtualKeyboard highlightKey={currentKeyPress} />
+      <VirtualKeyboard languageCode="ta" highlightKey={currentKey || currentKeyPress} />
     </div>
   );
 }
