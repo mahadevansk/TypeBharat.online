@@ -47,6 +47,41 @@ public class SessionsController : ControllerBase
         });
     }
 
+    /// <summary>Get all typing sessions for the authenticated user, paginated.</summary>
+    [HttpGet("user")]
+    [ProducesResponseType(typeof(PagedResult<SessionResultDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUserSessions(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var userId = GetCurrentUserId();
+        var sessions = await _sessionRepository.GetByUserIdAsync(userId);
+        var sessionList = sessions.ToList();
+
+        var items = sessionList
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(s => new SessionResultDto
+            {
+                Id = s.Id,
+                LessonId = s.LessonId,
+                LessonTitle = s.Lesson?.Title ?? string.Empty,
+                StartedAt = s.StartedAt,
+                EndedAt = s.EndedAt,
+                Wpm = s.Wpm,
+                Accuracy = s.Accuracy,
+                IsCompleted = s.IsCompleted
+            });
+
+        return Ok(new PagedResult<SessionResultDto>
+        {
+            Items = items,
+            TotalCount = sessionList.Count,
+            Page = page,
+            PageSize = pageSize
+        });
+    }
+
     /// <summary>Finish a typing session and record results.</summary>
     [HttpPost("{sessionId}/finish")]
     [ProducesResponseType(typeof(SessionResultDto), StatusCodes.Status200OK)]
