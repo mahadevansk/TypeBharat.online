@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
+import { useAuth } from '@features/auth/hooks/useAuth';
 
 interface AuthModalProps {
   onClose: () => void;
@@ -12,9 +13,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
   const [displayName, setDisplayName] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  // TODO (commit 7): replace with useAuth() from unified AuthContext
-  const signIn = async (_e: string, _p: string) => {};
-  const signUp = async (_e: string, _p: string, _d?: string) => {};
+  const { signIn, signUp } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

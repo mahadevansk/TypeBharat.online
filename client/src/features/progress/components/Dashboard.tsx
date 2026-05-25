@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { TrendingUp, Target, Award, Clock } from 'lucide-react';
 import { getUserSessions, getUserProfile, TypingSession, UserProfile } from '@shared/lib/supabase';
+import { useAuth } from '@features/auth/hooks/useAuth';
 
 export default function Dashboard() {
-  // TODO (commit 7): replace with useAuth() from unified AuthContext
-  const user = null;
+  const { user } = useAuth();
   const [sessions, setSessions] = useState<TypingSession[]>([]);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
