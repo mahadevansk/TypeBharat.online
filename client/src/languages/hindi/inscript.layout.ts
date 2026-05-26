@@ -73,6 +73,7 @@ export const hindiLanguage: LanguageDefinition = {
   name: 'Hindi',
   nativeName: 'हिंदी',
   fontFamily: "'Noto Sans Devanagari', 'Mangal', system-ui",
+  fontClass: 'font-hindi',
   layout: hindiInscriptLayout,
   speedTestTexts: [
     'हिंदी भारत की राजभाषा है',

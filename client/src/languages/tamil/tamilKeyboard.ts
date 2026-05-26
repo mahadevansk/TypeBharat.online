@@ -85,6 +85,7 @@ export const tamilLanguage: LanguageDefinition = {
   name: 'Tamil',
   nativeName: 'தமிழ்',
   fontFamily: "'Noto Sans Tamil', 'Latha', system-ui",
+  fontClass: 'font-tamil',
   layout: tamil99Layout,
   speedTestTexts: [
     'தமிழ் ஒரு பழமையான மொழி',

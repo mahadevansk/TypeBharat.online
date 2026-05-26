@@ -1,11 +1,46 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Indian Script Fonts — Google Fonts
+ * Noto Sans family ensures full Unicode coverage for all 3 target scripts.
+ * display=swap prevents invisible text during font load.
+ * ─────────────────────────────────────────────────────────────────────────── */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap');
+/* App UI font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* ── Language font classes ── */
   .font-tamil {
-    font-family: 'Noto Sans Tamil', sans-serif;
+    font-family: 'Noto Sans Tamil', 'Latha', 'TSCu_Paranar', sans-serif;
+  }
+  .font-hindi {
+    font-family: 'Noto Sans Devanagari', 'Mangal', 'Kokila', sans-serif;
+  }
+  .font-kannada {
+    font-family: 'Noto Sans Kannada', 'Tunga', 'Kedage', sans-serif;
+  }
+
+  /* ── App UI base font ── */
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  /* ── Typing textarea — ensure Indian text renders at appropriate size ── */
+  .typing-area {
+    font-size: 1.5rem;
+    line-height: 2;
+    letter-spacing: 0.025em;
+  }
+
+  /* ── Target text display — larger for readability ── */
+  .target-text {
+    font-size: 1.75rem;
+    line-height: 2.2;
+    letter-spacing: 0.025em;
   }
 }

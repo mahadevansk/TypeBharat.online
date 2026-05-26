@@ -1,5 +1,6 @@
 import React from 'react';
 import { AuthProvider } from '@features/auth/context/AuthContext';
+import { LanguageProvider } from '@features/keyboard/context/LanguageContext';
 
 /**
  * Composes all application-level React context providers.
@@ -7,12 +8,15 @@ import { AuthProvider } from '@features/auth/context/AuthContext';
  *
  * Provider order (outer → inner):
  *   AuthProvider
- *     └─ children
+ *     LanguageProvider   ← persists active language to localStorage
+ *       └─ children
  */
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
-      {children}
+      <LanguageProvider>
+        {children}
+      </LanguageProvider>
     </AuthProvider>
   );
 }

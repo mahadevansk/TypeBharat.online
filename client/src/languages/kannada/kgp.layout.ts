@@ -73,6 +73,7 @@ export const kannadaLanguage: LanguageDefinition = {
   name: 'Kannada',
   nativeName: 'ಕನ್ನಡ',
   fontFamily: "'Noto Sans Kannada', 'Tunga', system-ui",
+  fontClass: 'font-kannada',
   layout: kannadaKgpLayout,
   speedTestTexts: [
     'ಕನ್ನಡ ನಮ್ಮ ಮಾತೃಭಾಷೆ',

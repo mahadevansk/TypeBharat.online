@@ -51,8 +51,10 @@ export interface LanguageDefinition {
   name: string;
   /** Native script name */
   nativeName: string;
-  /** CSS font family to use for rendering this language */
+  /** CSS font-family string (used in inline styles) */
   fontFamily: string;
+  /** Tailwind/CSS class name for the language font (e.g. 'font-tamil') */
+  fontClass: string;
   /** The primary keyboard layout for this language */
   layout: KeyboardLayout;
   /** Speed test sample texts */
