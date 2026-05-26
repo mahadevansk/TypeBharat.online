@@ -14,6 +14,8 @@ export interface TypingSession {
   text_typed: string;
   duration_seconds: number;
   mode: string;
+  /** ISO 639-1 code of the typed language e.g. 'ta', 'hi', 'kn' */
+  language?: string;
   created_at?: string;
 }
 
