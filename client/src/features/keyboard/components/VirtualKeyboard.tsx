@@ -1,150 +1,988 @@
-import { registry } from '@languages/registry';
-import type { KeyDefinition, KeyboardLayout } from '@languages/types';
-import type { VirtualKeyboardProps } from '../types/keyboard.types';
+import React from 'react';
+import { Settings, Keyboard, Check, X, Eye, EyeOff, Sparkles } from 'lucide-react';
+import type { FingerId, KeyDefinition } from '../../typing-engine/tamil99/tamil99Constants';
+import {
+  TAMIL99_KEY_DEFINITIONS,
+  TAMIL99_SHIFT_KEYS,
+  FINGER_COLOR_MAP,
+} from '../../typing-engine/tamil99/tamil99Constants';
+import { HandVisualizer } from './HandVisualizer';
+import { OverlaidHands } from './OverlaidHands';
+import { Tamil99SvgKeyboard } from './Tamil99SvgKeyboard';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// VirtualKeyboard — generic, layout-driven visual keyboard
-//
-// Renders any language keyboard layout from the LanguageRegistry.
-// If no layout prop is provided, falls back to Tamil 99 (default language).
-//
-// Usage:
-//   <VirtualKeyboard />                          -- Tamil (default)
-//   <VirtualKeyboard layoutId="hindi-inscript" /> -- Hindi InScript
-//   <VirtualKeyboard layout={myCustomLayout} />   -- custom layout object
-// ─────────────────────────────────────────────────────────────────────────────
+export type HandsDisplayMode = 'overlay' | 'below' | 'off';
+export type ActiveKeyColor = 'cyan' | 'orange';
+export type KeyboardStyle = 'svg' | 'classic';
 
-interface Props extends Partial<VirtualKeyboardProps> {
-  /** Alternative to passing layout directly: resolve from registry by ID */
-  layoutId?: string;
-  /** ISO language code to resolve from registry (e.g. "hi", "kn") */
+export interface VirtualKeyboardProps {
+  /** The key to highlight as next expected action. Can be code ('KeyH'), char ('h'), base Tamil ('க'), or shift Tamil ('ஸ') */
+  highlightKey?: string;
+  /** Active pressed physical key codes */
+  activeKeys?: string[];
+  /** Whether to show hands guidance */
+  showHands?: boolean;
+  showShift?: boolean;
+  /** Explicit active finger override from guidance */
+  activeFinger?: FingerId | null;
+  /** Explicit requiresShift override from guidance */
+  requiresShift?: boolean;
+  /** Custom font family for Tamil glyphs */
+  fontFamily?: string;
+  className?: string;
   languageCode?: string;
+  layout?: unknown;
 }
 
-function resolveLayout(props: Props): { layout: KeyboardLayout; fontFamily: string } {
-  // 1. Explicit layout prop takes priority
-  if (props.layout) {
-    const lang = registry.get(props.layout.language);
-    return { layout: props.layout, fontFamily: props.fontFamily ?? lang?.fontFamily ?? 'system-ui' };
-  }
-  // 2. Resolve by layout ID
-  if (props.layoutId) {
-    for (const lang of registry.getAll()) {
-      if (lang.layout.id === props.layoutId) {
-        return { layout: lang.layout, fontFamily: props.fontFamily ?? lang.fontFamily };
-      }
-    }
-  }
-  // 3. Resolve by language code
-  if (props.languageCode) {
-    const lang = registry.get(props.languageCode);
-    if (lang) return { layout: lang.layout, fontFamily: props.fontFamily ?? lang.fontFamily };
-  }
-  // 4. Default: Tamil
-  const tamil = registry.get('ta');
-  if (tamil) return { layout: tamil.layout, fontFamily: tamil.fontFamily };
-  throw new Error('[VirtualKeyboard] No languages registered. Did you import @languages/index?');
+interface SpecialKey {
+  code: string;
+  label: string;
+  widthClass: string;
 }
 
-// ─── Key Cell ─────────────────────────────────────────────────────────────────
-
-function KeyCell({
-  definition,
-  isHighlighted,
-  showShift,
-  fontFamily,
-}: {
-  definition: KeyDefinition;
-  isHighlighted: boolean;
-  showShift: boolean;
-  fontFamily: string;
-}) {
-  const displayChar = showShift && definition.shift ? definition.shift : definition.normal;
-
-  return (
-    <div
-      className={`
-        flex flex-col items-center justify-center
-        min-w-[3rem] h-14 rounded-lg border-2
-        transition-all duration-200 select-none
-        ${isHighlighted
-          ? 'bg-orange-500 border-orange-600 text-white scale-105 shadow-lg'
-          : 'bg-white border-gray-300 text-gray-800 hover:border-orange-300 hover:bg-orange-50'
-        }
-      `}
-    >
-      <span className="text-xs uppercase text-gray-400 leading-none">{definition.key}</span>
-      <span
-        className="text-xl font-semibold leading-tight"
-        style={{ fontFamily }}
-      >
-        {displayChar}
-      </span>
-      {definition.shift && !showShift && (
-        <span className="text-xs leading-none" style={{ fontFamily, color: '#aaa' }}>
-          {definition.shift}
-        </span>
-      )}
-    </div>
-  );
-}
-
-// ─── VirtualKeyboard ──────────────────────────────────────────────────────────
-
-export default function VirtualKeyboard({
-  layout: layoutProp,
-  layoutId,
-  languageCode,
+export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
   highlightKey = '',
-  showShift = false,
-  fontFamily: fontFamilyProp,
-}: Props) {
-  const { layout, fontFamily } = resolveLayout({
-    layout: layoutProp,
-    layoutId,
-    languageCode,
-    fontFamily: fontFamilyProp,
+  activeKeys = [],
+  showHands = true,
+  showShift: showShiftProp = false,
+  activeFinger: activeFingerProp,
+  requiresShift: requiresShiftProp,
+  fontFamily = "'Noto Sans Tamil', 'Latha', system-ui",
+  className = '',
+}) => {
+  // Settings state (persisted in localStorage)
+  const [handsMode, setHandsMode] = React.useState<HandsDisplayMode>(() => {
+    try {
+      const saved = localStorage.getItem('ti_hands_mode');
+      if (saved === 'overlay' || saved === 'below' || saved === 'off') return saved;
+    } catch {
+      // ignore
+    }
+    return 'overlay';
   });
 
-  const renderRow = (row: KeyDefinition[], rowIndex: number) => {
-    const offsets = ['ml-0', 'ml-8', 'ml-16'];
+  const [handOpacity, setHandOpacity] = React.useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('ti_hand_opacity');
+      if (saved) return Number(saved);
+    } catch {
+      // ignore
+    }
+    return 0.82;
+  });
+
+  const [enableAnimation, setEnableAnimation] = React.useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('ti_hand_animation');
+      if (saved !== null) return saved === 'true';
+    } catch {
+      // ignore
+    }
+    return true;
+  });
+
+  const [showFingerPrompt, setShowFingerPrompt] = React.useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('ti_show_finger_prompt');
+      if (saved !== null) return saved === 'true';
+    } catch {
+      // ignore
+    }
+    return true;
+  });
+
+  const [showColorLegend, setShowColorLegend] = React.useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('ti_show_color_legend');
+      if (saved !== null) return saved === 'true';
+    } catch {
+      // ignore
+    }
+    return false;
+  });
+
+  const [keyColor, setKeyColor] = React.useState<ActiveKeyColor>(() => {
+    try {
+      const saved = localStorage.getItem('ti_key_color');
+      if (saved === 'cyan' || saved === 'orange') return saved;
+    } catch {
+      // ignore
+    }
+    return 'cyan';
+  });
+
+  const [keyboardStyle, setKeyboardStyle] = React.useState<KeyboardStyle>(() => {
+    try {
+      const saved = localStorage.getItem('ti_keyboard_style');
+      if (saved === 'svg' || saved === 'classic') return saved;
+    } catch {
+      // ignore
+    }
+    return 'svg';
+  });
+
+  const [showSettingsModal, setShowSettingsModal] = React.useState(false);
+
+  const saveKeyboardStyle = (style: KeyboardStyle) => {
+    setKeyboardStyle(style);
+    try {
+      localStorage.setItem('ti_keyboard_style', style);
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveHandsMode = (mode: HandsDisplayMode) => {
+    setHandsMode(mode);
+    try {
+      localStorage.setItem('ti_hands_mode', mode);
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveHandOpacity = (op: number) => {
+    setHandOpacity(op);
+    try {
+      localStorage.setItem('ti_hand_opacity', String(op));
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveEnableAnimation = (anim: boolean) => {
+    setEnableAnimation(anim);
+    try {
+      localStorage.setItem('ti_hand_animation', String(anim));
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveShowFingerPrompt = (show: boolean) => {
+    setShowFingerPrompt(show);
+    try {
+      localStorage.setItem('ti_show_finger_prompt', String(show));
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveShowColorLegend = (show: boolean) => {
+    setShowColorLegend(show);
+    try {
+      localStorage.setItem('ti_show_color_legend', String(show));
+    } catch {
+      // ignore
+    }
+  };
+
+  const saveKeyColor = (color: ActiveKeyColor) => {
+    setKeyColor(color);
+    try {
+      localStorage.setItem('ti_key_color', color);
+    } catch {
+      // ignore
+    }
+  };
+
+  const isSpaceTarget = highlightKey === ' ' || highlightKey.toLowerCase() === 'space';
+
+  // Identify targeted key definition
+  const targetDef = React.useMemo<KeyDefinition | undefined>(() => {
+    if (!highlightKey || isSpaceTarget) return undefined;
+    const clean = highlightKey.trim();
+    if (!clean) return undefined;
+
+    return TAMIL99_KEY_DEFINITIONS.find((k) => {
+      return (
+        k.code.toLowerCase() === clean.toLowerCase() ||
+        k.charKey.toLowerCase() === clean.toLowerCase() ||
+        k.base === clean ||
+        k.shift === clean
+      );
+    });
+  }, [highlightKey, isSpaceTarget]);
+
+  // Check if Shift is required for target
+  const requiresShift = React.useMemo(() => {
+    if (requiresShiftProp !== undefined) return requiresShiftProp;
+    if (showShiftProp) return true;
+    if (!targetDef || !highlightKey) return false;
+    if (targetDef.shift === highlightKey) return true;
+    if (Object.keys(TAMIL99_SHIFT_KEYS).includes(targetDef.code) && targetDef.shift === highlightKey) {
+      return true;
+    }
+    return false;
+  }, [targetDef, highlightKey, requiresShiftProp, showShiftProp]);
+
+  // Derive active finger
+  const activeFinger: FingerId | null =
+    activeFingerProp !== undefined
+      ? activeFingerProp
+      : isSpaceTarget
+      ? 'thumb'
+      : targetDef
+      ? targetDef.finger
+      : null;
+
+  // Filter keys by row
+  const row0 = React.useMemo(() => TAMIL99_KEY_DEFINITIONS.filter((k) => k.row === 0), []);
+  const row1 = React.useMemo(() => TAMIL99_KEY_DEFINITIONS.filter((k) => k.row === 1), []);
+  const row2 = React.useMemo(() => TAMIL99_KEY_DEFINITIONS.filter((k) => k.row === 2), []);
+  const row3 = React.useMemo(() => TAMIL99_KEY_DEFINITIONS.filter((k) => k.row === 3), []);
+
+  // Measure dynamic horizontal position of the targeted key for the light beam
+  const keyboardContainerRef = React.useRef<HTMLDivElement>(null);
+  const [beamMetrics, setBeamMetrics] = React.useState<{ left: number; width: number } | null>(null);
+
+  React.useEffect(() => {
+    const updateBeam = () => {
+      if (!keyboardContainerRef.current) return;
+      const targetId = isSpaceTarget ? 'key-Space' : targetDef ? `key-${targetDef.code}` : null;
+      if (!targetId) {
+        setBeamMetrics(null);
+        return;
+      }
+
+      const keyEl =
+        document.getElementById(targetId) ||
+        (isSpaceTarget
+          ? document.querySelector('[data-key="Space"]')
+          : targetDef
+          ? document.querySelector(`[data-key="${targetDef.code}"]`)
+          : null);
+      if (!keyEl) {
+        setBeamMetrics(null);
+        return;
+      }
+
+      const containerRect = keyboardContainerRef.current.getBoundingClientRect();
+      const keyRect = keyEl.getBoundingClientRect();
+
+      const left = keyRect.left - containerRect.left;
+      const width = keyRect.width;
+
+      setBeamMetrics({ left, width });
+    };
+
+    updateBeam();
+    window.addEventListener('resize', updateBeam);
+    const timer = setTimeout(updateBeam, 60);
+
+    return () => {
+      window.removeEventListener('resize', updateBeam);
+      clearTimeout(timer);
+    };
+  }, [targetDef, isSpaceTarget]);
+
+  // Display label for target glyph in the top prompt badge
+  const targetDisplayGlyph = isSpaceTarget
+    ? 'Space (வெற்றிடம்)'
+    : targetDef
+    ? requiresShift && targetDef.shift
+      ? targetDef.shift
+      : targetDef.code === 'KeyF'
+      ? '\u25CC\u0BCD'
+      : targetDef.base
+    : highlightKey;
+
+  // Key styling classes based on active state and color theme
+  const getTargetKeyStyle = () => {
+    if (keyColor === 'cyan') {
+      return 'bg-[#0284c7] border-2 border-[#0369a1] text-white shadow-lg shadow-sky-500/40 scale-105 z-20';
+    }
+    return 'bg-[#f97316] border-2 border-[#ea580c] text-white shadow-lg shadow-orange-500/40 scale-105 z-20';
+  };
+
+  const isLeftHalf = React.useMemo(() => {
+    if (!beamMetrics || !keyboardContainerRef.current) return true;
+    return beamMetrics.left < keyboardContainerRef.current.clientWidth / 2;
+  }, [beamMetrics]);
+
+  const renderKey = (def: KeyDefinition) => {
+    const isTarget = targetDef?.code === def.code;
+    const isPressed = activeKeys.includes(def.code);
+
+    let displayBase = def.base;
+    if (def.code === 'KeyF') {
+      displayBase = '\u25CC\u0BCD'; // Dotted circle with virama: ◌்
+    }
+
     return (
       <div
-        key={rowIndex}
-        className={`flex justify-center gap-2 ${offsets[rowIndex] ?? ''}`}
+        key={def.code}
+        id={`key-${def.code}`}
+        className={`
+          relative flex flex-col justify-between p-1.5 sm:p-2 rounded-xl select-none
+          w-11 sm:w-14 h-14 sm:h-16 flex-1 min-w-[2.6rem] sm:min-w-[3.2rem] transition-all duration-150 z-10
+          ${
+            isTarget
+              ? getTargetKeyStyle()
+              : isPressed
+              ? 'bg-[#0284c7] border-2 border-[#0369a1] text-white shadow-inner scale-95 z-20'
+              : 'bg-white border border-[#d8e0e8] text-slate-800 shadow-[0_2px_0_#cbd5e1] hover:border-slate-300'
+          }
+        `}
       >
-        {row.map((keyDef) => {
-          const isHighlighted =
-            highlightKey?.toLowerCase() === keyDef.key.toLowerCase() ||
-            highlightKey === keyDef.normal ||
-            (showShift && highlightKey === keyDef.shift);
-          return (
-            <KeyCell
-              key={keyDef.key}
-              definition={keyDef}
-              isHighlighted={isHighlighted}
-              showShift={showShift}
-              fontFamily={fontFamily}
-            />
-          );
-        })}
+        {/* Top bar: Physical key identifier (left) and Shift symbol (right) */}
+        <div className="flex justify-between items-start w-full leading-none">
+          <span
+            className={`text-[10px] sm:text-xs font-bold font-sans uppercase ${
+              isTarget || isPressed ? 'text-sky-100' : 'text-slate-400'
+            }`}
+          >
+            {def.charKey}
+          </span>
+          {def.shift && (
+            <span
+              className={`text-[11px] sm:text-xs font-bold leading-none ${
+                isTarget || isPressed
+                  ? 'text-yellow-200'
+                  : 'text-[#ea580c]'
+              }`}
+              style={{ fontFamily: def.row === 0 ? 'inherit' : fontFamily }}
+              title={`Shift + ${def.charKey}`}
+            >
+              {def.shift}
+            </span>
+          )}
+        </div>
+
+        {/* Center: Large bold Tamil base character */}
+        <div className="flex items-center justify-center my-auto">
+          <span
+            className={`text-lg sm:text-2xl font-bold leading-none ${
+              isTarget || isPressed ? 'text-white' : 'text-slate-900'
+            }`}
+            style={{ fontFamily: def.row === 0 && def.code !== 'Backquote' ? 'inherit' : fontFamily }}
+          >
+            {displayBase}
+          </span>
+        </div>
+      </div>
+    );
+  };
+
+  const renderSpecialKey = (key: SpecialKey) => {
+    const isTarget = requiresShift && (key.code === 'ShiftLeft' || key.code === 'ShiftRight');
+    const isPressed = activeKeys.includes(key.code);
+
+    return (
+      <div
+        key={key.code}
+        id={`key-${key.code}`}
+        className={`
+          relative z-10 flex items-center justify-center rounded-xl select-none h-14 sm:h-16
+          ${key.widthClass} transition-all duration-150 p-1
+          ${
+            isTarget
+              ? getTargetKeyStyle()
+              : isPressed
+              ? 'bg-slate-300 border border-slate-400 text-slate-900 shadow-inner scale-95 z-20'
+              : 'bg-[#f1f5f9] border border-[#cbd5e1] text-slate-600 shadow-[0_2px_0_#94a3b8]'
+          }
+        `}
+      >
+        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">{key.label}</span>
       </div>
     );
   };
 
   return (
-    <div className="bg-gray-50 p-6 rounded-xl shadow-inner border border-gray-200">
-      <div className="max-w-4xl mx-auto space-y-2">
-        {layout.rows.map((row, i) => renderRow(row, i))}
-        <div className="flex justify-center mt-4">
-          <div className="w-64 h-14 bg-white border-2 border-gray-300 rounded-lg flex items-center justify-center text-gray-500 font-medium select-none">
-            Space Bar
-          </div>
+    <div className={`flex flex-col items-center w-full ${className}`}>
+      {/* ══════════════════════════════════════════════════════════════════
+          TOP TARGET PROMPT BANNER & BEAM
+          ══════════════════════════════════════════════════════════════════ */}
+      <div className="w-full max-w-4xl relative mb-2">
+        <div className="w-full h-16 bg-[#e0f2fe]/70 border border-sky-200/80 rounded-2xl flex items-center px-4 overflow-hidden shadow-sm relative">
+          {beamMetrics && (
+            <div
+              className={`absolute flex items-center gap-2.5 transition-all duration-200 ${
+                isLeftHalf ? 'flex-row' : 'flex-row-reverse'
+              }`}
+              style={{
+                left: isLeftHalf
+                  ? `${beamMetrics.left}px`
+                  : `${beamMetrics.left + beamMetrics.width}px`,
+                transform: isLeftHalf ? 'none' : 'translateX(-100%)',
+              }}
+            >
+              {/* Target Key Pill Button */}
+              <div
+                className={`flex items-center justify-center min-w-[2.8rem] px-3.5 py-1.5 rounded-xl shadow-md border ${
+                  keyColor === 'cyan'
+                    ? 'bg-[#0284c7] border-sky-400 text-white'
+                    : 'bg-[#f97316] border-orange-400 text-white'
+                }`}
+              >
+                <span className="text-xl font-bold font-tamil leading-none">
+                  {targetDisplayGlyph}
+                </span>
+                {targetDef?.charKey && !isSpaceTarget && (
+                  <span className="text-xs uppercase font-mono font-bold ml-1.5 opacity-90">
+                    ({targetDef.charKey})
+                  </span>
+                )}
+              </div>
+
+              {/* Speech Bubble Badge with Arrow: "Start Typing!" */}
+              <div
+                className={`relative flex items-center px-4 py-2 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md whitespace-nowrap ${
+                  keyColor === 'cyan' ? 'bg-[#0284c7]' : 'bg-[#f97316]'
+                }`}
+              >
+                {/* Speech bubble pointer arrow */}
+                <div
+                  className={`absolute top-1/2 -translate-y-1/2 w-0 h-0 border-y-4 border-y-transparent ${
+                    isLeftHalf
+                      ? '-left-1.5 border-r-[6px]'
+                      : '-right-1.5 border-l-[6px]'
+                  }`}
+                  style={
+                    isLeftHalf
+                      ? { borderRightColor: keyColor === 'cyan' ? '#0284c7' : '#f97316' }
+                      : { borderLeftColor: keyColor === 'cyan' ? '#0284c7' : '#f97316' }
+                  }
+                />
+                <span>Start Typing! (தட்டச்சு செய்க!)</span>
+              </div>
+            </div>
+          )}
+
+          {!beamMetrics && (
+            <div className="flex items-center justify-center w-full text-xs font-semibold text-sky-800">
+              <span>விசைப்பலகையைத் தொடங்கி தட்டச்சு செய்யவும் (Press the highlighted key to begin)</span>
+            </div>
+          )}
         </div>
       </div>
-      <div className="text-center mt-4 text-sm text-gray-500">
-        {layout.name} Keyboard Layout
+
+      {/* ══════════════════════════════════════════════════════════════════
+          KEYBOARD CHASSIS CONTAINER
+          ══════════════════════════════════════════════════════════════════ */}
+      <div
+        ref={keyboardContainerRef}
+        className="relative w-full max-w-4xl p-5 sm:p-7 bg-[#dbe1e8] rounded-[28px] border border-[#c5cdd8] shadow-xl overflow-hidden"
+      >
+        {/* Top Keyboard Header & Settings Bar */}
+        <div className="flex justify-between items-center mb-3 px-1 relative z-10">
+          <div className="flex items-center gap-2">
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-bold text-slate-700 text-xs sm:text-sm">
+              தமிழ்99 (Tamil99 INFITT Standard)
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Quick Keyboard Style Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                const nextStyle: KeyboardStyle = keyboardStyle === 'svg' ? 'classic' : 'svg';
+                saveKeyboardStyle(nextStyle);
+              }}
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 bg-white/80 hover:bg-white text-slate-700 text-xs font-medium rounded-lg border border-slate-300 shadow-sm transition-all"
+              title="Toggle Keyboard Style (Rainbow Vector / Classic Tiles)"
+            >
+              <span>{keyboardStyle === 'svg' ? '🌈 Vector' : '⌨️ Classic'}</span>
+            </button>
+
+            {/* Quick Hands Mode Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                const nextMode: HandsDisplayMode =
+                  handsMode === 'overlay' ? 'below' : handsMode === 'below' ? 'off' : 'overlay';
+                saveHandsMode(nextMode);
+              }}
+              className="flex items-center gap-1.5 px-2.5 py-1 bg-white/80 hover:bg-white text-slate-700 text-xs font-medium rounded-lg border border-slate-300 shadow-sm transition-all"
+              title="Toggle hand guidance mode (Underlay / Below / Off)"
+            >
+              {handsMode === 'off' ? <EyeOff size={13} className="text-slate-400" /> : <Eye size={13} className="text-sky-600" />}
+              <span className="hidden sm:inline">Hands:</span>
+              <span className="font-bold text-slate-800">
+                {handsMode === 'overlay' ? 'Underlay' : handsMode === 'below' ? 'Below' : 'Off'}
+              </span>
+            </button>
+
+            {/* Keyboard Settings Button */}
+            <button
+              type="button"
+              onClick={() => setShowSettingsModal((prev) => !prev)}
+              className="flex items-center gap-1.5 px-3 py-1 bg-white/80 hover:bg-white text-slate-700 text-xs font-bold rounded-lg border border-slate-300 shadow-sm transition-all"
+              title="Configure keyboard display and hand visualizer"
+            >
+              <Settings size={13} className="text-slate-500" />
+              <span>Settings</span>
+              <Keyboard size={13} className="text-slate-500" />
+            </button>
+          </div>
+        </div>
+
+        {/* Vertical Light Highlight Beam (Projects through target key column) */}
+        {beamMetrics && (
+          <div
+            className="absolute top-0 bottom-0 pointer-events-none bg-sky-400/20 border-x border-sky-400/35 transition-all duration-200 z-10"
+            style={{
+              left: `${beamMetrics.left}px`,
+              width: `${beamMetrics.width}px`,
+            }}
+          />
+        )}
+
+        {/* Keyboard Body: Rainbow SVG Vector (Open Source Geometry) or Classic HTML Tiles */}
+        {keyboardStyle === 'svg' ? (
+          <Tamil99SvgKeyboard
+            highlightKey={highlightKey}
+            activeKeys={activeKeys}
+            requiresShift={requiresShift}
+            activeFinger={activeFinger}
+            showHands={showHands}
+            handsMode={handsMode}
+            enableAnimation={enableAnimation}
+            accentColor={keyColor}
+          />
+        ) : (
+          <>
+            {/* 5-Row Keycaps Grid */}
+            <div className="flex flex-col gap-2 relative z-10">
+              {/* Row 0: `~, 1-0, -, =, BACKSPACE */}
+              <div className="flex justify-center gap-1.5 sm:gap-2 w-full">
+                {row0.map(renderKey)}
+                {renderSpecialKey({
+                  code: 'Backspace',
+                  label: 'BACKSPACE',
+                  widthClass: 'w-24 sm:w-28 flex-[1.4]',
+                })}
+              </div>
+
+              {/* Row 1: TAB, QWERTY, [, ], \ */}
+              <div className="flex justify-center gap-1.5 sm:gap-2 w-full">
+                {renderSpecialKey({
+                  code: 'Tab',
+                  label: 'TAB',
+                  widthClass: 'w-16 sm:w-20 flex-[1.2]',
+                })}
+                {row1.map(renderKey)}
+              </div>
+
+              {/* Row 2: CAPS, ASDFGHJKL;', ENTER */}
+              <div className="flex justify-center gap-1.5 sm:gap-2 w-full">
+                {renderSpecialKey({
+                  code: 'CapsLock',
+                  label: 'CAPS',
+                  widthClass: 'w-18 sm:w-24 flex-[1.5]',
+                })}
+                {row2.map(renderKey)}
+                {renderSpecialKey({
+                  code: 'Enter',
+                  label: 'ENTER',
+                  widthClass: 'w-20 sm:w-28 flex-[1.8]',
+                })}
+              </div>
+
+              {/* Row 3: SHIFT (left), ZXCVBNM,./, SHIFT (right) */}
+              <div className="flex justify-center gap-1.5 sm:gap-2 w-full">
+                {renderSpecialKey({
+                  code: 'ShiftLeft',
+                  label: 'SHIFT',
+                  widthClass: 'w-24 sm:w-32 flex-[2.2]',
+                })}
+                {row3.map(renderKey)}
+                {renderSpecialKey({
+                  code: 'ShiftRight',
+                  label: 'SHIFT',
+                  widthClass: 'w-24 sm:w-32 flex-[2.2]',
+                })}
+              </div>
+
+              {/* Row 4: Controls (Ctrl, Alt, Space Bar, Alt, Ctrl) */}
+              <div className="flex justify-center items-center gap-2 sm:gap-3 w-full mt-1">
+                <span className="text-xs sm:text-sm font-semibold text-slate-400 select-none px-1">Ctrl</span>
+                <span className="text-xs sm:text-sm font-semibold text-slate-400 select-none px-1">Alt</span>
+                <div
+                  id="key-Space"
+                  className={`
+                    h-12 sm:h-14 flex-1 max-w-xl mx-2 sm:mx-3 rounded-xl border flex items-center justify-center select-none transition-all z-10
+                    ${
+                      isSpaceTarget
+                        ? getTargetKeyStyle()
+                        : activeKeys.includes('Space')
+                        ? 'bg-[#0284c7] border-2 border-[#0369a1] text-white shadow-inner scale-98 z-20'
+                        : 'bg-white border-[#d8e0e8] text-slate-600 shadow-[0_2px_0_#cbd5e1] hover:border-slate-300'
+                    }
+                  `}
+                >
+                  <span className="font-medium text-xs sm:text-sm">
+                    Space Bar (வெற்றிடம்)
+                  </span>
+                </div>
+                <span className="text-xs sm:text-sm font-semibold text-slate-400 select-none px-1">Alt</span>
+                <span className="text-xs sm:text-sm font-semibold text-slate-400 select-none px-1">Ctrl</span>
+              </div>
+            </div>
+
+            {/* INTEGRATED HAND GUIDANCE (Underlay Mode for Classic) */}
+            {showHands && handsMode === 'overlay' && (
+              <OverlaidHands
+                highlightKey={highlightKey}
+                activeKeys={activeKeys}
+                activeFinger={activeFinger}
+                requiresShift={requiresShift}
+                enableAnimation={enableAnimation}
+                accentColor={keyColor}
+                opacity={handOpacity}
+              />
+            )}
+          </>
+        )}
+
+        {/* Keyboard Chassis Legend Footer */}
+        <div className="flex flex-wrap items-center justify-between text-xs text-slate-600 mt-4 pt-3 border-t border-slate-300/80 px-1 gap-2 relative z-10">
+          <div className="flex items-center gap-4 font-medium">
+            <span className="flex items-center gap-1.5">
+              <span className={`w-3 h-3 rounded-full ${keyColor === 'cyan' ? 'bg-[#0284c7]' : 'bg-[#f97316]'}`} />
+              அடுத்த விசை (Next key)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full bg-[#ea580c]" />
+              Shift விசை (Shift required)
+            </span>
+          </div>
+
+          <div className="text-[11px] text-slate-500 font-medium">
+            {handsMode === 'overlay' ? '✋ Integrated Hand Guidance' : handsMode === 'below' ? '📋 Separate Hand Card' : '🚫 Hand Guidance Off'}
+          </div>
+        </div>
+
+        {/* Optional Finger Hint Prompt Bar (Rule 7) */}
+        {showFingerPrompt && activeFinger && (
+          <div className="mt-2 py-1.5 px-3 bg-white/70 backdrop-blur-sm rounded-xl border border-slate-200/80 flex items-center justify-between text-xs text-slate-700 relative z-10">
+            <div className="flex items-center gap-2">
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${
+                  keyColor === 'cyan' ? 'bg-sky-500' : 'bg-orange-500'
+                }`}
+              />
+              <span className="font-semibold text-slate-600">பரிந்துரைக்கப்பட்ட விரல்:</span>
+              <span className="font-bold text-slate-900">
+                {FINGER_COLOR_MAP[activeFinger]?.name ?? activeFinger}
+              </span>
+            </div>
+            {targetDef && (
+              <span className="text-[11px] text-slate-500">
+                {targetDef.charKey.toUpperCase()} விசைக்கு
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Optional 10-Finger Placement Color Legend (Rule 7) */}
+        {showColorLegend && (
+          <div className="mt-3 pt-3 border-t border-slate-200/80 relative z-10">
+            <div className="text-[11px] font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
+              கை விரல் வண்ண வழிகாட்டி (Finger Zones Legend)
+            </div>
+            <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5 text-[10px]">
+              {(
+                [
+                  'left-pinky',
+                  'left-ring',
+                  'left-middle',
+                  'left-index',
+                  'thumb',
+                  'right-index',
+                  'right-middle',
+                  'right-ring',
+                  'right-pinky',
+                ] as FingerId[]
+              ).map((f) => {
+                const meta = FINGER_COLOR_MAP[f];
+                const isActive = activeFinger === f;
+                return (
+                  <div
+                    key={f}
+                    className={`flex flex-col items-center p-1 rounded-lg border text-center transition-all ${
+                      meta.bg
+                    } ${meta.border} ${
+                      isActive ? 'ring-2 ring-sky-500 font-bold scale-105' : 'opacity-85'
+                    }`}
+                  >
+                    <span className={`leading-tight ${meta.text}`}>{meta.name}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ══════════════════════════════════════════════════════════════════
+            KEYBOARD SETTINGS MODAL / POPOVER
+            ══════════════════════════════════════════════════════════════════ */}
+        {showSettingsModal && (
+          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm z-30 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full space-y-5 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Settings size={18} className="text-sky-600" />
+                  <h3 className="font-bold text-slate-800 text-base">விசைப்பலகை அமைப்புகள் (Keyboard Settings)</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowSettingsModal(false)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Setting 0: Keyboard Style */}
+              <div>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                  விசைப்பலகை பாணி (Keyboard Style)
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => saveKeyboardStyle('svg')}
+                    className={`flex flex-col items-center p-3 rounded-xl border text-xs font-bold transition-all ${
+                      keyboardStyle === 'svg'
+                        ? 'border-sky-500 bg-sky-50 text-sky-700 shadow-sm'
+                        : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                    }`}
+                  >
+                    <span>🌈 Rainbow Vector</span>
+                    <span className="text-[10px] text-sky-600 font-normal mt-0.5">1:1 Open-Source Hand Alignment</span>
+                    {keyboardStyle === 'svg' && <Check size={14} className="mt-1 text-sky-600" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => saveKeyboardStyle('classic')}
+                    className={`flex flex-col items-center p-3 rounded-xl border text-xs font-bold transition-all ${
+                      keyboardStyle === 'classic'
+                        ? 'border-sky-500 bg-sky-50 text-sky-700 shadow-sm'
+                        : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                    }`}
+                  >
+                    <span>⌨️ Classic Tiles</span>
+                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">Original HTML Layout</span>
+                    {keyboardStyle === 'classic' && <Check size={14} className="mt-1 text-sky-600" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Setting 1: Hands Display Mode */}
+              <div>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                  கை வழிகாட்டுதல் முறை (Hands Display Mode)
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => saveHandsMode('overlay')}
+                    className={`flex flex-col items-center p-3 rounded-xl border text-xs font-bold transition-all ${
+                      handsMode === 'overlay'
+                        ? 'border-sky-500 bg-sky-50 text-sky-700 shadow-sm'
+                        : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                    }`}
+                  >
+                    <span>✋ Underlay</span>
+                    <span className="text-[10px] text-sky-600 font-normal mt-0.5">(Behind keys)</span>
+                    {handsMode === 'overlay' && <Check size={14} className="mt-1 text-sky-600" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => saveHandsMode('below')}
+                    className={`flex flex-col items-center p-3 rounded-xl border text-xs font-bold transition-all ${
+                      handsMode === 'below'
+                        ? 'border-sky-500 bg-sky-50 text-sky-700 shadow-sm'
+                        : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                    }`}
+                  >
+                    <span>📋 Hands Below</span>
+                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">(Separate Card)</span>
+                    {handsMode === 'below' && <Check size={14} className="mt-1 text-sky-600" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => saveHandsMode('off')}
+                    className={`flex flex-col items-center p-3 rounded-xl border text-xs font-bold transition-all ${
+                      handsMode === 'off'
+                        ? 'border-sky-500 bg-sky-50 text-sky-700 shadow-sm'
+                        : 'border-slate-200 hover:border-slate-300 text-slate-600'
+                    }`}
+                  >
+                    <span>🚫 Off</span>
+                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">(Hidden)</span>
+                    {handsMode === 'off' && <Check size={14} className="mt-1 text-sky-600" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Setting 2: Hand Animation */}
+              <div>
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                  அனிமேஷன் இயக்கம் (Hand Animation)
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => saveEnableAnimation(true)}
+                    className={`flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all ${
+                      enableAnimation
+                        ? 'border-sky-500 bg-sky-50 text-sky-800 shadow-sm'
+                        : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Sparkles size={14} className="text-sky-600" />
+                      <span>இயக்கு (Smooth)</span>
+                    </div>
+                    {enableAnimation && <Check size={14} className="text-sky-600" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => saveEnableAnimation(false)}
+                    className={`flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all ${
+                      !enableAnimation
+                        ? 'border-sky-500 bg-sky-50 text-sky-800 shadow-sm'
+                        : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <span>நிறுத்து (Instant)</span>
+                    {!enableAnimation && <Check size={14} className="text-sky-600" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Setting 3: Hand Opacity (when underlaid) */}
+              {handsMode === 'overlay' && (
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                      கை ஒளி ஊடுருவல் (Hand Opacity)
+                    </label>
+                    <span className="text-xs font-bold text-sky-600">{Math.round(handOpacity * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.3"
+                    max="1.0"
+                    step="0.05"
+                    value={handOpacity}
+                    onChange={(e) => saveHandOpacity(parseFloat(e.target.value))}
+                    className="w-full accent-sky-600"
+                  />
+                  <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                    <span>Subtle (40%)</span>
+                    <span>Balanced (80%)</span>
+                    <span>Solid (100%)</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Setting 4: Toggle Finger Prompt & Color Legend */}
+              <div className="space-y-2 pt-1 border-t border-slate-100">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+                  கூடுதல் வழிகாட்டிகள் (Additional Guidance)
+                </label>
+
+                <label className="flex items-center justify-between p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <span className="text-xs font-medium text-slate-700">பரிந்துரைக்கப்பட்ட விரல் தகவல் (Finger Hint Bar)</span>
+                  <input
+                    type="checkbox"
+                    checked={showFingerPrompt}
+                    onChange={(e) => saveShowFingerPrompt(e.target.checked)}
+                    className="rounded text-sky-600 focus:ring-sky-500 w-4 h-4"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <span className="text-xs font-medium text-slate-700">விரல் மண்டல வண்ண வழிகாட்டி (Finger Zones Legend)</span>
+                  <input
+                    type="checkbox"
+                    checked={showColorLegend}
+                    onChange={(e) => saveShowColorLegend(e.target.checked)}
+                    className="rounded text-sky-600 focus:ring-sky-500 w-4 h-4"
+                  />
+                </label>
+              </div>
+
+              {/* Setting 5: Active Key Theme */}
+              <div className="pt-1 border-t border-slate-100">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
+                  அடுத்த விசை நிறம் (Active Key Theme)
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => saveKeyColor('cyan')}
+                    className={`flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all ${
+                      keyColor === 'cyan'
+                        ? 'border-sky-500 bg-sky-50 text-sky-800 shadow-sm'
+                        : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-full bg-[#0284c7] shadow-sm" />
+                      <span>Sky Blue</span>
+                    </div>
+                    {keyColor === 'cyan' && <Check size={14} className="text-sky-600" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => saveKeyColor('orange')}
+                    className={`flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-all ${
+                      keyColor === 'orange'
+                        ? 'border-orange-500 bg-orange-50 text-orange-800 shadow-sm'
+                        : 'border-slate-200 text-slate-600 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-full bg-[#f97316] shadow-sm" />
+                      <span>Warm Orange</span>
+                    </div>
+                    {keyColor === 'orange' && <Check size={14} className="text-orange-600" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowSettingsModal(false)}
+                  className="px-5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition"
+                >
+                  முடிந்தது (Done)
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* ══════════════════════════════════════════════════════════════════
+          SEPARATE HAND VISUALIZER CARD (When mode === 'below')
+          ══════════════════════════════════════════════════════════════════ */}
+      {showHands && handsMode === 'below' && (
+        <div className="w-full mt-4">
+          <HandVisualizer
+            activeFinger={activeFinger}
+            highlightKey={highlightKey}
+            activeKeys={activeKeys}
+            requiresShift={requiresShift}
+            enableAnimation={enableAnimation}
+            accentColor={keyColor}
+          />
+        </div>
+      )}
     </div>
   );
-}
+};
+
+export default VirtualKeyboard;

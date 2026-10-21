@@ -38,14 +38,45 @@ export const getAnonymousId = (): string => {
   return anonymousId;
 };
 
+export const sanitizeSession = (session: TypingSession): TypingSession => {
+  const wpm = Math.max(0, Math.min(300, Math.round(Number(session.wpm) || 0)));
+  const accuracy = Math.max(0, Math.min(100, Math.round(Number(session.accuracy) || 0)));
+  const duration_seconds = Math.max(1, Math.min(7200, Math.round(Number(session.duration_seconds) || 1)));
+  const text_typed = (session.text_typed || '').slice(0, 5000);
+  const mode = ['tutorial', 'speed_test', 'speed_test_timed', 'lesson'].includes(session.mode)
+    ? session.mode
+    : 'speed_test';
+
+  return {
+    ...session,
+    wpm,
+    accuracy,
+    duration_seconds,
+    text_typed,
+    mode,
+    language: 'ta',
+  };
+};
+
 export const saveTypingSession = async (session: TypingSession) => {
+  const sanitized = sanitizeSession(session);
   const { data: { user } } = await supabase.auth.getUser();
 
   const sessionData: TypingSession = {
-    ...session,
+    ...sanitized,
     user_id: user?.id,
     anonymous_id: user ? undefined : getAnonymousId(),
   };
+
+  // Also backup to localStorage for reliable offline/guest access
+  try {
+    const raw = localStorage.getItem('typeindia_local_sessions');
+    const existing = raw ? JSON.parse(raw) : [];
+    existing.unshift({ ...sessionData, created_at: new Date().toISOString() });
+    localStorage.setItem('typeindia_local_sessions', JSON.stringify(existing.slice(0, 50)));
+  } catch (e) {
+    console.warn('Failed to write local session backup', e);
+  }
 
   const { data, error } = await supabase
     .from('typing_sessions')
@@ -53,7 +84,10 @@ export const saveTypingSession = async (session: TypingSession) => {
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) {
+    console.warn('Supabase remote save failed; session preserved in local backup', error);
+    return sessionData;
+  }
   return data;
 };
 
@@ -72,9 +106,20 @@ export const getUserSessions = async (limit = 10) => {
     query = query.eq('anonymous_id', getAnonymousId());
   }
 
-  const { data, error } = await query;
-  if (error) throw error;
-  return data;
+  try {
+    const { data, error } = await query;
+    if (!error && data && data.length > 0) return data;
+  } catch (err) {
+    console.warn('Failed to query remote sessions, using local backup', err);
+  }
+
+  try {
+    const raw = localStorage.getItem('typeindia_local_sessions');
+    if (raw) return JSON.parse(raw).slice(0, limit);
+  } catch {
+    // ignore
+  }
+  return [];
 };
 
 export const getUserProfile = async () => {

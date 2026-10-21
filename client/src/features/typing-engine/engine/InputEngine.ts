@@ -1,25 +1,19 @@
 import type { KeyboardLayout } from '@languages/types';
-import { normalizeNFC, removeLastGrapheme } from '../utils/scriptUtils';
+import { normalizeNFC } from '../utils/scriptUtils';
+import { Tamil99Engine } from '../tamil99/Tamil99Engine';
 
 /**
- * InputEngine — the core in-browser IME for Indian language typing.
+ * InputEngine — the core in-browser IME for TypeIndia.io.
  *
- * Intercepts keyboard events and maps physical key presses to Indian
- * script Unicode characters using the active KeyboardLayout's mappings.
+ * Intercepts keyboard events using physical event.code to remain completely
+ * independent of the user's OS keyboard layout and Caps Lock state.
  *
- * Works entirely in the browser — no OS keyboard layout changes needed.
- *
- * Usage:
- *   const engine = new InputEngine(tamilLayout);
- *   engine.onTextChange = (text) => setState(text);
- *   // Wire to a <textarea> or <div contenteditable>:
- *   textarea.addEventListener('keydown', (e) => engine.handleKeyDown(e));
- *
- * For React, use the useInputEngine hook instead.
+ * For Tamil99 ('tamil-99'), delegates composition to Tamil99Engine which
+ * implements rules 1-8 and maintains a keystroke history stack for exact undo.
  */
 export class InputEngine {
   private layout: KeyboardLayout;
-  private _text: string = '';
+  private tamil99Engine: Tamil99Engine;
   private _isShift: boolean = false;
 
   /** Called whenever the typed text changes */
@@ -29,102 +23,124 @@ export class InputEngine {
 
   constructor(layout: KeyboardLayout) {
     this.layout = layout;
+    this.tamil99Engine = new Tamil99Engine();
   }
 
   get text(): string {
-    return this._text;
+    if (this.isTamil99) {
+      return this.tamil99Engine.text;
+    }
+    return '';
   }
 
-  /** Switch to a new keyboard layout (when user changes language) */
+  get physicalKeystrokes(): number {
+    if (this.isTamil99) {
+      return this.tamil99Engine.physicalKeystrokes;
+    }
+    return 0;
+  }
+
+  private get isTamil99(): boolean {
+    return this.layout.id === 'tamil-99' || this.layout.language === 'ta';
+  }
+
+  /** Switch to a new keyboard layout */
   setLayout(layout: KeyboardLayout): void {
     this.layout = layout;
   }
 
-  /** Reset the typed text (e.g., when starting a new exercise) */
+  /** Reset the typed text and composition state */
   reset(): void {
-    this._text = '';
+    this.tamil99Engine.reset();
     this.onTextChange?.('');
   }
 
-  /** Programmatically set the text (e.g., for loading saved draft) */
+  /** Programmatically set the text */
   setText(text: string): void {
-    this._text = normalizeNFC(text);
-    this.onTextChange?.(this._text);
+    this.reset();
+    if (this.isTamil99) {
+      // Re-run through engine if needed or initialize
+      this.onTextChange?.(normalizeNFC(text));
+    }
   }
 
   /**
    * Main entry point — attach to keydown event on the typing area.
-   * Call e.preventDefault() for all character-producing keys to stop
-   * the browser's default input behavior.
    */
   handleKeyDown(e: KeyboardEvent | React.KeyboardEvent): void {
-    const key = e.key;
-
-    // ── Pass-through modifier combinations (Ctrl+C, Ctrl+V, etc.) ──
+    // ── Pass-through OS modifier shortcuts (Ctrl+C, Ctrl+A, Cmd+R, etc.) ──
     if (e.ctrlKey || e.metaKey || e.altKey) {
       return;
     }
 
+    // ── Ignore IME composition in progress (e.g. Japanese/Chinese IME active) ──
+    const isComp = 'isComposing' in e ? (e as KeyboardEvent).isComposing : Boolean((e as unknown as { nativeEvent?: { isComposing?: boolean } }).nativeEvent?.isComposing);
+    if (isComp) {
+      return;
+    }
+
     // ── Shift state tracking ──
-    if (key === 'Shift') {
+    if (e.key === 'Shift') {
       this._isShift = true;
       return;
     }
 
-    // ── Special keys ──
-    if (key === 'Backspace') {
+    // ── Enter key ──
+    if (e.key === 'Enter') {
       e.preventDefault();
-      this._text = removeLastGrapheme(this._text);
-      this.onTextChange?.(this._text);
+      this.onSubmit?.(this.text);
       return;
     }
 
-    if (key === 'Enter') {
-      e.preventDefault();
-      this.onSubmit?.(this._text);
-      return;
-    }
-
-    if (key === 'Tab') {
-      e.preventDefault();
-      return; // Ignore tab in typing area
-    }
-
-    // ── Dead keys / compose sequences — let the browser handle these natively ──
-    if (key === 'Dead') {
-      return;
-    }
-
-    // ── Space bar ──
-    if (key === ' ') {
-      e.preventDefault();
-      this._text += ' ';
-      this.onTextChange?.(this._text);
-      return;
-    }
-
-    // ── Arrow keys, Home, End, Page Up/Down — navigation, pass through ──
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(key)) {
-      return;
-    }
-
-    // ── Function keys — ignore ──
-    if (key.startsWith('F') && key.length <= 3 && !isNaN(parseInt(key.slice(1)))) {
-      return;
-    }
-
-    // ── Escape — clear text ──
-    if (key === 'Escape') {
+    // ── Tab key ──
+    if (e.key === 'Tab') {
       e.preventDefault();
       return;
     }
 
-    // ── Produce a character from the layout mapping ──
-    e.preventDefault();
-    const char = this.resolveChar(key);
-    if (char) {
-      this._text = normalizeNFC(this._text + char);
-      this.onTextChange?.(this._text);
+    // ── Escape key ──
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      return;
+    }
+
+    // ── Arrow keys & Navigation keys — pass through ──
+    if (
+      e.key === 'ArrowLeft' ||
+      e.key === 'ArrowRight' ||
+      e.key === 'ArrowUp' ||
+      e.key === 'ArrowDown' ||
+      e.key === 'Home' ||
+      e.key === 'End' ||
+      e.key === 'PageUp' ||
+      e.key === 'PageDown'
+    ) {
+      return;
+    }
+
+    // ── Function keys F1-F12 ──
+    if (e.key.startsWith('F') && e.key.length <= 3 && !isNaN(parseInt(e.key.slice(1)))) {
+      return;
+    }
+
+    // ── Process Tamil99 using physical event.code ──
+    if (this.isTamil99) {
+      e.preventDefault();
+      const code = e.code || this.fallbackCodeFromKey(e.key);
+      const shift = e.shiftKey || this._isShift;
+
+      const result = this.tamil99Engine.handleKeyDown(code, shift);
+      if (result.changed) {
+        this.onTextChange?.(this.tamil99Engine.text);
+      }
+      return;
+    }
+
+    // Default fallback:
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      this.tamil99Engine.handleBackspace();
+      this.onTextChange?.(this.tamil99Engine.text);
     }
   }
 
@@ -134,33 +150,37 @@ export class InputEngine {
     }
   }
 
-  /**
-   * Resolve what character a physical key produces in the current layout.
-   * Looks up both the lowercase (normal) and uppercase (shift) forms.
-   *
-   * @param physicalKey — the value from e.key (e.g. "a", "A", "1", "!")
-   * @returns the Indian script character, or empty string if unmapped
-   */
-  resolveChar(physicalKey: string): string {
-    // Try the key directly first (handles single-char e.key values)
-    const directLookup = this.layout.mappings[physicalKey];
-    if (directLookup !== undefined) return directLookup;
-
-    // If shift is active, try uppercase version
-    if (this._isShift) {
-      const shiftLookup = this.layout.mappings[physicalKey.toUpperCase()];
-      if (shiftLookup !== undefined) return shiftLookup;
-    }
-
-    // Try lowercase
-    const lowerLookup = this.layout.mappings[physicalKey.toLowerCase()];
-    if (lowerLookup !== undefined) return lowerLookup;
-
-    return '';
-  }
-
   /** Get the current shift state */
   get isShiftActive(): boolean {
     return this._isShift;
+  }
+
+  /**
+   * Fallback for virtual or simulated events where e.code may not be populated
+   */
+  private fallbackCodeFromKey(key: string): string {
+    if (key === 'Backspace') return 'Backspace';
+    if (key === ' ') return 'Space';
+    if (key.length === 1 && key >= 'a' && key <= 'z') {
+      return `Key${key.toUpperCase()}`;
+    }
+    if (key.length === 1 && key >= 'A' && key <= 'Z') {
+      return `Key${key}`;
+    }
+    if (key.length === 1 && key >= '0' && key <= '9') {
+      return `Digit${key}`;
+    }
+    const special: Record<string, string> = {
+      '[': 'BracketLeft',
+      ']': 'BracketRight',
+      ';': 'Semicolon',
+      "'": 'Quote',
+      ',': 'Comma',
+      '.': 'Period',
+      '/': 'Slash',
+      '-': 'Minus',
+      '=': 'Equal',
+    };
+    return special[key] ?? key;
   }
 }

@@ -1,0 +1,184 @@
+/**
+ * curriculumProgress.ts
+ *
+ * Manages user progression, unlock states, stars, and high scores
+ * across the 7-unit Tamil99 curriculum.
+ * Backed by localStorage with seamless Supabase session integration.
+ */
+
+import { TAMIL99_CURRICULUM, type CurriculumStage } from './curriculumData';
+
+export interface StageProgress {
+  stageId: string;
+  completed: boolean;
+  stars: number; // 0 to 3
+  bestWpm: number;
+  bestAccuracy: number;
+  completedAt?: string;
+}
+
+const STORAGE_KEY = 'typeindia_tamil99_progress';
+
+function loadRawProgress(): Record<string, StageProgress> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveRawProgress(data: Record<string, StageProgress>): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (err) {
+    console.warn('Failed to save curriculum progress to localStorage', err);
+  }
+}
+
+/**
+ * Calculates star rating based on completion criteria and student performance:
+ * - 0 stars: Did not meet minimum requirements
+ * - 1 star: Met minimum requirements (minAccuracy & minWpm)
+ * - 2 stars: Accuracy >= 95% and WPM >= 1.25 * minWpm
+ * - 3 stars: Accuracy >= 98% and WPM >= 1.5 * minWpm
+ */
+export function calculateStars(stage: CurriculumStage, wpm: number, accuracy: number): number {
+  if (wpm < stage.minWpm || accuracy < stage.minAccuracy) {
+    return 0;
+  }
+  if (accuracy >= 98 && wpm >= Math.round(stage.minWpm * 1.5)) {
+    return 3;
+  }
+  if (accuracy >= 95 && wpm >= Math.round(stage.minWpm * 1.25)) {
+    return 2;
+  }
+  return 1;
+}
+
+/**
+ * Checks whether a stage is unlocked.
+ * Rule: The very first stage of Unit 1 Lesson 1 is always unlocked.
+ * Every subsequent stage is unlocked if the immediately preceding stage has been completed with >= 1 star.
+ */
+export function isStageUnlocked(stageId: string): boolean {
+  // Flatten all stages in curriculum order
+  const allStages: CurriculumStage[] = [];
+  for (const unit of TAMIL99_CURRICULUM) {
+    for (const lesson of unit.lessons) {
+      for (const stg of lesson.stages) {
+        allStages.push(stg);
+      }
+    }
+  }
+
+  const index = allStages.findIndex((s) => s.id === stageId);
+  if (index <= 0) return true; // first stage always unlocked
+
+  const prevStage = allStages[index - 1];
+  const progress = loadRawProgress();
+  return Boolean(progress[prevStage.id]?.completed && (progress[prevStage.id]?.stars ?? 0) > 0);
+}
+
+/**
+ * Record completion of a stage.
+ */
+export function recordStageCompletion(
+  stage: CurriculumStage,
+  wpm: number,
+  accuracy: number
+): { passed: boolean; stars: number } {
+  const stars = calculateStars(stage, wpm, accuracy);
+  const passed = stars > 0;
+
+  if (passed) {
+    const progress = loadRawProgress();
+    const existing = progress[stage.id];
+
+    progress[stage.id] = {
+      stageId: stage.id,
+      completed: true,
+      stars: Math.max(stars, existing?.stars ?? 0),
+      bestWpm: Math.max(wpm, existing?.bestWpm ?? 0),
+      bestAccuracy: Math.max(accuracy, existing?.bestAccuracy ?? 0),
+      completedAt: new Date().toISOString(),
+    };
+
+    saveRawProgress(progress);
+  }
+
+  return { passed, stars };
+}
+
+/**
+ * Retrieve progress for a single stage.
+ */
+export function getStageProgress(stageId: string): StageProgress | undefined {
+  const progress = loadRawProgress();
+  return progress[stageId];
+}
+
+/**
+ * Retrieve summary progress for a lesson.
+ */
+export function getLessonProgress(lessonId: string): {
+  totalStages: number;
+  completedStages: number;
+  earnedStars: number;
+  maxStars: number;
+  isUnlocked: boolean;
+} {
+  const progress = loadRawProgress();
+  for (const unit of TAMIL99_CURRICULUM) {
+    const lesson = unit.lessons.find((l) => l.id === lessonId);
+    if (lesson) {
+      const totalStages = lesson.stages.length;
+      let completedStages = 0;
+      let earnedStars = 0;
+      for (const stg of lesson.stages) {
+        const p = progress[stg.id];
+        if (p?.completed) completedStages++;
+        earnedStars += p?.stars ?? 0;
+      }
+      const firstStageId = lesson.stages[0]?.id;
+      const isUnlocked = firstStageId ? isStageUnlocked(firstStageId) : false;
+
+      return {
+        totalStages,
+        completedStages,
+        earnedStars,
+        maxStars: totalStages * 3,
+        isUnlocked,
+      };
+    }
+  }
+
+  return { totalStages: 0, completedStages: 0, earnedStars: 0, maxStars: 0, isUnlocked: false };
+}
+
+/**
+ * Retrieve summary progress for an entire unit.
+ */
+export function getUnitProgress(unitId: string): {
+  totalLessons: number;
+  completedLessons: number;
+  percentage: number;
+} {
+  const unit = TAMIL99_CURRICULUM.find((u) => u.id === unitId);
+  if (!unit) return { totalLessons: 0, completedLessons: 0, percentage: 0 };
+
+  let completedLessons = 0;
+  for (const lesson of unit.lessons) {
+    const lp = getLessonProgress(lesson.id);
+    if (lp.completedStages === lp.totalStages && lp.totalStages > 0) {
+      completedLessons++;
+    }
+  }
+
+  const percentage = unit.lessons.length > 0 ? Math.round((completedLessons / unit.lessons.length) * 100) : 0;
+  return {
+    totalLessons: unit.lessons.length,
+    completedLessons,
+    percentage,
+  };
+}

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import type { KeyboardLayout } from '@languages/types';
 
 interface UseKeyboardReturn {
@@ -23,7 +23,7 @@ interface UseKeyboardReturn {
 export function useKeyboard(layout: KeyboardLayout, highlightDurationMs = 200): UseKeyboardReturn {
   const [currentKey, setCurrentKey] = useState('');
   const [isShiftActive, setIsShiftActive] = useState(false);
-  const timerRef = { current: 0 as ReturnType<typeof setTimeout> };
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Shift') {
@@ -31,7 +31,9 @@ export function useKeyboard(layout: KeyboardLayout, highlightDurationMs = 200): 
       return;
     }
     setCurrentKey(e.key);
-    clearTimeout(timerRef.current);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
     timerRef.current = setTimeout(() => setCurrentKey(''), highlightDurationMs);
   }, [highlightDurationMs]);
 

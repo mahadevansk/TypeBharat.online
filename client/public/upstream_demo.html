@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Upstream vkeyboardhand</title>
+  <link rel="stylesheet" href="/vkeyboardhand/vkeyboardhand.css">
+  <script src="/vkeyboardhand/vkeyboardhand.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #eef2f7; padding: 40px; display: flex; flex-direction: column; align-items: center; }
+    .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
+    .controls { margin-bottom: 20px; display: flex; gap: 10px; }
+    button { padding: 8px 16px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Official Upstream vkeyboardhand Behavior</h2>
+  <div class="controls">
+    <button onclick="kb.press('a')">Press A</button>
+    <button onclick="kb.press('s')">Press S</button>
+    <button onclick="kb.press('d')">Press D</button>
+    <button onclick="kb.press('f')">Press F</button>
+    <button onclick="kb.press('j')">Press J</button>
+    <button onclick="kb.press('k')">Press K</button>
+    <button onclick="kb.press('l')">Press L</button>
+    <button onclick="kb.press('semicolon')">Press ;</button>
+    <button onclick="kb.press('slash')">Press /</button>
+    <button onclick="kb.press('space')">Press Space</button>
+    <button onclick="kb.reset()">Reset</button>
+  </div>
+  <div class="card">
+    <div id="vk-demo"></div>
+  </div>
+  <script>
+    window.kb = VKeyboardHand.create('#vk-demo', {
+      keyboard: '/vkeyboardhand/keyboard.svg',
+      hand: '/vkeyboardhand/hand.svg',
+      theme: 'colorful',
+      showHandBoth: false,
+      onReady: function(inst) {
+        console.log('Official instance ready');
+        inst.press('a');
+      }
+    });
+  </script>
+</body>
+</html>

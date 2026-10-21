@@ -41,6 +41,7 @@ export interface PracticeText {
   title: string;
   text: string;
   level: 'beginner' | 'intermediate' | 'advanced';
+  description?: string;
 }
 
 /** Full definition of a supported language — implement this to onboard a new language */

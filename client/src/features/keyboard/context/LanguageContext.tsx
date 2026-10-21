@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { registry } from '@languages/registry';
 import type { LanguageDefinition } from '@languages/types';
 
@@ -54,6 +54,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useLanguage(): LanguageContextType {
   const ctx = useContext(LanguageContext);
   if (!ctx) {

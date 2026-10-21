@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Timer, RotateCcw, Trophy, Target, CheckCircle, AlertCircle, Loader2, Clock } from 'lucide-react';
 import VirtualKeyboard from '@features/keyboard/components/VirtualKeyboard';
 import LanguageSelector from '@features/keyboard/components/LanguageSelector';
@@ -6,25 +6,11 @@ import { useLanguage } from '@features/keyboard/context/LanguageContext';
 import { useInputEngine } from '@features/typing-engine/hooks/useInputEngine';
 import { useSessionSave } from '@features/typing-engine/hooks/useSessionSave';
 import { splitGraphemes } from '@features/typing-engine/utils/scriptUtils';
+import { getNextTamil99Keystroke } from '@features/typing-engine/tamil99/tamil99KeyGuide';
 
 type TestMode = 'passage' | 'timed';
 const TIMED_DURATION = 60; // seconds
 
-/**
- * SpeedTestPage — /speed-test
- *
- * Two modes:
- *  - Passage mode: type the full passage → auto-complete on finish
- *  - Timed mode:   60-second countdown → records WPM at timeout
- *
- * Features:
- *  - In-browser IME via InputEngine (physical keyboard → Indian Unicode)
- *  - Language selector (Tamil / Hindi / Kannada)
- *  - Session persistence via Supabase (anonymous + auth)
- *  - Correct ISTM WPM (5 grapheme clusters = 1 word)
- *  - Grapheme-cluster character comparison with color coding
- *  - VirtualKeyboard highlights active key + shift state
- */
 export default function SpeedTestPage() {
   const { activeLanguage } = useLanguage();
   const [testMode, setTestMode] = useState<TestMode>('passage');
@@ -48,6 +34,11 @@ export default function SpeedTestPage() {
     selectRandomText();
   }, [selectRandomText]);
 
+  // Focus input automatically
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, [targetText]);
+
   // ── onComplete callback — fires when passage mode finishes ──
   const handleComplete = useCallback(
     async (wpm: number, accuracy: number, typed: string) => {
@@ -60,7 +51,7 @@ export default function SpeedTestPage() {
         wpm,
         accuracy,
         text_typed: typed,
-        duration_seconds: duration,
+        duration_seconds: Math.max(1, duration),
         mode: testMode === 'timed' ? 'speed_test_timed' : 'speed_test',
         language: activeLanguage.code,
       });
@@ -68,16 +59,22 @@ export default function SpeedTestPage() {
     [save, testMode, activeLanguage.code]
   );
 
-  const { typedText, stats, activeKey, isShiftActive, handleKeyDown, handleKeyUp, reset } =
+  const { typedText, stats, activeCode, activeKey, isShiftActive, handleKeyDown, handleKeyUp, reset } =
     useInputEngine({
       targetText,
       layout: activeLanguage.layout,
+      stopOnError: false,
       onComplete: (s) => {
         if (testMode === 'passage') {
           handleComplete(s.wpm, s.accuracy, typedText);
         }
       },
     });
+
+  // Next expected key guidance
+  const nextGuidance = useMemo(() => {
+    return getNextTamil99Keystroke(targetText, typedText);
+  }, [targetText, typedText]);
 
   // ── Timer logic ──
   useEffect(() => {
@@ -120,36 +117,53 @@ export default function SpeedTestPage() {
     startTimeRef.current = null;
     reset();
     selectRandomText();
+    setTimeout(() => inputRef.current?.focus(), 50);
   };
 
-  // ── Character comparison ──
+  // Auto-start on any physical keypress
+  const handleKeyDownWrapper = (e: React.KeyboardEvent) => {
+    if (!isStarted && !isFinished && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt') {
+      setIsStarted(true);
+      startTimeRef.current = Date.now();
+    }
+    handleKeyDown(e);
+  };
+
+  // ── Precision Character comparison ──
   const targetGraphemes = splitGraphemes(targetText);
   const typedGraphemes = splitGraphemes(typedText);
 
   const getGraphemeStyle = (index: number) => {
-    if (index >= typedGraphemes.length) {
-      return index === typedGraphemes.length
-        ? 'border-b-2 border-orange-500 text-gray-900'
-        : 'text-gray-400';
+    const isTyped = index < typedGraphemes.length;
+    const isLastTyped = index === typedGraphemes.length - 1;
+    const isCursor = index === typedGraphemes.length;
+
+    if (isTyped) {
+      if (typedGraphemes[index] === targetGraphemes[index]) {
+        return 'text-green-700 bg-green-50 rounded font-semibold';
+      }
+      if (isLastTyped && targetGraphemes[index]?.startsWith(typedGraphemes[index])) {
+        return 'text-amber-800 bg-amber-100 rounded font-bold animate-pulse';
+      }
+      return 'text-red-600 bg-red-100 rounded font-bold underline';
     }
-    return typedGraphemes[index] === targetGraphemes[index]
-      ? 'text-green-700 bg-green-50 rounded'
-      : 'text-red-600 bg-red-100 rounded';
+    return isCursor
+      ? 'border-b-4 border-orange-500 bg-orange-100/60 text-gray-900 rounded'
+      : 'text-gray-400';
   };
 
-  // ── Countdown color ──
   const countdownColor =
     countdown > 30 ? 'text-gray-800' :
     countdown > 10 ? 'text-yellow-600' :
     'text-red-600 animate-pulse';
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-5xl mx-auto space-y-8" onClick={() => inputRef.current?.focus()}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800">Typing Speed Test</h1>
-          <p className="text-gray-500 text-sm mt-1">ISTM standard: 5 grapheme clusters = 1 word</p>
+          <h1 className="text-3xl font-black text-gray-900">தமிழ்99 வேகப் பரிசோதனை (Speed Test)</h1>
+          <p className="text-gray-500 text-sm mt-1">ISTM முறை: 5 விசை அழுத்தங்கள் = 1 சொல் (5 keystrokes = 1 word)</p>
         </div>
         <LanguageSelector />
       </div>
@@ -161,55 +175,55 @@ export default function SpeedTestPage() {
             key={mode}
             id={`mode-${mode}`}
             onClick={() => { setTestMode(mode); handleReset(); }}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold transition-all ${
               testMode === mode
-                ? 'bg-orange-600 text-white shadow'
+                ? 'bg-orange-600 text-white shadow-md shadow-orange-500/20'
                 : 'bg-white text-gray-600 border border-gray-200 hover:border-orange-300'
             }`}
           >
-            {mode === 'passage' ? <><Trophy size={16} /> Passage</> : <><Clock size={16} /> 60 Seconds</>}
+            {mode === 'passage' ? <><Trophy size={16} /> பத்தி முறை (Full Passage)</> : <><Clock size={16} /> 60 வினாடிகள் (60s Timed)</>}
           </button>
         ))}
       </div>
 
       {/* Stats Bar */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl shadow-md p-5 text-center border border-gray-100">
-          <div className="flex items-center justify-center gap-2 text-blue-600 mb-2">
-            <Timer size={20} />
-            <span className="text-sm font-semibold uppercase tracking-wide">
-              {testMode === 'timed' ? 'Remaining' : 'Time'}
+        <div className="bg-white rounded-2xl shadow-sm p-5 text-center border border-gray-200">
+          <div className="flex items-center justify-center gap-2 text-blue-600 mb-1">
+            <Timer size={18} />
+            <span className="text-xs font-bold uppercase tracking-wider">
+              {testMode === 'timed' ? 'மீதமுள்ள நேரம்' : 'சென்ற நேரம்'}
             </span>
           </div>
-          <div className={`text-3xl font-bold ${testMode === 'timed' ? countdownColor : 'text-gray-800'}`}>
+          <div className={`text-3xl font-black ${testMode === 'timed' ? countdownColor : 'text-gray-900'}`}>
             {testMode === 'timed' ? `${countdown}s` : `${elapsedTime}s`}
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-5 text-center border border-gray-100">
-          <div className="flex items-center justify-center gap-2 text-orange-600 mb-2">
-            <Trophy size={20} />
-            <span className="text-sm font-semibold uppercase tracking-wide">WPM</span>
+        <div className="bg-white rounded-2xl shadow-sm p-5 text-center border border-gray-200">
+          <div className="flex items-center justify-center gap-2 text-orange-600 mb-1">
+            <Trophy size={18} />
+            <span className="text-xs font-bold uppercase tracking-wider">வேகம் (WPM)</span>
           </div>
-          <div className="text-3xl font-bold text-gray-800">{stats.wpm}</div>
+          <div className="text-3xl font-black text-orange-600">{stats.wpm}</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-5 text-center border border-gray-100">
-          <div className="flex items-center justify-center gap-2 text-green-600 mb-2">
-            <Target size={20} />
-            <span className="text-sm font-semibold uppercase tracking-wide">Accuracy</span>
+        <div className="bg-white rounded-2xl shadow-sm p-5 text-center border border-gray-200">
+          <div className="flex items-center justify-center gap-2 text-green-600 mb-1">
+            <Target size={18} />
+            <span className="text-xs font-bold uppercase tracking-wider">துல்லியம்</span>
           </div>
-          <div className="text-3xl font-bold text-gray-800">{stats.accuracy}%</div>
+          <div className="text-3xl font-black text-emerald-600">{stats.accuracy}%</div>
         </div>
       </div>
 
       {/* Typing Area */}
-      <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 space-y-6">
+      <div className="bg-white rounded-3xl shadow-sm border border-gray-200 p-8 space-y-6">
         {/* Target text */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-            {testMode === 'timed' ? 'Type as much as you can' : 'Type this passage'} — {activeLanguage.name}
+          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
+            {testMode === 'timed' ? 'முடிந்தவரை வேகமாகத் தட்டச்சு செய்க' : 'கீழே உள்ள வாக்கியத்தைத் தட்டச்சு செய்க'}
           </h3>
           <div
-            className={`text-2xl leading-loose p-6 bg-gray-50 rounded-xl border-2 border-gray-200 min-h-[80px] ${activeLanguage.fontClass}`}
+            className="text-2xl leading-loose p-6 bg-slate-50/80 rounded-2xl border-2 border-slate-200 min-h-[90px] font-tamil select-none"
             style={{ fontFamily: activeLanguage.fontFamily }}
           >
             {targetGraphemes.map((char, i) => (
@@ -222,32 +236,32 @@ export default function SpeedTestPage() {
 
         {/* Input area */}
         <div>
-          <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Your Input</h3>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">உங்கள் உள்ளீடு</h3>
+            <span className="text-xs text-orange-600 font-semibold">
+              {isStarted ? '● தேர்வு இயங்குகிறது' : '💡 தட்டச்சு செய்யத் தொடங்கியவுடன் நேரம் தொடங்கும்'}
+            </span>
+          </div>
           <div
             ref={inputRef}
             tabIndex={0}
-            onKeyDown={isStarted && !isFinished ? handleKeyDown : undefined}
+            onKeyDown={!isFinished ? handleKeyDownWrapper : undefined}
             onKeyUp={handleKeyUp}
             className={`
-              w-full min-h-[80px] p-4 text-xl leading-loose rounded-xl border-2 outline-none
+              w-full min-h-[90px] p-5 text-2xl leading-loose rounded-2xl border-2 outline-none cursor-text font-tamil transition-all
               ${isStarted && !isFinished
-                ? 'border-orange-400 ring-2 ring-orange-100 bg-white cursor-text'
-                : 'border-gray-200 bg-gray-50 cursor-default'
+                ? 'border-orange-500 ring-4 ring-orange-100 bg-white shadow-sm'
+                : 'border-gray-200 bg-gray-50'
               }
-              ${activeLanguage.fontClass}
             `}
             style={{ fontFamily: activeLanguage.fontFamily }}
-            aria-label={`Typing input for ${activeLanguage.name}`}
           >
             {typedText || (
               <span className="text-gray-300 select-none text-xl">
-                {isStarted ? 'Start typing…' : 'Click "Start Test" then type here'}
+                இங்கு கிளிக் செய்து நேரடியாகத் தட்டச்சு செய்க…
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-400 mt-2">
-            ⌨️ Keyboard remapped to {activeLanguage.name} ({activeLanguage.layout.name}) — no OS changes needed
-          </p>
         </div>
 
         {/* Controls */}
@@ -256,67 +270,50 @@ export default function SpeedTestPage() {
             <button
               id="btn-start-test"
               onClick={handleStart}
-              className="flex-1 bg-orange-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-orange-700 transition-colors shadow-lg text-lg"
+              className="flex-1 bg-orange-600 hover:bg-orange-700 text-white px-8 py-3.5 rounded-2xl font-bold transition shadow-lg shadow-orange-500/20 text-base"
             >
-              {testMode === 'timed' ? '▶ Start 60s Test' : '▶ Start Test'}
+              {testMode === 'timed' ? '▶ 60s தேர்வைத் தொடங்கு' : '▶ தேர்வைத் தொடங்கு (Start Test)'}
             </button>
           ) : (
             <button
               id="btn-reset-test"
               onClick={handleReset}
-              className="flex-1 bg-gray-700 text-white px-8 py-3 rounded-xl font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2"
+              className="flex-1 bg-gray-800 hover:bg-gray-900 text-white px-8 py-3.5 rounded-2xl font-bold transition flex items-center justify-center gap-2"
             >
-              <RotateCcw size={20} /> Reset
+              <RotateCcw size={18} /> மீண்டும் தொடங்கு (Reset)
             </button>
           )}
         </div>
 
-        {/* Completion card */}
-        {isFinished && (
-          <div className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xl font-bold text-green-800">
-                {testMode === 'timed' ? '⏱ Time\'s Up!' : '🎉 Test Complete!'}
-              </h4>
-              {/* Save status indicator */}
-              <div className="flex items-center gap-2 text-sm">
-                {saveStatus === 'saving' && <><Loader2 size={16} className="animate-spin text-gray-500" /><span className="text-gray-500">Saving…</span></>}
-                {saveStatus === 'saved' && <><CheckCircle size={16} className="text-green-600" /><span className="text-green-600">Session saved</span></>}
-                {saveStatus === 'error' && <><AlertCircle size={16} className="text-red-500" /><span className="text-red-500" title={saveError ?? ''}>Save failed</span></>}
-              </div>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-              <div>
-                <div className="text-sm text-green-700 font-medium">WPM</div>
-                <div className="text-3xl font-bold text-green-900">{stats.wpm}</div>
-              </div>
-              <div>
-                <div className="text-sm text-green-700 font-medium">Accuracy</div>
-                <div className="text-3xl font-bold text-green-900">{stats.accuracy}%</div>
-              </div>
-              <div>
-                <div className="text-sm text-green-700 font-medium">Characters</div>
-                <div className="text-3xl font-bold text-green-900">{typedGraphemes.length}</div>
-              </div>
-              <div>
-                <div className="text-sm text-green-700 font-medium">Time</div>
-                <div className="text-3xl font-bold text-green-900">
-                  {testMode === 'timed' ? `${TIMED_DURATION}s` : `${elapsedTime}s`}
-                </div>
-              </div>
-            </div>
-            <p className="text-xs text-green-700 text-center">
-              Results saved to your dashboard {saveStatus === 'saved' ? '✓' : ''}
-            </p>
+        {/* Save Status Feedback */}
+        {saveStatus === 'saving' && (
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            <Loader2 className="animate-spin text-orange-600" size={16} />
+            முடிவுகள் சேமிக்கப்படுகின்றன…
+          </div>
+        )}
+        {saveStatus === 'saved' && (
+          <div className="flex items-center gap-2 text-sm text-green-600 font-medium">
+            <CheckCircle size={16} />
+            முடிவுகள் வெற்றிகரமாக சேமிக்கப்பட்டன!
+          </div>
+        )}
+        {saveStatus === 'error' && (
+          <div className="flex items-center gap-2 text-sm text-amber-600">
+            <AlertCircle size={16} />
+            உள்ளூர் நினைவகத்தில் சேமிக்கப்பட்டது ({saveError})
           </div>
         )}
       </div>
 
-      {/* Virtual Keyboard */}
+      {/* 5-Row Visual Keyboard and Hand Visualizer with Next Expected Key Glow */}
       <VirtualKeyboard
-        languageCode={activeLanguage.code}
-        highlightKey={activeKey}
-        showShift={isShiftActive}
+        highlightKey={nextGuidance ? nextGuidance.code : activeKey}
+        activeKeys={activeCode ? [activeCode] : []}
+        activeFinger={nextGuidance?.finger}
+        requiresShift={nextGuidance?.requiresShift}
+        showShift={isShiftActive || Boolean(nextGuidance?.requiresShift)}
+        showHands={true}
       />
     </div>
   );

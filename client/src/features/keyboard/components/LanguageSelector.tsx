@@ -11,18 +11,24 @@ const GRADIENTS: Record<string, string> = {
   kn: 'from-yellow-500 to-amber-600',
 };
 
+// Feature flag: hide non-Tamil languages for current Tamil99 release
+const ENABLE_MULTI_LANGUAGE = false;
+
 /**
- * LanguageSelector — tab strip to switch between Tamil, Hindi, and Kannada.
- * Auto-populated from the language registry — adding a new language
- * automatically adds a new tab here.
+ * LanguageSelector — displays current language and layout.
+ * Non-Tamil languages deferred behind ENABLE_MULTI_LANGUAGE flag.
  */
 export default function LanguageSelector({ className = '' }: LanguageSelectorProps) {
   const { activeLanguage, allLanguages, setLanguage } = useLanguage();
 
+  const displayedLanguages = ENABLE_MULTI_LANGUAGE
+    ? allLanguages
+    : allLanguages.filter((l) => l.code === 'ta');
+
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <span className="text-sm font-medium text-gray-500 mr-1">Language:</span>
-      {allLanguages.map((lang) => {
+      <span className="text-xs font-bold text-gray-400 uppercase tracking-wider mr-1">மொழி:</span>
+      {displayedLanguages.map((lang) => {
         const isActive = lang.code === activeLanguage.code;
         const gradient = GRADIENTS[lang.code] ?? 'from-purple-500 to-indigo-600';
         return (
@@ -32,19 +38,16 @@ export default function LanguageSelector({ className = '' }: LanguageSelectorPro
             onClick={() => setLanguage(lang.code)}
             title={lang.name}
             className={`
-              relative flex items-center gap-2 px-4 py-2 rounded-xl font-medium
-              text-sm transition-all duration-200 select-none
+              relative flex items-center gap-2 px-4 py-2 rounded-xl font-bold
+              text-xs sm:text-sm transition-all duration-200 select-none
               ${isActive
-                ? `bg-gradient-to-r ${gradient} text-white shadow-md scale-105`
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:scale-102'
+                ? `bg-gradient-to-r ${gradient} text-white shadow-md shadow-orange-500/20`
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }
             `}
           >
-            <span className={`text-base ${lang.fontClass}`}>{lang.nativeName}</span>
-            <span className="hidden sm:inline text-xs opacity-75">({lang.name})</span>
-            {isActive && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-white border-2 border-current" />
-            )}
+            <span className={`text-sm ${lang.fontClass}`}>{lang.nativeName}</span>
+            <span className="text-xs opacity-90">(தமிழ்99)</span>
           </button>
         );
       })}

@@ -15,9 +15,6 @@ const DEVANAGARI_BLOCK = /[\u0900-\u097F]/;
 /** Kannada Unicode block: U+0C80–U+0CFF */
 const KANNADA_BLOCK = /[\u0C80-\u0CFF]/;
 
-/** Unicode combining character class — characters that modify the preceding base character */
-const COMBINING_RANGE = /[\u0300-\u036F\u0900-\u097F\u0B80-\u0BFF\u0C80-\u0CFF]/;
-
 // ─── Virama / Pulli detection ─────────────────────────────────────────────────
 
 /** Tamil pulli (virama equivalent) — U+0BCD */
@@ -154,9 +151,8 @@ export function normalizeNFC(text: string): string {
   return text.normalize('NFC');
 }
 
-// ─── Character comparison (ignoring zero-width chars) ─────────────────────────
-
-const ZERO_WIDTH_CHARS = /[\u200B\u200C\u200D\uFEFF]/g;
+// ─── Character comparison (ignoring non-semantic zero-width chars) ─────────────
+const ZERO_WIDTH_CHARS = /[\u200B\uFEFF]/g;
 
 export function stripZeroWidth(text: string): string {
   return text.replace(ZERO_WIDTH_CHARS, '');

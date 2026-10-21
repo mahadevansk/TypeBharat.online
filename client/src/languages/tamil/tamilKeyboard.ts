@@ -1,79 +1,73 @@
 import type { LanguageDefinition, KeyboardLayout } from '../types';
+import {
+  TAMIL99_KEY_DEFINITIONS,
+  TAMIL99_CONSONANT_KEYS,
+  TAMIL99_VOWEL_KEYS,
+  TAMIL99_SHIFT_KEYS,
+} from '../../features/typing-engine/tamil99/tamil99Constants';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tamil 99 Keyboard Layout
-// Standard Tamil 99 layout as defined by the Tamil Nadu government
-// Reference: https://www.tamilvu.org/ta/library-l1110-html-l11101-238193
+// Tamil 99 Keyboard Layout (INFITT / Tamil Nadu Government Standard)
+// Derived from authoritative TAMIL99_KEY_DEFINITIONS single source of truth.
 // ─────────────────────────────────────────────────────────────────────────────
+
+// Build rows from verified key definitions
+const row0 = TAMIL99_KEY_DEFINITIONS.filter(k => k.row === 0).map(k => ({ key: k.charKey, normal: k.base, shift: k.shift ?? '' }));
+const row1 = TAMIL99_KEY_DEFINITIONS.filter(k => k.row === 1).map(k => ({ key: k.charKey, normal: k.base, shift: k.shift ?? '' }));
+const row2 = TAMIL99_KEY_DEFINITIONS.filter(k => k.row === 2).map(k => ({ key: k.charKey, normal: k.base, shift: k.shift ?? '' }));
+const row3 = TAMIL99_KEY_DEFINITIONS.filter(k => k.row === 3).map(k => ({ key: k.charKey, normal: k.base, shift: k.shift ?? '' }));
+
+// Build character mapping dictionary
+const mappings: Record<string, string> = {};
+
+// Normal vowels
+for (const [code, char] of Object.entries(TAMIL99_VOWEL_KEYS)) {
+  const def = TAMIL99_KEY_DEFINITIONS.find(k => k.code === code);
+  if (def) {
+    mappings[def.charKey] = char;
+  }
+}
+
+// Normal consonants
+for (const [code, char] of Object.entries(TAMIL99_CONSONANT_KEYS)) {
+  const def = TAMIL99_KEY_DEFINITIONS.find(k => k.code === code);
+  if (def) {
+    mappings[def.charKey] = char;
+  }
+}
+
+// Pulli
+mappings['f'] = '\u0BCD';
+
+// Shift keys (Grantha and Aytham)
+for (const [code, char] of Object.entries(TAMIL99_SHIFT_KEYS)) {
+  const def = TAMIL99_KEY_DEFINITIONS.find(k => k.code === code);
+  if (def) {
+    mappings[def.charKey.toUpperCase()] = char;
+  }
+}
 
 export const tamil99Layout: KeyboardLayout = {
   id: 'tamil-99',
   name: 'Tamil 99',
   language: 'ta',
-  version: '1.0.0',
-  rows: [
-    [
-      { key: 'q', normal: 'ஆ', shift: '' },
-      { key: 'w', normal: 'ஈ', shift: '' },
-      { key: 'e', normal: 'ஊ', shift: '' },
-      { key: 'r', normal: 'ஐ', shift: '' },
-      { key: 't', normal: 'ஏ', shift: '' },
-      { key: 'y', normal: 'ள', shift: 'ழ' },
-      { key: 'u', normal: 'ற', shift: 'ர' },
-      { key: 'i', normal: 'ன', shift: 'ண' },
-      { key: 'o', normal: 'ட', shift: 'ஶ' },
-      { key: 'p', normal: 'ஞ', shift: 'ஜ' },
-    ],
-    [
-      { key: 'a', normal: 'ா', shift: '' },
-      { key: 's', normal: 'ி', shift: 'ீ' },
-      { key: 'd', normal: 'ு', shift: 'ூ' },
-      { key: 'f', normal: '்', shift: 'ஃ' },
-      { key: 'g', normal: 'ெ', shift: 'ே' },
-      { key: 'h', normal: 'க', shift: 'ங' },
-      { key: 'j', normal: 'ப', shift: 'ம' },
-      { key: 'k', normal: 'த', shift: 'ந' },
-      { key: 'l', normal: 'ட', shift: 'ண' },
-    ],
-    [
-      { key: 'z', normal: 'ஔ', shift: '' },
-      { key: 'x', normal: 'ஓ', shift: '' },
-      { key: 'c', normal: 'அ', shift: 'ஆ' },
-      { key: 'v', normal: 'இ', shift: 'ஈ' },
-      { key: 'b', normal: 'உ', shift: 'ஊ' },
-      { key: 'n', normal: 'வ', shift: 'ல' },
-      { key: 'm', normal: 'ய', shift: 'ர' },
-    ],
-  ],
-  mappings: {
-    // Row 1 — normal
-    'q': 'ஆ', 'w': 'ஈ', 'e': 'ஊ', 'r': 'ஐ', 't': 'ஏ',
-    'y': 'ள', 'u': 'ற', 'i': 'ன', 'o': 'ட', 'p': 'ஞ',
-    // Row 1 — shift
-    'Y': 'ழ', 'U': 'ர', 'I': 'ண', 'O': 'ஶ', 'P': 'ஜ',
-    // Row 2 — normal
-    'a': 'ா', 's': 'ி', 'd': 'ு', 'f': '்', 'g': 'ெ',
-    'h': 'க', 'j': 'ப', 'k': 'த', 'l': 'ட',
-    // Row 2 — shift
-    'S': 'ீ', 'D': 'ூ', 'F': 'ஃ', 'G': 'ே', 'H': 'ங',
-    'J': 'ம', 'K': 'ந', 'L': 'ண',
-    // Row 3 — normal
-    'z': 'ஔ', 'x': 'ஓ', 'c': 'அ', 'v': 'இ', 'b': 'உ', 'n': 'வ', 'm': 'ய',
-    // Row 3 — shift
-    'C': 'ஆ', 'V': 'ஈ', 'B': 'ஊ', 'N': 'ல', 'M': 'ர',
-  },
+  version: '2.0.0',
+  rows: [row1, row2, row3],
+  mappings,
 };
 
+/** Full 4-row layout definitions for VirtualKeyboard */
+export const tamil99FullRows = [row0, row1, row2, row3];
+
 // ─────────────────────────────────────────────────────────────────────────────
-// Legacy export aliases — preserves backward compatibility for
-// existing imports from '@languages/tamil/tamilKeyboard'
+// Legacy export aliases — preserves backward compatibility
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** @deprecated Import from '@languages/tamil' instead */
 export const tamilKeyboardLayout99 = {
-  row1: tamil99Layout.rows[0].map(k => ({ key: k.key, tamil: k.normal, shift: k.shift ?? '' })),
-  row2: tamil99Layout.rows[1].map(k => ({ key: k.key, tamil: k.normal, shift: k.shift ?? '' })),
-  row3: tamil99Layout.rows[2].map(k => ({ key: k.key, tamil: k.normal, shift: k.shift ?? '' })),
+  row1,
+  row2,
+  row3,
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -88,26 +82,50 @@ export const tamilLanguage: LanguageDefinition = {
   fontClass: 'font-tamil',
   layout: tamil99Layout,
   speedTestTexts: [
-    'தமிழ் ஒரு பழமையான மொழி',
-    'நான் தினமும் பள்ளிக்கு செல்கிறேன்',
-    'இந்தியா ஒரு பெரிய நாடு',
-    'நான் புத்தகம் படிக்க விரும்புகிறேன்',
-    'தமிழ்நாடு என்னுடைய சொந்த மண்',
-    'கல்வி மனிதனின் வாழ்க்கையில் முக்கியமானது',
-    'நட்பு என்பது வாழ்வின் அழகு',
-    'உழைப்பே வெற்றியின் திறவுகோல்',
+    'தமிழ் ஒரு பழமையான செம்மொழி ஆகும்.',
+    'உழைப்பே உயர்வு தரும் என்பதை நாம் உணர வேண்டும்.',
+    'கல்வி மனிதனின் வாழ்க்கையில் மிக முக்கியமான செல்வமாகும்.',
+    'நட்பு என்பது வாழ்வில் கிடைக்கும் அழகான உறவு.',
+    'தமிழ்நாடு கலாச்சாரமும் பண்பாடும் நிறைந்த மண்.',
+    'நாளைய உலகம் இளைய தலைமுறையின் கைகளில் உள்ளது.',
+    'அன்பும் அறமும் உடையதே இல்வாழ்க்கையின் சிறப்பு.',
+    'அறிவே ஆற்றல் என்பதை அனைவரும் அறிவோம்.',
   ],
   practiceTexts: [
-    { id: 'ta-b1', level: 'beginner', title: 'Vowels Practice', text: 'அ ஆ இ ஈ உ ஊ' },
-    { id: 'ta-b2', level: 'beginner', title: 'Basic Consonants', text: 'க ங ச ஞ ட ண த ந ப ம' },
-    { id: 'ta-i1', level: 'intermediate', title: 'Simple Sentence', text: 'என் பெயர் என்ன' },
-    { id: 'ta-i2', level: 'intermediate', title: 'Common Phrase', text: 'நான் தமிழ் படிக்கிறேன்' },
-    { id: 'ta-a1', level: 'advanced', title: 'Famous Quote', text: 'யாமறிந்த மொழிகளிலே தமிழ்மொழி போல் இனிதாவது எங்கும் காணோம்' },
-    { id: 'ta-a2', level: 'advanced', title: 'Complex Sentence', text: 'தமிழ் தாய்வழி மொழி என்பது பெருமையாக கருதப்படுகிறது' },
+    {
+      id: 'ta-01',
+      title: 'முகப்பு வரிசைப் பயிற்சி (Home Row)',
+      level: 'beginner',
+      text: 'அ இ உ எ க ப ம த ந ய',
+      description: 'முகப்பு வரிசையில் உள்ள உயிர் மற்றும் மெய் எழுத்துக்களைப் பயிற்சி செய்யுங்கள்.',
+    },
+    {
+      id: 'ta-02',
+      title: 'மேல் வரிசைப் பயிற்சி (Top Row)',
+      level: 'intermediate',
+      text: 'ஆ ஈ ஊ ஐ ஏ ள ற ன ட ண ச ஞ',
+      description: 'மேல் வரிசை எழுத்துக்களைப் பயிற்சி செய்யுங்கள்.',
+    },
+    {
+      id: 'ta-03',
+      title: 'உயிர்மெய் எழுத்துப் புணர்ச்சி (Uyirmei Composition)',
+      level: 'intermediate',
+      text: 'ம எ மெ க இ கி த ஆ தா ப ஈ பீ',
+      description: 'மெய்யெழுத்தும் உயிரெழுத்தும் இணைந்து உயிர்மெய் தோன்றும் விதத்தைப் பயிலுங்கள்.',
+    },
+    {
+      id: 'ta-04',
+      title: 'இரட்டை மெய் மற்றும் இனவெழுத்துக்கள் (Auto-Pulli Pairs)',
+      level: 'advanced',
+      text: 'அக்க தத்த பப்ப அங்கம் மஞ்சம் பண்டம் பந்தம் அம்பு கன்று',
+      description: 'ஒரே மெய் இரட்டித்தல் மற்றும் மெல்லின வல்லின இணைப்புகளைப் பயிலுங்கள்.',
+    },
+    {
+      id: 'ta-05',
+      title: 'பொதுவான சொற்கள் (Common Words)',
+      level: 'advanced',
+      text: 'வணக்கம் தமிழ்நாடு அம்மா அப்பா ஆசிரியர் பள்ளி புத்தகம் வெற்றி',
+      description: 'தினசரி பயன்படும் தமிழ் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+    },
   ],
 };
-
-/** @deprecated Use practiceTexts from tamilLanguage.practiceTexts */
-export const practiceTexts = tamilLanguage.practiceTexts;
-/** @deprecated Use speedTestTexts from tamilLanguage.speedTestTexts */
-export const speedTestTexts = tamilLanguage.speedTestTexts;

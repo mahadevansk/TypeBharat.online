@@ -80,7 +80,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-3xl font-bold text-gray-800">Your Progress</h1>
           <p className="text-gray-500 mt-1">
-            {user ? `Welcome back, ${user.email}` : 'Tracking as guest (sign in to persist across devices)'}
+            {user ? `Welcome back, ${profile?.display_name || user.email}` : 'Tracking as guest (sign in to persist across devices)'}
           </p>
         </div>
         <button

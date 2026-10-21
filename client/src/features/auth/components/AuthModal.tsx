@@ -30,8 +30,9 @@ export default function AuthModal({ onClose }: AuthModalProps) {
       setEmail('');
       setPassword('');
       setDisplayName('');
-    } catch (err: any) {
-      setError(err.message || 'An error occurred');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'An error occurred';
+      setError(msg);
     } finally {
       setLoading(false);
     }

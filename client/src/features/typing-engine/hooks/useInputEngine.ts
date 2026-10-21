@@ -1,12 +1,14 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import type { KeyboardLayout } from '@languages/types';
 import { InputEngine } from '../engine/InputEngine';
-import { calculateWpm, calculateAccuracy } from '../utils/scriptUtils';
+import { Tamil99Engine } from '../tamil99/Tamil99Engine';
+import { splitGraphemes, calculateAccuracy } from '../utils/scriptUtils';
 
 export interface TypingStats {
   wpm: number;
   accuracy: number;
   graphemeCount: number;
+  physicalKeystrokes: number;
   errorCount: number;
   isComplete: boolean;
 }
@@ -16,6 +18,8 @@ export interface UseInputEngineOptions {
   targetText: string;
   /** Keyboard layout to use */
   layout: KeyboardLayout;
+  /** Stop on error mode (drills) */
+  stopOnError?: boolean;
   /** Called when the typed text changes */
   onChange?: (typed: string) => void;
   /** Called when the user completes typing the entire target text */
@@ -23,71 +27,97 @@ export interface UseInputEngineOptions {
 }
 
 export interface UseInputEngineReturn {
-  /** The current typed text (Indian Unicode characters) */
+  /** The current typed text (Tamil Unicode characters) */
   typedText: string;
   /** Live typing stats */
   stats: TypingStats;
   /** Whether the user has finished typing the target text */
   isComplete: boolean;
-  /** The key currently being pressed (for VirtualKeyboard highlight) */
+  /** The physical key code currently being pressed (for VirtualKeyboard highlight) */
+  activeCode: string;
+  /** The character currently being pressed */
   activeKey: string;
   /** Whether Shift is currently held */
   isShiftActive: boolean;
+  /** Whether the current input is a valid in-progress prefix of the target text */
+  isPrefixValid: boolean;
   /** Attach to onKeyDown of the typing area */
   handleKeyDown: (e: React.KeyboardEvent) => void;
   /** Attach to onKeyUp of the typing area */
   handleKeyUp: (e: React.KeyboardEvent) => void;
-  /** Reset typed text and stats (e.g., when starting a new exercise) */
+  /** Reset typed text and stats */
   reset: () => void;
-  /** Start timing (call when user starts typing or clicks Start) */
+  /** Start timing */
   start: () => void;
 }
 
 /**
- * useInputEngine — React hook that wraps InputEngine for use in components.
- *
- * Provides:
- * - typedText: current typed text in Indian script
- * - stats: live WPM / accuracy / grapheme count
- * - handleKeyDown / handleKeyUp: attach to the typing textarea
- * - activeKey: currently pressed physical key (for VirtualKeyboard highlight)
- * - reset(): clear typed text for a new exercise
- *
- * The hook uses a ref for the InputEngine to avoid re-creating it on every render.
- * typedText is synced to state so React re-renders on every keystroke.
+ * useInputEngine — React hook wrapping InputEngine with prefix-aware validation
+ * and ISTM physical keystroke-based WPM calculations (5 physical keystrokes = 1 word).
  */
 export function useInputEngine({
   targetText,
   layout,
+  stopOnError = false,
   onChange,
   onComplete,
 }: UseInputEngineOptions): UseInputEngineReturn {
   const engineRef = useRef<InputEngine | null>(null);
   const [typedText, setTypedText] = useState('');
+  const [activeCode, setActiveCode] = useState('');
   const [activeKey, setActiveKey] = useState('');
   const [isShiftActive, setIsShiftActive] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const [isPrefixValid, setIsPrefixValid] = useState(true);
   const startTimeRef = useRef<number | null>(null);
   const activeKeyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Compute stats from current state
-  const computeStats = useCallback((typed: string): TypingStats => {
-    const durationMs = startTimeRef.current ? Date.now() - startTimeRef.current : 0;
-    const wpm = calculateWpm(typed, durationMs);
+  // Compute stats: ISTM standard (5 physical keystrokes = 1 word)
+  const computeStats = useCallback((typed: string, keystrokes: number): TypingStats => {
+    const durationMs = startTimeRef.current ? Math.max(1, Date.now() - startTimeRef.current) : 0;
+    const durationMin = durationMs / 60_000;
+    const words = keystrokes / 5;
+    const wpm = durationMin > 0 ? Math.round(words / durationMin) : 0;
+
     const accuracy = calculateAccuracy(targetText, typed);
-    const graphemeCount = typed.length > 0 ? [...typed].length : 0;
-    const complete = typed === targetText || typed.length >= targetText.length;
-    return { wpm, accuracy, graphemeCount, errorCount: 0, isComplete: complete };
+    const typedGraphemes = splitGraphemes(typed);
+    const targetGraphemes = splitGraphemes(targetText);
+    const complete = typed === targetText || (targetGraphemes.length > 0 && typedGraphemes.length >= targetGraphemes.length);
+
+    let errorCount = 0;
+    const compareLength = Math.min(targetGraphemes.length, typedGraphemes.length);
+    for (let i = 0; i < compareLength; i++) {
+      if (targetGraphemes[i] !== typedGraphemes[i]) errorCount++;
+    }
+    if (typedGraphemes.length > targetGraphemes.length) {
+      errorCount += (typedGraphemes.length - targetGraphemes.length);
+    }
+
+    return {
+      wpm,
+      accuracy,
+      graphemeCount: typedGraphemes.length,
+      physicalKeystrokes: keystrokes,
+      errorCount,
+      isComplete: complete,
+    };
   }, [targetText]);
 
-  const [stats, setStats] = useState<TypingStats>({ wpm: 0, accuracy: 100, graphemeCount: 0, errorCount: 0, isComplete: false });
+  const [stats, setStats] = useState<TypingStats>({
+    wpm: 0,
+    accuracy: 100,
+    graphemeCount: 0,
+    physicalKeystrokes: 0,
+    errorCount: 0,
+    isComplete: false,
+  });
 
   // Initialize engine
   if (!engineRef.current) {
     engineRef.current = new InputEngine(layout);
   }
 
-  // Update layout when it changes (language switch)
+  // Update layout when it changes
   useEffect(() => {
     engineRef.current?.setLayout(layout);
   }, [layout]);
@@ -97,7 +127,11 @@ export function useInputEngine({
     const engine = engineRef.current!;
     engine.onTextChange = (text: string) => {
       setTypedText(text);
-      const newStats = computeStats(text);
+
+      const isValidPrefix = Tamil99Engine.isPrefixMatch(text, targetText);
+      setIsPrefixValid(isValidPrefix);
+
+      const newStats = computeStats(text, engine.physicalKeystrokes);
       setStats(newStats);
       onChange?.(text);
 
@@ -106,7 +140,7 @@ export function useInputEngine({
         onComplete?.(newStats);
       }
     };
-  }, [computeStats, onChange, onComplete, isComplete]);
+  }, [computeStats, onChange, onComplete, isComplete, targetText]);
 
   const start = useCallback(() => {
     startTimeRef.current = Date.now();
@@ -115,10 +149,19 @@ export function useInputEngine({
   const reset = useCallback(() => {
     engineRef.current?.reset();
     setTypedText('');
+    setActiveCode('');
     setActiveKey('');
     setIsShiftActive(false);
     setIsComplete(false);
-    setStats({ wpm: 0, accuracy: 100, graphemeCount: 0, errorCount: 0, isComplete: false });
+    setIsPrefixValid(true);
+    setStats({
+      wpm: 0,
+      accuracy: 100,
+      graphemeCount: 0,
+      physicalKeystrokes: 0,
+      errorCount: 0,
+      isComplete: false,
+    });
     startTimeRef.current = null;
   }, []);
 
@@ -131,17 +174,27 @@ export function useInputEngine({
       startTimeRef.current = Date.now();
     }
 
-    // Update active key for VirtualKeyboard highlight
-    if (e.key !== 'Shift' && e.key !== 'Backspace' && e.key.length === 1) {
+    // Stop-on-error guard: if current text is already erroneous and key is not Backspace, block advance
+    if (stopOnError && !isPrefixValid && e.key !== 'Backspace') {
+      e.preventDefault();
+      return;
+    }
+
+    // Update active key code for VirtualKeyboard highlight
+    if (e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt') {
+      setActiveCode(e.code);
       setActiveKey(e.key);
       if (activeKeyTimerRef.current) clearTimeout(activeKeyTimerRef.current);
-      activeKeyTimerRef.current = setTimeout(() => setActiveKey(''), 200);
+      activeKeyTimerRef.current = setTimeout(() => {
+        setActiveCode('');
+        setActiveKey('');
+      }, 200);
     }
 
     if (e.key === 'Shift') setIsShiftActive(true);
 
     engine.handleKeyDown(e);
-  }, []);
+  }, [isPrefixValid, stopOnError]);
 
   const handleKeyUp = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Shift') setIsShiftActive(false);
@@ -152,8 +205,10 @@ export function useInputEngine({
     typedText,
     stats,
     isComplete,
+    activeCode,
     activeKey,
     isShiftActive,
+    isPrefixValid,
     handleKeyDown,
     handleKeyUp,
     reset,

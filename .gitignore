@@ -1,0 +1,114 @@
+# General
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+pnpm-lock.yaml
+/.pnp/
+/.pnp.cjs
+*.tgz
+
+# Vite / build outputs
+/client/dist/
+/client/build/
+/.vite/
+/.parcel-cache/
+*.tsbuildinfo
+
+# TypeScript
+*.tsbuildinfo
+
+# .env files (keep examples in repo)
+.env
+.env.*
+client/.env
+client/.env.*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Coverage
+/coverage/
+/coverage-final.json
+/lcov-report/
+
+# Editor directories and files
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.sublime-workspace
+*.sublime-project
+
+# OS generated files
+Icon\r
+
+# .NET / Visual Studio
+**/bin/
+**/obj/
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.ilk
+*.log
+*.vs/
+*.dbmdl
+*.db
+*.bak
+*.Backup
+
+# NuGet
+*.nupkg
+# The packages folder can be ignored because of Package Restore
+**/packages/*
+.nuget/packages/
+
+# Rider
+.idea/
+*.sln.iml
+
+# Test results
+TestResults/
+*.trx
+
+# Publish/Deploy
+publish/
+*.Publish.xml
+
+# Entity Framework
+*.efmodel.schema
+
+# Docker
+docker-compose.override.yml
+.docker/
+
+# JetBrains Rider caches
+.idea/
+*.iws
+
+# Misc
+*.DS_Store
+*.class
+*.war
+*.jar
+*.iml
+
+# Optional: ignore local secrets
+secrets.json
+usersecrets.json
+
