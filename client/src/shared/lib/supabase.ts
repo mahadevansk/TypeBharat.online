@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { readWithFallback } from './localStorageMigration';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -70,10 +71,10 @@ export const saveTypingSession = async (session: TypingSession) => {
 
   // Also backup to localStorage for reliable offline/guest access
   try {
-    const raw = localStorage.getItem('typeindia_local_sessions');
+    const raw = localStorage.getItem('typebharat_local_sessions') ?? localStorage.getItem('typeindia_local_sessions');
     const existing = raw ? JSON.parse(raw) : [];
     existing.unshift({ ...sessionData, created_at: new Date().toISOString() });
-    localStorage.setItem('typeindia_local_sessions', JSON.stringify(existing.slice(0, 50)));
+    localStorage.setItem('typebharat_local_sessions', JSON.stringify(existing.slice(0, 50)));
   } catch (e) {
     console.warn('Failed to write local session backup', e);
   }
@@ -114,7 +115,7 @@ export const getUserSessions = async (limit = 10) => {
   }
 
   try {
-    const raw = localStorage.getItem('typeindia_local_sessions');
+    const raw = readWithFallback('typebharat_local_sessions', 'typeindia_local_sessions');
     if (raw) return JSON.parse(raw).slice(0, limit);
   } catch {
     // ignore

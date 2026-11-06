@@ -1,112 +1,244 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, Zap, Monitor, Award, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { BookOpen, Zap, Monitor, ArrowRight, Shield, Sparkles, Target, Layers, Quote } from 'lucide-react';
 import { TAMIL99_CURRICULUM } from '../features/curriculum/curriculumData';
 import { getUnitProgress } from '../features/curriculum/curriculumProgress';
+import { useTranslation, useDocumentMetadata } from '@shared/i18n';
 
 export default function HomePage() {
+  const { t, language } = useTranslation();
+  useDocumentMetadata(t('meta.homeTitle'), t('meta.homeDesc'));
+
+  const isTamil = language === 'ta';
+
+  const highlights = [
+    t('home.ansiMapping'),
+    t('home.smartComposition'),
+    t('home.threeStageLessons'),
+    t('home.istmWpm'),
+  ];
+
+  const features = [
+    {
+      icon: <Layers size={20} />,
+      title: t('home.features.splitTitle'),
+      titleSub: isTamil ? 'இரு கை சமநிலை' : t('home.features.splitTitleTa'),
+      desc: t('home.features.splitDesc'),
+    },
+    {
+      icon: <Sparkles size={20} />,
+      title: t('home.features.compositionTitle'),
+      titleSub: isTamil ? 'இயல்பான எழுத்து உருவாக்கம்' : t('home.features.compositionTitleTa'),
+      desc: t('home.features.compositionDesc'),
+    },
+    {
+      icon: <Shield size={20} />,
+      title: t('home.features.pulliTitle'),
+      titleSub: isTamil ? 'இலக்கணப்படி புள்ளி' : t('home.features.pulliTitleTa'),
+      desc: t('home.features.pulliDesc'),
+    },
+    {
+      icon: <Target size={20} />,
+      title: t('home.features.trackingTitle'),
+      titleSub: isTamil ? 'நிகழ்நேர மதிப்பீடு' : t('home.features.trackingTitleTa'),
+      desc: t('home.features.trackingDesc'),
+    },
+  ];
+
   return (
-    <div className="max-w-6xl mx-auto space-y-16 py-6 px-4">
+    <div className="max-w-6xl mx-auto space-y-16 py-4 px-2">
       {/* Desktop Physical Keyboard Advisory Banner */}
-      <div className="flex items-center gap-3 p-4 bg-amber-50 border border-amber-200 rounded-2xl text-amber-900 text-xs sm:text-sm">
-        <Monitor className="text-amber-600 shrink-0" size={20} />
+      <div
+        className="flex items-center gap-3 p-4 rounded-xl text-xs sm:text-sm"
+        style={{
+          backgroundColor: 'var(--status-warning-light)',
+          border: '1px solid var(--status-warning-border)',
+          color: 'var(--text-primary)',
+        }}
+      >
+        <Monitor className="shrink-0" size={18} style={{ color: 'var(--status-warning)' }} />
         <div>
-          <span className="font-bold">கணினிப் பரிந்துரை (Desktop Recommendation): </span>
-          தமிழ்99 இயற்பியல் விசைப்பலகை (Physical Desktop Keyboard) மூலம் தட்டச்சு செய்வதற்காக வடிவமைக்கப்பட்டது.
-          மொபைல் பயனர்கள் பாடங்களை உலாவலாம், ஆனால் முழுமையான கற்றல் அனுபவத்திற்கு கணினியைப் பயன்படுத்தவும்.
+          <span className="font-semibold">{t('home.advisoryPrefix')}</span>
+          <span style={{ color: 'var(--text-secondary)' }}>
+            {t('home.advisoryText')}
+          </span>
         </div>
       </div>
 
       {/* Hero Section */}
-      <div className="text-center space-y-6 max-w-4xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-100 text-orange-800 rounded-full text-xs sm:text-sm font-bold tracking-wide">
-          <Award size={16} />
-          அரசு மற்றும் INFITT அங்கீகரிக்கப்பட்ட தமிழ்99 விசைப்பலகை
+      <div className="text-center space-y-6 max-w-3xl mx-auto">
+        <div
+          className="badge badge-brand inline-flex items-center gap-2 text-xs font-semibold px-4 py-1.5"
+        >
+          <Shield size={14} />
+          {t('home.badgeInfitt')}
         </div>
 
-        <h1 className="text-4xl sm:text-6xl font-black text-gray-900 tracking-tight leading-tight">
-          நேரடியாகத் தமிழில் தட்டச்சு செய்யுங்கள் <br />
-          <span className="bg-gradient-to-r from-orange-600 via-amber-600 to-red-600 bg-clip-text text-transparent">
-            தமிழ்99 (Tamil99) முறையில்!
+        <h1
+          className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight ${isTamil ? 'font-tamil' : ''}`}
+          style={{ color: 'var(--text-primary)' }}
+        >
+          {t('home.heroTitlePart1')}
+          <br />
+          <span style={{ color: 'var(--brand-primary)' }}>
+            {t('home.heroTitlePart2')}
           </span>
         </h1>
 
-        <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-          தங்கிலீஷ் ஒலிபெயர்ப்பு அல்ல (Not Tanglish transliteration). விசைப்பலகையில் விரல் நிலைகளை முறைப்படி வைத்து,
-          வேகமாகவும் துல்லியமாகவும் தமிழ் எழுத்துக்களைத் தட்டச்சு செய்யக் கற்றுக்கொள்ளுங்கள்.
+        <p
+          className={`text-base sm:text-lg max-w-2xl mx-auto leading-relaxed ${isTamil ? 'font-tamil' : ''}`}
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          {t('home.heroSubtitle')}
+        </p>
+
+        <p
+          className={`text-sm max-w-xl mx-auto ${isTamil ? 'font-tamil' : ''}`}
+          style={{ color: 'var(--text-muted)' }}
+        >
+          {t('home.heroTanglishNote')}
         </p>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
           <Link
             to="/tutorial"
             id="hero-start-tutorial"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-bold text-base shadow-xl shadow-orange-500/25 transition-all hover:scale-105"
+            className="btn-primary w-full sm:w-auto px-8 py-3.5 text-base font-semibold"
           >
-            <BookOpen size={20} />
-            பயிற்சியைத் தொடங்கு (Start Learning)
-            <ArrowRight size={18} />
+            <BookOpen size={19} />
+            <span className={isTamil ? 'font-tamil' : ''}>{t('home.startLearning')}</span>
+            <ArrowRight size={17} />
           </Link>
           <Link
             to="/speed-test"
             id="hero-try-speedtest"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 bg-white hover:bg-gray-50 text-gray-800 border-2 border-slate-200 rounded-2xl font-bold text-base hover:border-orange-400 hover:shadow-lg transition-all"
+            className="btn-secondary w-full sm:w-auto px-8 py-3.5 text-base font-semibold"
           >
-            <Zap size={20} className="text-orange-500" />
-            வேகப் பரிசோதனை (Speed Test)
+            <Zap size={19} style={{ color: 'var(--brand-primary)' }} />
+            <span className={isTamil ? 'font-tamil' : ''}>{t('home.speedTest')}</span>
           </Link>
         </div>
 
-        {/* Highlights Pills */}
-        <div className="flex flex-wrap justify-center gap-3 pt-4 text-xs font-semibold text-gray-500">
-          <span className="px-3 py-1.5 bg-slate-100 rounded-full">⌨️ ANSI 104-Key Physical Mapping</span>
-          <span className="px-3 py-1.5 bg-slate-100 rounded-full">⚡ உடனடி உயிர்மெய் புணர்ச்சி (Smart Composition)</span>
-          <span className="px-3 py-1.5 bg-slate-100 rounded-full">🎯 3-நிலைப் பாடநெறி (Learn • Practice • Test)</span>
-          <span className="px-3 py-1.5 bg-slate-100 rounded-full">🏆 ISTM WPM வேகக் கணக்கீடு</span>
+        {/* Highlights */}
+        <div className="flex flex-wrap justify-center gap-2 pt-3 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+          {highlights.map((label) => (
+            <span
+              key={label}
+              className={`px-3 py-1.5 rounded-full ${isTamil ? 'font-tamil' : ''}`}
+              style={{ backgroundColor: 'var(--bg-surface-secondary)', border: '1px solid var(--border-default)' }}
+            >
+              {label}
+            </span>
+          ))}
         </div>
       </div>
 
+      {/* Kids Learning Mode Banner */}
+      <div
+        className="rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border-2 shadow-sm transition-all hover:shadow-md"
+        style={{
+          backgroundColor: 'color-mix(in srgb, var(--brand-primary-light) 60%, var(--bg-surface))',
+          borderColor: 'var(--brand-primary-muted)',
+        }}
+      >
+        <div className="space-y-2 text-center md:text-left">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-200 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">
+            <Sparkles size={14} />
+            <span>{t('home.kidsBannerBadge')}</span>
+          </div>
+          <h2 className={`text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 ${isTamil ? 'font-tamil' : ''}`}>
+            {t('home.kidsBannerTitle')}
+          </h2>
+          <p className={`text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl ${isTamil ? 'font-tamil' : ''}`}>
+            {t('home.kidsBannerSubtitle')}
+          </p>
+        </div>
+
+        <Link
+          to="/kids"
+          id="home-kids-cta"
+          className="shrink-0 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-amber-950 font-bold text-base flex items-center gap-2 shadow-md transition-all"
+        >
+          <span className={isTamil ? 'font-tamil' : ''}>{t('home.kidsBannerAction')}</span>
+          <ArrowRight size={18} />
+        </Link>
+      </div>
+
       {/* Course Map Preview */}
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-black text-gray-900">தமிழ்99 பாடத்திட்ட வரிசை (Course Progression)</h2>
-            <p className="text-sm text-gray-500">அடிப்படை முகப்பு வரிசை முதல் முழு வாக்கியங்கள் வரை 7 நிலைகள்</p>
+            <h2
+              className={`text-2xl font-bold ${isTamil ? 'font-tamil' : ''}`}
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {t('home.courseProgress')}
+            </h2>
+            <p className={`text-sm mt-0.5 ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-muted)' }}>
+              {t('home.courseProgressSub')}
+            </p>
           </div>
           <Link
             to="/tutorial"
-            className="flex items-center gap-1.5 text-sm font-bold text-orange-600 hover:text-orange-700"
+            className="flex items-center gap-1.5 text-sm font-semibold"
+            style={{ color: 'var(--brand-primary)' }}
           >
-            முழுப் பாடநெறியைப் பார் <ArrowRight size={16} />
+            <span className={isTamil ? 'font-tamil' : ''}>{t('home.viewFullCourse')}</span>
+            <ArrowRight size={15} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {TAMIL99_CURRICULUM.map((unit) => {
             const up = getUnitProgress(unit.id);
+            const mainTitle = isTamil ? unit.titleTamil : unit.titleEnglish;
+            const subTitle = isTamil ? unit.titleEnglish : unit.titleTamil;
+
             return (
               <div
                 key={unit.id}
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-orange-300 transition flex flex-col justify-between"
+                className="card card-interactive p-5 flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between text-xs font-bold text-gray-400 mb-2">
-                    <span>{unit.titleEnglish}</span>
-                    <span className="text-orange-600">{up.percentage}% நிறைவு</span>
+                  <div className="flex items-center justify-between text-xs font-medium mb-2">
+                    <span style={{ color: 'var(--text-muted)' }}>{subTitle}</span>
+                    <span style={{ color: 'var(--brand-primary)' }}>{up.percentage}%</span>
                   </div>
-                  <h3 className="text-base font-bold text-gray-900 mb-1">{unit.titleTamil}</h3>
-                  <p className="text-xs text-gray-500 line-clamp-2">{unit.descriptionTamil}</p>
+                  <h3 className={`text-sm font-bold ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-primary)' }}>
+                    {mainTitle}
+                  </h3>
+                  <p className="text-xs mt-1 line-clamp-2 font-tamil" style={{ color: 'var(--text-muted)' }}>
+                    {unit.descriptionTamil}
+                  </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[11px] text-gray-400 font-medium">
-                    {unit.lessons.length} பாடங்கள்
-                  </span>
-                  <Link
-                    to={`/tutorial?lesson=${unit.lessons[0]?.id}`}
-                    className="flex items-center gap-1 text-xs font-bold text-orange-600 hover:text-orange-700"
+                {/* Progress bar */}
+                <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                  <div
+                    className="h-1.5 rounded-full overflow-hidden mb-3"
+                    style={{ backgroundColor: 'var(--bg-surface-secondary)' }}
                   >
-                    பயிற்சி செய் <ArrowRight size={13} />
-                  </Link>
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${up.percentage}%`,
+                        backgroundColor: up.percentage > 0 ? 'var(--brand-primary)' : 'transparent',
+                      }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      {t('home.lessonsCount', { count: unit.lessons.length })}
+                    </span>
+                    <Link
+                      to={`/tutorial?lesson=${unit.lessons[0]?.id}`}
+                      className="flex items-center gap-1 text-xs font-semibold"
+                      style={{ color: 'var(--brand-primary)' }}
+                    >
+                      <span className={isTamil ? 'font-tamil' : ''}>{t('home.practiceAction')}</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
@@ -115,47 +247,102 @@ export default function HomePage() {
       </div>
 
       {/* Why Tamil99 Feature Grid */}
-      <div className="bg-slate-50/80 rounded-3xl p-8 sm:p-12 border border-slate-200 space-y-8">
+      <div
+        className="rounded-2xl p-8 sm:p-10 space-y-8"
+        style={{
+          backgroundColor: 'var(--bg-surface-secondary)',
+          border: '1px solid var(--border-default)',
+        }}
+      >
         <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-black text-gray-900">
-            தமிழ்99 விசைப்பலகையின் தனிச்சிறப்புகள்
+          <h2
+            className={`text-2xl sm:text-3xl font-bold ${isTamil ? 'font-tamil' : ''}`}
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {t('home.whyTamil99Title')}
           </h2>
-          <p className="text-sm text-gray-500 mt-2">
-            விரல்களுக்கு அதிக அலைச்சல் தராமல், இயல்பான தமிழ் இலக்கண அமைப்பிற்கு ஏற்ப உருவாக்கப்பட்ட விசைப்பலகை
+          <p className={`text-sm mt-2 ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-muted)' }}>
+            {t('home.whyTamil99Sub')}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold">
-              <Sparkles size={20} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {features.map((feature) => (
+            <div
+              key={feature.title}
+              className="card p-5 space-y-3"
+            >
+              <div
+                className="w-9 h-9 rounded-lg flex items-center justify-center"
+                style={{
+                  backgroundColor: 'var(--brand-primary-light)',
+                  color: 'var(--brand-primary)',
+                }}
+              >
+                {feature.icon}
+              </div>
+              <h3 className={`text-sm font-bold ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-primary)' }}>
+                {feature.title}
+              </h3>
+              <p className="text-xs font-tamil" style={{ color: 'var(--text-muted)' }}>
+                {feature.titleSub}
+              </p>
+              <p className={`text-xs leading-relaxed ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-secondary)' }}>
+                {feature.desc}
+              </p>
             </div>
-            <h3 className="font-bold text-gray-900">உயிர் மற்றும் மெய் பிரிப்பு</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              இடது கையில் உயிரெழுத்துக்களும் (Vowels), வலது கையில் மெய்யெழுத்துக்களும் (Consonants) அமைக்கப்பட்டுள்ளதால் இரு கைகளும் சமமாக இயங்குகின்றன.
-            </p>
-          </div>
+          ))}
+        </div>
+      </div>
 
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
-              <Award size={20} />
-            </div>
-            <h3 className="font-bold text-gray-900">புத்திசாலித்தனமான புணர்ச்சி</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              மெய்யெழுத்தைத் தொடர்ந்து உயிரெழுத்தை அழுத்தினால் தானாகவே உயிர்மெய் உருவாகும் (எ.கா: k + g = மெ).
-            </p>
+      {/* Founder's Story & OS Setup Callout */}
+      <div
+        className="rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-default)',
+        }}
+      >
+        <div className="flex items-start gap-4">
+          <div
+            className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm"
+            style={{
+              backgroundColor: 'var(--brand-primary-light)',
+              color: 'var(--brand-primary)',
+            }}
+          >
+            <Quote size={24} fill="currentColor" />
           </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-            <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center font-bold">
-              <ShieldCheck size={20} />
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--brand-primary)' }}>
+                {isTamil ? 'நிறுவனர் உரை' : "Founder's Vision"}
+              </span>
+              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>•</span>
+              <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                மதுரை மகாதேவன்
+              </span>
             </div>
-            <h3 className="font-bold text-gray-900">தானியங்கி புள்ளி (Auto-Pulli)</h3>
-            <p className="text-xs text-gray-500 leading-relaxed">
-              ஒரே மெய் இரட்டிக்கும்போதும் (அக்க), மெல்லின-வல்லின சேர்க்கையிலும் (ங-க, ஞ-ச, ண-ட, ந-த, ம-ப, ன-ற) தானாக புள்ளி இடும்.
+            <h3 className={`text-lg sm:text-xl font-bold ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-primary)' }}>
+              {isTamil
+                ? 'டைப்பாரத் உருவானதன் கதை மற்றும் தமிழ் 99 கணினி வழிகாட்டி'
+                : 'The Story Behind TypeBharat & Native OS Keyboard Setup'}
+            </h3>
+            <p className={`text-xs sm:text-sm mt-1.5 leading-relaxed max-w-2xl ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-secondary)' }}>
+              {isTamil
+                ? 'ஆங்கில ஒலிபெயர்ப்பு முறையை விடுத்து, சீனர்கள் கொரியர்கள் போல நாமும் நம் தாய்மொழியை இயல்பாக கணினியில் தட்டச்சு செய்ய வேண்டும் என்னும் நோக்கமும், தமிழ் 99 விசைப்பலகை அறிவியல் விளக்கமும்.'
+                : 'Why direct mother-tongue typing matters, how Tamil 99 enables touch typing in 2 days, and step-by-step setup guides for Windows, macOS, and Linux.'}
             </p>
           </div>
         </div>
+
+        <Link
+          to="/vision"
+          className="btn-secondary whitespace-nowrap shrink-0 px-6 py-3 font-semibold text-sm flex items-center gap-2 w-full md:w-auto justify-center"
+        >
+          <span>{isTamil ? 'முழு உரையைப் படிக்க' : 'Read Founder’s Note'}</span>
+          <ArrowRight size={16} />
+        </Link>
       </div>
     </div>
   );

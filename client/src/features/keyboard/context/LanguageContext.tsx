@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { registry } from '@languages/registry';
 import type { LanguageDefinition } from '@languages/types';
+import { readWithFallback } from '@shared/lib/localStorageMigration';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -17,7 +18,8 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'typeindia_active_language';
+const STORAGE_KEY = 'typebharat_active_language';
+const STORAGE_KEY_OLD = 'typeindia_active_language';
 const DEFAULT_LANGUAGE = 'ta'; // Tamil
 
 // ─── Provider ─────────────────────────────────────────────────────────────────
@@ -26,7 +28,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const allLanguages = registry.getAll();
 
   const getInitialLanguage = (): LanguageDefinition => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readWithFallback(STORAGE_KEY, STORAGE_KEY_OLD);
     if (saved && registry.isSupported(saved)) {
       return registry.getOrThrow(saved);
     }

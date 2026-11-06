@@ -14,6 +14,7 @@ import { saveTypingSession } from '../../../shared/lib/supabase';
 import { tamil99Layout } from '../../../languages/tamil/tamilKeyboard';
 import { FINGER_COLOR_MAP } from '../../typing-engine/tamil99/tamil99Constants';
 import { getNextTamil99Keystroke } from '../../typing-engine/tamil99/tamil99KeyGuide';
+import { useTranslation } from '@shared/i18n';
 
 interface LessonPlayerProps {
   lesson: CurriculumLesson;
@@ -26,6 +27,17 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   onBackToCourse,
   onLessonComplete,
 }) => {
+  const { t, language } = useTranslation();
+  const isTamil = language === 'ta';
+
+  const getLocalizedFingerName = (fingerId: string) => {
+    // @ts-expect-error dynamic lookup
+    const localized = t(`keyboard.fingers.${fingerId}`);
+    return localized && !localized.startsWith('keyboard.fingers')
+      ? localized
+      : FINGER_COLOR_MAP[fingerId as keyof typeof FINGER_COLOR_MAP]?.name ?? fingerId;
+  };
+
   const [stageIndex, setStageIndex] = useState(0);
   const [showResultsModal, setShowResultsModal] = useState(false);
   const [isFocused, setIsFocused] = useState(true);
@@ -178,37 +190,39 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   }, [stageIndex, lesson.stages.length, reset, onLessonComplete, onBackToCourse]);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6" onClick={handleCardClick}>
+    <div className="max-w-5xl mx-auto space-y-6 select-none" onClick={handleCardClick}>
       {/* Top Navigation & Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <button
           onClick={onBackToCourse}
-          className="flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-orange-600 transition"
+          className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 transition"
         >
           <ArrowLeft size={18} />
-          பாடப் பட்டியல் (Back to Lessons)
+          <span className={isTamil ? 'font-tamil' : ''}>{t('lessonPlayer.backToLessons')}</span>
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold px-3 py-1 bg-orange-100 text-orange-800 rounded-full">
-            தமிழ்99 (Tamil99)
+          <span className="text-xs font-bold px-3 py-1 bg-orange-100 dark:bg-orange-950/60 text-orange-800 dark:text-orange-300 rounded-full font-tamil">
+            {t('lessonPlayer.layoutBadge')}
           </span>
-          <span className="text-xs font-semibold px-3 py-1 bg-slate-100 text-slate-700 rounded-full">
-            {lesson.titleEnglish}
+          <span className="text-xs font-semibold px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full">
+            {isTamil ? lesson.titleTamil : lesson.titleEnglish}
           </span>
         </div>
       </div>
 
       {/* Lesson Title & Stage Tabs */}
-      <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div>
-            <h1 className="text-2xl font-black text-gray-900">{lesson.titleTamil}</h1>
-            <p className="text-sm text-gray-500 mt-1">{lesson.descriptionTamil}</p>
+            <h1 className={`text-2xl font-black text-slate-900 dark:text-slate-100 ${isTamil ? 'font-tamil' : ''}`}>
+              {isTamil ? lesson.titleTamil : lesson.titleEnglish}
+            </h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 font-tamil">{lesson.descriptionTamil}</p>
           </div>
 
           {/* Stage Tabs (Learn / Practice / Test) */}
-          <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl">
+          <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl">
             {lesson.stages.map((stg, i) => {
               const unlocked = isStageUnlocked(stg.id);
               const isActive = i === stageIndex;
@@ -224,18 +238,27 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all
                     ${
                       isActive
-                        ? 'bg-white text-orange-600 shadow-md'
+                        ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-md'
                         : unlocked
-                        ? 'text-gray-600 hover:text-gray-900'
-                        : 'text-gray-400 opacity-60 cursor-not-allowed'
+                        ? 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
+                        : 'text-slate-400 dark:text-slate-600 opacity-60 cursor-not-allowed'
                     }
                   `}
                 >
-                  {!unlocked && <Lock size={12} className="text-gray-400" />}
-                  {stg.stageType === 'learn' && <span>📖 Learn</span>}
-                  {stg.stageType === 'practice' && <CheckCircle2 size={14} />}
-                  {stg.stageType === 'test' && <Award size={14} />}
-                  <span className="capitalize">{stg.stageType}</span>
+                  {!unlocked && <Lock size={12} className="text-slate-400 dark:text-slate-500" />}
+                  {stg.stageType === 'learn' && <span>📖 {t('lessonPlayer.stageLearn')}</span>}
+                  {stg.stageType === 'practice' && (
+                    <>
+                      <CheckCircle2 size={14} />
+                      <span>{t('lessonPlayer.stagePractice')}</span>
+                    </>
+                  )}
+                  {stg.stageType === 'test' && (
+                    <>
+                      <Award size={14} />
+                      <span>{t('lessonPlayer.stageTest')}</span>
+                    </>
+                  )}
 
                   {progress && progress.stars > 0 && (
                     <div className="flex items-center text-amber-500">
@@ -250,29 +273,29 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         </div>
 
         {/* Stage Instruction & Criteria Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-orange-50/80 rounded-2xl border border-orange-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-orange-50/80 dark:bg-orange-950/30 rounded-2xl border border-orange-200 dark:border-orange-900/60">
           <div className="flex items-center gap-3">
             <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse" />
-            <span className="text-sm font-medium text-orange-950">
+            <span className="text-sm font-medium text-orange-950 dark:text-orange-200 font-tamil">
               {currentStage.instructionTamil}
             </span>
           </div>
-          <div className="flex items-center gap-4 text-xs font-bold text-orange-800">
-            <span>குறைந்தபட்ச வேகம்: {currentStage.minWpm} WPM</span>
+          <div className="flex items-center gap-4 text-xs font-bold text-orange-800 dark:text-orange-300">
+            <span>{t('lessonPlayer.minSpeedLabel', { minWpm: currentStage.minWpm })}</span>
             <span>•</span>
-            <span>துல்லியம்: {currentStage.minAccuracy}%</span>
+            <span>{t('lessonPlayer.minAccuracyLabel', { minAccuracy: currentStage.minAccuracy })}</span>
           </div>
         </div>
 
         {/* Typo Alert Banner when stopOnError prevents advance */}
         {!isPrefixValid && (
-          <div className="flex items-center justify-between p-3 bg-rose-50 border-2 border-rose-300 rounded-2xl text-rose-800 animate-pulse">
+          <div className="flex items-center justify-between p-3 bg-rose-50 dark:bg-rose-950/30 border-2 border-rose-300 dark:border-rose-800 rounded-2xl text-rose-800 dark:text-rose-200 animate-pulse">
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold">
-              <AlertTriangle size={18} className="text-rose-600 shrink-0" />
-              <span>பிழை! தொடர Backspace விசையை அழுத்தி பிழையை நீக்கவும்.</span>
+              <AlertTriangle size={18} className="text-rose-600 dark:text-rose-400 shrink-0" />
+              <span className={isTamil ? 'font-tamil' : ''}>{t('lessonPlayer.typoAlert')}</span>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 bg-white border border-rose-200 rounded-lg text-rose-700">
-              ⌫ Backspace
+            <span className="text-xs font-semibold px-2.5 py-1 bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-800 rounded-lg text-rose-700 dark:text-rose-300">
+              {t('lessonPlayer.backspaceKey')}
             </span>
           </div>
         )}
@@ -289,10 +312,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             relative min-h-[160px] p-8 rounded-2xl border-2 outline-none cursor-text transition-all
             ${
               !isPrefixValid
-                ? 'bg-rose-50/40 border-rose-400 ring-4 ring-rose-100'
+                ? 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-400 dark:border-rose-600 ring-4 ring-rose-100 dark:ring-rose-950/40'
                 : isFocused
-                ? 'bg-white border-orange-500 ring-4 ring-orange-100 shadow-md'
-                : 'bg-slate-50/80 border-slate-200'
+                ? 'bg-white dark:bg-slate-900 border-orange-500 ring-4 ring-orange-100 dark:ring-orange-950/40 shadow-md'
+                : 'bg-slate-50/80 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'
             }
           `}
         >
@@ -304,22 +327,22 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               const isCurrentCursor = idx === typedGraphemes.length;
 
               // Check if currently typed cluster matches or is in-progress
-              let styleClass = 'text-gray-400';
+              let styleClass = 'text-slate-400 dark:text-slate-600';
 
               if (isTyped) {
                 if (typedGraphemes[idx] === cluster) {
                   // Fully matched
-                  styleClass = 'text-emerald-700 font-semibold bg-emerald-50 rounded';
+                  styleClass = 'text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/40 rounded';
                 } else if (isLastTyped && cluster.startsWith(typedGraphemes[idx])) {
                   // In-progress composition (e.g. user typed 'க' towards target 'கி' or 'க்க')
-                  styleClass = 'text-amber-800 font-bold bg-amber-100 border-b-2 border-amber-500 rounded animate-pulse';
+                  styleClass = 'text-amber-800 dark:text-amber-300 font-bold bg-amber-100 dark:bg-amber-950/60 border-b-2 border-amber-500 rounded animate-pulse';
                 } else {
                   // Real typo
-                  styleClass = 'text-rose-600 bg-rose-100 font-bold underline decoration-rose-500 rounded';
+                  styleClass = 'text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-950/60 font-bold underline decoration-rose-500 rounded';
                 }
               } else if (isCurrentCursor) {
                 // Next active cursor
-                styleClass = 'text-gray-900 border-b-4 border-orange-500 bg-orange-100/60 rounded';
+                styleClass = 'text-slate-900 dark:text-slate-100 border-b-4 border-orange-500 bg-orange-100/60 dark:bg-orange-950/60 rounded';
               }
 
               return (
@@ -331,68 +354,74 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           </div>
 
           {/* Typing Focus Prompt & Helper */}
-          <div className="mt-6 flex flex-wrap items-center justify-between text-xs text-gray-400 gap-2">
-            <span className={isFocused ? 'text-emerald-600 font-semibold' : 'text-orange-600 font-semibold'}>
-              {isFocused ? '● விசைப்பலகை தயாராக உள்ளது (Keyboard ready - start typing)' : '👆 தட்டச்சு செய்ய இங்கு கிளிக் செய்யவும் (Click here to focus)'}
+          <div className="mt-6 flex flex-wrap items-center justify-between text-xs text-slate-400 dark:text-slate-500 gap-2">
+            <span className={isFocused ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-orange-600 dark:text-orange-400 font-semibold'}>
+              {isFocused ? t('lessonPlayer.keyboardReady') : t('lessonPlayer.clickToFocus')}
             </span>
-            <span>Esc / Reset செய்து மீண்டும் தொடங்கலாம்</span>
+            <span>{t('lessonPlayer.escToReset')}</span>
           </div>
         </div>
 
         {/* Intelligent Next Key and Finger Guidance Bar */}
         {nextGuidance ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-100/90 rounded-2xl border border-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-slate-100/90 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-3">
-              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                அடுத்த விசை (Next key):
+              <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                {t('lessonPlayer.nextKey')}
               </span>
-              <div className="flex items-center gap-2 px-3 py-1 bg-white border-2 border-orange-500 rounded-xl shadow-sm">
-                <span className="font-mono text-xs font-bold text-gray-400 uppercase">
+              <div className="flex items-center gap-2 px-3 py-1 bg-white dark:bg-slate-800 border-2 border-orange-500 rounded-xl shadow-sm">
+                <span className="font-mono text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">
                   {nextGuidance.charKey}
                 </span>
-                <span className="font-tamil font-bold text-lg text-orange-600">
+                <span className="font-tamil font-bold text-lg text-orange-600 dark:text-orange-400">
                   {nextGuidance.displayGlyph}
                 </span>
                 {nextGuidance.requiresShift && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 rounded">
                     Shift
                   </span>
                 )}
               </div>
               {nextGuidance.isInProgressCluster && (
-                <span className="text-xs font-semibold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full">
-                  கூட்டு எழுத்து (Step 2)
+                <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/60 px-2 py-0.5 rounded-full font-tamil">
+                  {t('lessonPlayer.step2Compound')}
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-gray-700">
-              <span>பயன்படுத்த வேண்டிய விரல்:</span>
-              <span className="px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-gray-900 font-bold shadow-sm">
-                {FINGER_COLOR_MAP[nextGuidance.finger]?.name ?? nextGuidance.finger}
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <span>{t('lessonPlayer.fingerToUse')}</span>
+              <span className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100 font-bold shadow-sm">
+                {getLocalizedFingerName(nextGuidance.finger)}
               </span>
             </div>
           </div>
         ) : (
-          <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-200 text-emerald-800 text-xs font-bold text-center">
-            அனைத்து எழுத்துக்களும் தட்டச்சு செய்யப்பட்டன! (All characters completed!)
+          <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded-2xl border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold text-center">
+            {t('lessonPlayer.allCompleted')}
           </div>
         )}
 
         {/* Real-time Performance HUD */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-6">
             <div>
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">வேகம் (WPM)</span>
-              <span className="text-2xl font-black text-orange-600">{stats.wpm}</span>
+              <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                {t('lessonPlayer.speedWpm')}
+              </span>
+              <span className="text-2xl font-black text-orange-600 dark:text-orange-400">{stats.wpm}</span>
             </div>
             <div>
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">துல்லியம்</span>
-              <span className="text-2xl font-black text-gray-800">{stats.accuracy}%</span>
+              <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                {t('lessonPlayer.accuracy')}
+              </span>
+              <span className="text-2xl font-black text-slate-800 dark:text-slate-200">{stats.accuracy}%</span>
             </div>
             <div>
-              <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">முன்னேற்றம்</span>
-              <span className="text-2xl font-black text-gray-800">{progressPercentage}%</span>
+              <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                {t('lessonPlayer.progress')}
+              </span>
+              <span className="text-2xl font-black text-slate-800 dark:text-slate-200">{progressPercentage}%</span>
             </div>
           </div>
 
@@ -400,10 +429,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             <button
               id="btn-reset-player"
               onClick={reset}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 hover:border-gray-300 shadow-sm transition"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm transition"
             >
               <RotateCcw size={14} />
-              மீளமை (Reset)
+              <span className={isTamil ? 'font-tamil' : ''}>{t('lessonPlayer.resetBtn')}</span>
             </button>
           </div>
         </div>

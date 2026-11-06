@@ -7,6 +7,7 @@
  */
 
 import { TAMIL99_CURRICULUM, type CurriculumStage } from './curriculumData';
+import { readWithFallback } from '../../shared/lib/localStorageMigration';
 
 export interface StageProgress {
   stageId: string;
@@ -17,11 +18,12 @@ export interface StageProgress {
   completedAt?: string;
 }
 
-const STORAGE_KEY = 'typeindia_tamil99_progress';
+const STORAGE_KEY = 'typebharat_tamil99_progress';
+const STORAGE_KEY_OLD = 'typeindia_tamil99_progress';
 
 function loadRawProgress(): Record<string, StageProgress> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readWithFallback(STORAGE_KEY, STORAGE_KEY_OLD);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};

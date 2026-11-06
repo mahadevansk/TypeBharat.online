@@ -39,6 +39,9 @@ interface SpecialKey {
   widthClass: string;
 }
 
+import { readWithFallback } from '@shared/lib/localStorageMigration';
+import { useTranslation, type TranslationKey } from '@shared/i18n';
+
 export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
   highlightKey = '',
   activeKeys = [],
@@ -49,73 +52,75 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
   fontFamily = "'Noto Sans Tamil', 'Latha', system-ui",
   className = '',
 }) => {
-  // Settings state (persisted in localStorage)
+  const { t, language } = useTranslation();
+  const isTamilUi = language === 'ta';
+  // Settings state (persisted in localStorage with TypeBharat prefix + backward fallback)
   const [handsMode, setHandsMode] = React.useState<HandsDisplayMode>(() => {
     try {
-      const saved = localStorage.getItem('ti_hands_mode');
+      const saved = readWithFallback('tb_hands_mode', 'ti_hands_mode');
       if (saved === 'overlay' || saved === 'below' || saved === 'off') return saved;
     } catch {
-      // ignore
+      /* ignore */
     }
-    return 'overlay';
+    return 'below';
   });
 
   const [handOpacity, setHandOpacity] = React.useState<number>(() => {
     try {
-      const saved = localStorage.getItem('ti_hand_opacity');
+      const saved = readWithFallback('tb_hand_opacity', 'ti_hand_opacity');
       if (saved) return Number(saved);
     } catch {
-      // ignore
+      /* ignore */
     }
     return 0.82;
   });
 
   const [enableAnimation, setEnableAnimation] = React.useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem('ti_hand_animation');
+      const saved = readWithFallback('tb_hand_animation', 'ti_hand_animation');
       if (saved !== null) return saved === 'true';
     } catch {
-      // ignore
+      /* ignore */
     }
     return true;
   });
 
   const [showFingerPrompt, setShowFingerPrompt] = React.useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem('ti_show_finger_prompt');
+      const saved = readWithFallback('tb_show_finger_prompt', 'ti_show_finger_prompt');
       if (saved !== null) return saved === 'true';
     } catch {
-      // ignore
+      /* ignore */
     }
     return true;
   });
 
   const [showColorLegend, setShowColorLegend] = React.useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem('ti_show_color_legend');
+      const saved = readWithFallback('tb_show_color_legend', 'ti_show_color_legend');
       if (saved !== null) return saved === 'true';
     } catch {
-      // ignore
+      /* ignore */
     }
     return false;
   });
 
   const [keyColor, setKeyColor] = React.useState<ActiveKeyColor>(() => {
     try {
-      const saved = localStorage.getItem('ti_key_color');
+      const saved = readWithFallback('tb_key_color', 'ti_key_color');
       if (saved === 'cyan' || saved === 'orange') return saved;
     } catch {
-      // ignore
+      /* ignore */
     }
     return 'cyan';
   });
 
   const [keyboardStyle, setKeyboardStyle] = React.useState<KeyboardStyle>(() => {
     try {
-      const saved = localStorage.getItem('ti_keyboard_style');
+      const saved = readWithFallback('tb_keyboard_style', 'ti_keyboard_style');
       if (saved === 'svg' || saved === 'classic') return saved;
     } catch {
-      // ignore
+      /* ignore */
     }
     return 'svg';
   });
@@ -125,63 +130,63 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
   const saveKeyboardStyle = (style: KeyboardStyle) => {
     setKeyboardStyle(style);
     try {
-      localStorage.setItem('ti_keyboard_style', style);
+      localStorage.setItem('tb_keyboard_style', style);
     } catch {
-      // ignore
+      /* ignore */
     }
   };
 
   const saveHandsMode = (mode: HandsDisplayMode) => {
     setHandsMode(mode);
     try {
-      localStorage.setItem('ti_hands_mode', mode);
+      localStorage.setItem('tb_hands_mode', mode);
     } catch {
-      // ignore
+      /* ignore */
     }
   };
 
   const saveHandOpacity = (op: number) => {
     setHandOpacity(op);
     try {
-      localStorage.setItem('ti_hand_opacity', String(op));
+      localStorage.setItem('tb_hand_opacity', String(op));
     } catch {
-      // ignore
+      /* ignore */
     }
   };
 
   const saveEnableAnimation = (anim: boolean) => {
     setEnableAnimation(anim);
     try {
-      localStorage.setItem('ti_hand_animation', String(anim));
+      localStorage.setItem('tb_hand_animation', String(anim));
     } catch {
-      // ignore
+      /* ignore */
     }
   };
 
   const saveShowFingerPrompt = (show: boolean) => {
     setShowFingerPrompt(show);
     try {
-      localStorage.setItem('ti_show_finger_prompt', String(show));
+      localStorage.setItem('tb_show_finger_prompt', String(show));
     } catch {
-      // ignore
+      /* ignore */
     }
   };
 
   const saveShowColorLegend = (show: boolean) => {
     setShowColorLegend(show);
     try {
-      localStorage.setItem('ti_show_color_legend', String(show));
+      localStorage.setItem('tb_show_color_legend', String(show));
     } catch {
-      // ignore
+      /* ignore */
     }
   };
 
   const saveKeyColor = (color: ActiveKeyColor) => {
     setKeyColor(color);
     try {
-      localStorage.setItem('ti_key_color', color);
+      localStorage.setItem('tb_key_color', color);
     } catch {
-      // ignore
+      /* ignore */
     }
   };
 
@@ -277,7 +282,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
 
   // Display label for target glyph in the top prompt badge
   const targetDisplayGlyph = isSpaceTarget
-    ? 'Space (வெற்றிடம்)'
+    ? t('keyboard.spaceBar')
     : targetDef
     ? requiresShift && targetDef.shift
       ? targetDef.shift
@@ -415,6 +420,12 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                     : 'bg-[#f97316] border-orange-400 text-white'
                 }`}
               >
+                {requiresShift && (
+                  <span className="flex items-center gap-1 mr-2 px-2 py-0.5 rounded-lg bg-orange-600/90 border border-orange-400 text-[10px] sm:text-xs font-mono font-bold tracking-wider uppercase text-white shadow-sm">
+                    <span>{targetDef?.finger.startsWith('left') ? 'Right Shift' : 'Left Shift'}</span>
+                    <span>+</span>
+                  </span>
+                )}
                 <span className="text-xl font-bold font-tamil leading-none">
                   {targetDisplayGlyph}
                 </span>
@@ -425,10 +436,14 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                 )}
               </div>
 
-              {/* Speech Bubble Badge with Arrow: "Start Typing!" */}
+              {/* Speech Bubble Badge with Arrow: "Start Typing!" or Dual Shift Instruction */}
               <div
                 className={`relative flex items-center px-4 py-2 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md whitespace-nowrap ${
-                  keyColor === 'cyan' ? 'bg-[#0284c7]' : 'bg-[#f97316]'
+                  requiresShift
+                    ? 'bg-gradient-to-r from-orange-600 to-amber-600 border border-orange-400'
+                    : keyColor === 'cyan'
+                    ? 'bg-[#0284c7]'
+                    : 'bg-[#f97316]'
                 }`}
               >
                 {/* Speech bubble pointer arrow */}
@@ -440,18 +455,29 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                   }`}
                   style={
                     isLeftHalf
-                      ? { borderRightColor: keyColor === 'cyan' ? '#0284c7' : '#f97316' }
-                      : { borderLeftColor: keyColor === 'cyan' ? '#0284c7' : '#f97316' }
+                      ? { borderRightColor: requiresShift ? '#ea580c' : keyColor === 'cyan' ? '#0284c7' : '#f97316' }
+                      : { borderLeftColor: requiresShift ? '#ea580c' : keyColor === 'cyan' ? '#0284c7' : '#f97316' }
                   }
                 />
-                <span>Start Typing! (தட்டச்சு செய்க!)</span>
+                {requiresShift ? (
+                  <div className="flex items-center gap-1.5">
+                    <span>
+                      {targetDef?.finger.startsWith('left') ? 'வலது Shift' : 'இடது Shift'} + {targetDisplayGlyph} ஐ அழுத்தவும்
+                    </span>
+                    <span className="text-[11px] opacity-90 font-mono hidden sm:inline">
+                      (Hold {targetDef?.finger.startsWith('left') ? 'Right Shift' : 'Left Shift'} + Press {targetDef?.charKey.toUpperCase()})
+                    </span>
+                  </div>
+                ) : (
+                  <span>Start Typing! (தட்டச்சு செய்க!)</span>
+                )}
               </div>
             </div>
           )}
 
           {!beamMetrics && (
             <div className="flex items-center justify-center w-full text-xs font-semibold text-sky-800">
-              <span>விசைப்பலகையைத் தொடங்கி தட்டச்சு செய்யவும் (Press the highlighted key to begin)</span>
+              <span>{isTamilUi ? 'விசைப்பலகையைத் தொடங்கி தட்டச்சு செய்யவும்' : 'Press the highlighted key to begin'}</span>
             </div>
           )}
         </div>
@@ -501,7 +527,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
               {handsMode === 'off' ? <EyeOff size={13} className="text-slate-400" /> : <Eye size={13} className="text-sky-600" />}
               <span className="hidden sm:inline">Hands:</span>
               <span className="font-bold text-slate-800">
-                {handsMode === 'overlay' ? 'Underlay' : handsMode === 'below' ? 'Below' : 'Off'}
+                {handsMode === 'overlay' ? t('keyboard.underlay') : handsMode === 'below' ? t('keyboard.handsBelow') : t('keyboard.off')}
               </span>
             </button>
 
@@ -513,7 +539,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
               title="Configure keyboard display and hand visualizer"
             >
               <Settings size={13} className="text-slate-500" />
-              <span>Settings</span>
+              <span>{t('keyboard.settingsTitle')}</span>
               <Keyboard size={13} className="text-slate-500" />
             </button>
           </div>
@@ -614,7 +640,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                   `}
                 >
                   <span className="font-medium text-xs sm:text-sm">
-                    Space Bar (வெற்றிடம்)
+                    {t('keyboard.spaceBar')}
                   </span>
                 </div>
                 <span className="text-xs sm:text-sm font-semibold text-slate-400 select-none px-1">Alt</span>
@@ -642,16 +668,16 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
           <div className="flex items-center gap-4 font-medium">
             <span className="flex items-center gap-1.5">
               <span className={`w-3 h-3 rounded-full ${keyColor === 'cyan' ? 'bg-[#0284c7]' : 'bg-[#f97316]'}`} />
-              அடுத்த விசை (Next key)
+              {t('keyboard.nextKey')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#ea580c]" />
-              Shift விசை (Shift required)
+              {t('keyboard.shiftRequired')}
             </span>
           </div>
 
           <div className="text-[11px] text-slate-500 font-medium">
-            {handsMode === 'overlay' ? '✋ Integrated Hand Guidance' : handsMode === 'below' ? '📋 Separate Hand Card' : '🚫 Hand Guidance Off'}
+            {handsMode === 'overlay' ? t('keyboard.handsModeIntegrated') : handsMode === 'below' ? t('keyboard.handsModeSeparate') : t('keyboard.handsModeOff')}
           </div>
         </div>
 
@@ -664,14 +690,28 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                   keyColor === 'cyan' ? 'bg-sky-500' : 'bg-orange-500'
                 }`}
               />
-              <span className="font-semibold text-slate-600">பரிந்துரைக்கப்பட்ட விரல்:</span>
-              <span className="font-bold text-slate-900">
-                {FINGER_COLOR_MAP[activeFinger]?.name ?? activeFinger}
-              </span>
+              <span className="font-semibold text-slate-600">{t('keyboard.recommendedFinger')}</span>
+              {requiresShift ? (
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 border border-orange-300 text-orange-800 font-bold">
+                    <span>{targetDef?.finger.startsWith('left') ? t('keyboard.rightPinky') : t('keyboard.leftPinky')}</span>
+                    <span className="text-[10px] bg-orange-200 px-1 rounded">Shift</span>
+                  </span>
+                  <span className="text-slate-400 font-bold">+</span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-100 border border-sky-300 text-sky-800 font-bold">
+                    <span>{t(`keyboard.fingers.${activeFinger}` as TranslationKey) || FINGER_COLOR_MAP[activeFinger]?.name || activeFinger}</span>
+                    <span className="text-[10px] bg-sky-200 px-1 rounded">{targetDef?.charKey.toUpperCase()}</span>
+                  </span>
+                </div>
+              ) : (
+                <span className="font-bold text-slate-900">
+                  {t(`keyboard.fingers.${activeFinger}` as TranslationKey) || FINGER_COLOR_MAP[activeFinger]?.name || activeFinger}
+                </span>
+              )}
             </div>
-            {targetDef && (
+            {targetDef && !requiresShift && (
               <span className="text-[11px] text-slate-500">
-                {targetDef.charKey.toUpperCase()} விசைக்கு
+                {t('keyboard.forChar', { char: targetDef.charKey.toUpperCase() })}
               </span>
             )}
           </div>
@@ -681,7 +721,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
         {showColorLegend && (
           <div className="mt-3 pt-3 border-t border-slate-200/80 relative z-10">
             <div className="text-[11px] font-bold text-slate-600 mb-1.5 uppercase tracking-wider">
-              கை விரல் வண்ண வழிகாட்டி (Finger Zones Legend)
+              {t('keyboard.fingerZonesLegend')}
             </div>
             <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5 text-[10px]">
               {(
@@ -708,7 +748,9 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                       isActive ? 'ring-2 ring-sky-500 font-bold scale-105' : 'opacity-85'
                     }`}
                   >
-                    <span className={`leading-tight ${meta.text}`}>{meta.name}</span>
+                    <span className={`leading-tight ${meta.text}`}>
+                      {t(`keyboard.fingers.${f}` as TranslationKey) || meta.name}
+                    </span>
                   </div>
                 );
               })}
@@ -725,7 +767,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2">
                   <Settings size={18} className="text-sky-600" />
-                  <h3 className="font-bold text-slate-800 text-base">விசைப்பலகை அமைப்புகள் (Keyboard Settings)</h3>
+                  <h3 className="font-bold text-slate-800 text-base">{t('keyboard.settingsTitle')}</h3>
                 </div>
                 <button
                   type="button"
@@ -739,7 +781,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
               {/* Setting 0: Keyboard Style */}
               <div>
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
-                  விசைப்பலகை பாணி (Keyboard Style)
+                  {t('keyboard.settingsStyle')}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -751,8 +793,8 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                         : 'border-slate-200 hover:border-slate-300 text-slate-600'
                     }`}
                   >
-                    <span>🌈 Rainbow Vector</span>
-                    <span className="text-[10px] text-sky-600 font-normal mt-0.5">1:1 Open-Source Hand Alignment</span>
+                    <span>{t('keyboard.rainbowVector')}</span>
+                    <span className="text-[10px] text-sky-600 font-normal mt-0.5">{t('keyboard.rainbowVectorSub')}</span>
                     {keyboardStyle === 'svg' && <Check size={14} className="mt-1 text-sky-600" />}
                   </button>
 
@@ -765,8 +807,8 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                         : 'border-slate-200 hover:border-slate-300 text-slate-600'
                     }`}
                   >
-                    <span>⌨️ Classic Tiles</span>
-                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">Original HTML Layout</span>
+                    <span>{t('keyboard.classicTiles')}</span>
+                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">{t('keyboard.classicTilesSub')}</span>
                     {keyboardStyle === 'classic' && <Check size={14} className="mt-1 text-sky-600" />}
                   </button>
                 </div>
@@ -775,7 +817,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
               {/* Setting 1: Hands Display Mode */}
               <div>
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
-                  கை வழிகாட்டுதல் முறை (Hands Display Mode)
+                  {t('keyboard.handsDisplayMode')}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
@@ -787,8 +829,8 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                         : 'border-slate-200 hover:border-slate-300 text-slate-600'
                     }`}
                   >
-                    <span>✋ Underlay</span>
-                    <span className="text-[10px] text-sky-600 font-normal mt-0.5">(Behind keys)</span>
+                    <span>{t('keyboard.underlay')}</span>
+                    <span className="text-[10px] text-sky-600 font-normal mt-0.5">{t('keyboard.underlaySub')}</span>
                     {handsMode === 'overlay' && <Check size={14} className="mt-1 text-sky-600" />}
                   </button>
 
@@ -801,8 +843,8 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                         : 'border-slate-200 hover:border-slate-300 text-slate-600'
                     }`}
                   >
-                    <span>📋 Hands Below</span>
-                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">(Separate Card)</span>
+                    <span>{t('keyboard.handsBelow')}</span>
+                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">{t('keyboard.handsBelowSub')}</span>
                     {handsMode === 'below' && <Check size={14} className="mt-1 text-sky-600" />}
                   </button>
 
@@ -815,8 +857,8 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                         : 'border-slate-200 hover:border-slate-300 text-slate-600'
                     }`}
                   >
-                    <span>🚫 Off</span>
-                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">(Hidden)</span>
+                    <span>{t('keyboard.off')}</span>
+                    <span className="text-[10px] text-slate-500 font-normal mt-0.5">{t('keyboard.offSub')}</span>
                     {handsMode === 'off' && <Check size={14} className="mt-1 text-sky-600" />}
                   </button>
                 </div>
@@ -825,7 +867,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
               {/* Setting 2: Hand Animation */}
               <div>
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
-                  அனிமேஷன் இயக்கம் (Hand Animation)
+                  {t('keyboard.handAnimation')}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -839,7 +881,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                   >
                     <div className="flex items-center gap-2">
                       <Sparkles size={14} className="text-sky-600" />
-                      <span>இயக்கு (Smooth)</span>
+                      <span>{t('keyboard.smooth')}</span>
                     </div>
                     {enableAnimation && <Check size={14} className="text-sky-600" />}
                   </button>
@@ -853,7 +895,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                         : 'border-slate-200 text-slate-600 hover:border-slate-300'
                     }`}
                   >
-                    <span>நிறுத்து (Instant)</span>
+                    <span>{t('keyboard.instant')}</span>
                     {!enableAnimation && <Check size={14} className="text-sky-600" />}
                   </button>
                 </div>
@@ -864,7 +906,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                      கை ஒளி ஊடுருவல் (Hand Opacity)
+                      {t('keyboard.handOpacity')}
                     </label>
                     <span className="text-xs font-bold text-sky-600">{Math.round(handOpacity * 100)}%</span>
                   </div>
@@ -878,9 +920,9 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                     className="w-full accent-sky-600"
                   />
                   <div className="flex justify-between text-[10px] text-slate-400 mt-1">
-                    <span>Subtle (40%)</span>
-                    <span>Balanced (80%)</span>
-                    <span>Solid (100%)</span>
+                    <span>{t('keyboard.subtle')}</span>
+                    <span>{t('keyboard.balanced')}</span>
+                    <span>{t('keyboard.solid')}</span>
                   </div>
                 </div>
               )}
@@ -888,11 +930,11 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
               {/* Setting 4: Toggle Finger Prompt & Color Legend */}
               <div className="space-y-2 pt-1 border-t border-slate-100">
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
-                  கூடுதல் வழிகாட்டிகள் (Additional Guidance)
+                  {t('keyboard.additionalGuidance')}
                 </label>
 
                 <label className="flex items-center justify-between p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                  <span className="text-xs font-medium text-slate-700">பரிந்துரைக்கப்பட்ட விரல் தகவல் (Finger Hint Bar)</span>
+                  <span className="text-xs font-medium text-slate-700">{t('keyboard.fingerHintBar')}</span>
                   <input
                     type="checkbox"
                     checked={showFingerPrompt}
@@ -902,7 +944,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                 </label>
 
                 <label className="flex items-center justify-between p-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                  <span className="text-xs font-medium text-slate-700">விரல் மண்டல வண்ண வழிகாட்டி (Finger Zones Legend)</span>
+                  <span className="text-xs font-medium text-slate-700">{t('keyboard.fingerZonesLegend')}</span>
                   <input
                     type="checkbox"
                     checked={showColorLegend}
@@ -915,7 +957,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
               {/* Setting 5: Active Key Theme */}
               <div className="pt-1 border-t border-slate-100">
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">
-                  அடுத்த விசை நிறம் (Active Key Theme)
+                  {t('keyboard.activeKeyTheme')}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -958,7 +1000,7 @@ export const VirtualKeyboard: React.FC<VirtualKeyboardProps> = ({
                   onClick={() => setShowSettingsModal(false)}
                   className="px-5 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition"
                 >
-                  முடிந்தது (Done)
+                  {isTamilUi ? 'முடிந்தது' : 'Done'}
                 </button>
               </div>
             </div>

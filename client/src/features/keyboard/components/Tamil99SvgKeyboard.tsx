@@ -127,7 +127,6 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
   highlightKey = '',
   activeKeys = [],
   requiresShift = false,
-  activeFinger: _activeFingerProp,
   showHands = true,
   handsMode = 'overlay',
   enableAnimation = true,
@@ -292,6 +291,31 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
           fill: #ffffff !important;
         }
 
+        /* ── Shift Layer Guidance Styling ── */
+        .vk-keyboard-svg path.shift-target {
+          fill: #7c2d12 !important;
+          stroke: #ea580c !important;
+          stroke-width: 2.5 !important;
+          animation: vk-shift-pulse 1.3s ease-in-out infinite alternate;
+          filter: drop-shadow(0 0 10px rgba(234, 88, 12, 0.8)) !important;
+        }
+        .vk-keyboard-svg path.shift-pressed {
+          fill: #15803d !important;
+          stroke: #22c55e !important;
+          stroke-width: 2.5 !important;
+          filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.8)) !important;
+        }
+        @keyframes vk-shift-pulse {
+          0% {
+            stroke: #ea580c;
+            filter: drop-shadow(0 0 4px rgba(234, 88, 12, 0.5));
+          }
+          100% {
+            stroke: #f97316;
+            filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.95));
+          }
+        }
+
         /* ── Hand Overlay Layer (Exact vkeyboardhand 363px formula & geometry) ── */
         .vk-hand-overlay-layer {
           position: absolute;
@@ -321,6 +345,13 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
           stroke-linecap: round !important;
           filter: drop-shadow(0 0 6px rgba(247, 36, 214, 0.85)) !important;
         }
+        /* Specific glowing orange strike outline on the Shift hand pinky */
+        .vk-hand-overlay-layer g#hand-shift-left .st5,
+        .vk-hand-overlay-layer g#hand-shift-right .st5 {
+          stroke: #ea580c !important;
+          stroke-width: 4 !important;
+          filter: drop-shadow(0 0 8px rgba(234, 88, 12, 0.95)) !important;
+        }
       `}</style>
 
       {/* SVG Keyboard Chassis */}
@@ -334,8 +365,19 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
           <g id="letters-background">
             {SVG_KEYS.map((k) => {
               const isTarget = targetCode === k.code;
+              const isShiftTarget = gestures.requiresShift && gestures.shiftCode === k.code;
+              const isShiftPressed = (k.code === 'ShiftLeft' || k.code === 'ShiftRight') && activeKeys.includes(k.code);
               const isPressed = activeKeys.includes(k.code);
               const isActive = isTarget || isPressed;
+
+              let keyClass = 'vk-clickable';
+              if (isShiftTarget) {
+                keyClass += ' shift-target';
+              } else if (isShiftPressed) {
+                keyClass += ' shift-pressed';
+              } else if (isActive) {
+                keyClass += ' active';
+              }
 
               return (
                 <path
@@ -345,7 +387,7 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
                   data-svg-id={k.id}
                   d={k.d}
                   data-finger={k.finger}
-                  className={`vk-clickable ${isActive ? 'active' : ''}`}
+                  className={keyClass}
                   onClick={() => onKeyClick?.(k.code)}
                 />
               );
@@ -356,11 +398,16 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
           <g id="letters" className="pointer-events-none select-none">
             {SVG_KEYS.map((k) => {
               const isTarget = targetCode === k.code;
+              const isShiftTarget = gestures.requiresShift && gestures.shiftCode === k.code;
+              const isShiftPressed = (k.code === 'ShiftLeft' || k.code === 'ShiftRight') && activeKeys.includes(k.code);
               const isPressed = activeKeys.includes(k.code);
               const isActive = isTarget || isPressed;
 
               // Special key with centered label
               if (k.label) {
+                const isShiftKey = k.code === 'ShiftLeft' || k.code === 'ShiftRight';
+                const isShiftHighlight = isShiftTarget || isShiftPressed;
+
                 return (
                   <text
                     key={`label-${k.id}`}
@@ -368,10 +415,10 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
                     y={k.textY + 4}
                     textAnchor="middle"
                     className={`font-sans font-bold text-[10px] tracking-wider transition-colors ${
-                      isActive ? 'fill-white active' : 'fill-slate-600'
+                      isShiftHighlight || isActive ? 'fill-white active font-extrabold' : 'fill-slate-600'
                     }`}
                   >
-                    {k.label}
+                    {isShiftKey && isShiftTarget ? '⇧ SHIFT' : k.label}
                   </text>
                 );
               }
@@ -399,8 +446,12 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
                       x={k.textX + 13}
                       y={k.textY - 6}
                       textAnchor="end"
-                      className={`font-bold text-[10px] transition-colors ${
-                        isActive ? 'fill-yellow-200 active' : 'fill-[#ea580c]'
+                      className={`font-bold transition-all ${
+                        isTarget && gestures.requiresShift
+                          ? 'fill-amber-300 text-[13px] font-extrabold'
+                          : isActive
+                          ? 'fill-yellow-200 text-[10px] active'
+                          : 'fill-[#ea580c] text-[10px]'
                       }`}
                       style={{ fontFamily: "'Noto Sans Tamil', system-ui" }}
                     >
@@ -415,7 +466,11 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
                       y={k.textY + 9}
                       textAnchor="middle"
                       className={`font-bold text-[15px] transition-colors ${
-                        isActive ? 'fill-white active' : 'fill-slate-900'
+                        isTarget && gestures.requiresShift
+                          ? 'fill-slate-400 opacity-60'
+                          : isActive
+                          ? 'fill-white active'
+                          : 'fill-slate-900'
                       }`}
                       style={{ fontFamily: "'Noto Sans Tamil', 'Latha', system-ui" }}
                     >

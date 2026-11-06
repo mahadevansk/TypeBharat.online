@@ -1,8 +1,10 @@
-# TypeIndia.io — Tamil99 Typing Tutor
+# TypeBharat — Tamil99 Touch Typing Platform
 
-A production-ready, browser-based typing tutor for native Indian script typing, focusing on the official **Tamil99 keyboard layout** (INFITT & Tamil Nadu Government G.O. Ms. No. 17 standard).
+**Target Domain:** [https://typebharat.online](https://typebharat.online)
 
-TypeIndia.io maps physical ANSI 104-key desktop keyboards directly to native Tamil script without requiring OS keyboard remapping or transliteration ("Tanglish").
+A production-ready, browser-based typing education platform for native Indian script typing, focusing on the official **Tamil99 keyboard layout** (INFITT & Tamil Nadu Government G.O. Ms. No. 17 standard).
+
+TypeBharat maps physical ANSI 104-key desktop keyboards directly to native Tamil script without requiring OS keyboard remapping or transliteration ("Tanglish").
 
 ---
 

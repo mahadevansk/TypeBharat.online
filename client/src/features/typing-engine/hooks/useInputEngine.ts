@@ -138,6 +138,8 @@ export function useInputEngine({
       if (newStats.isComplete && !isComplete) {
         setIsComplete(true);
         onComplete?.(newStats);
+      } else if (!newStats.isComplete && isComplete) {
+        setIsComplete(false);
       }
     };
   }, [computeStats, onChange, onComplete, isComplete, targetText]);

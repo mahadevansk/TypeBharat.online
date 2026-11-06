@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { TAMIL99_CURRICULUM, type CurriculumLesson } from '../features/curriculum/curriculumData';
 import { CourseMap } from '../features/lessons/components/CourseMap';
 import { LessonPlayer } from '../features/lessons/components/LessonPlayer';
+import { useTranslation, useDocumentMetadata } from '@shared/i18n';
 
 /**
  * TutorialPage — /tutorial route.
@@ -14,6 +15,9 @@ import { LessonPlayer } from '../features/lessons/components/LessonPlayer';
  * - Explicit completion criteria & results modal with stars and WPM scoring.
  */
 export default function TutorialPage() {
+  const { t } = useTranslation();
+  useDocumentMetadata(t('meta.tutorialTitle'), t('meta.tutorialDesc'));
+
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeLesson, setActiveLesson] = useState<CurriculumLesson | null>(null);
 
