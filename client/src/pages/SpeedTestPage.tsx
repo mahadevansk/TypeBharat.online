@@ -20,7 +20,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import VirtualKeyboard from '@features/keyboard/components/VirtualKeyboard';
-import LanguageSelector from '@features/keyboard/components/LanguageSelector';
+import { TypingLanguageSelector } from '@features/keyboard/components/TypingLanguageSelector';
 import { useLanguage } from '@features/keyboard/context/LanguageContext';
 import { useInputEngine } from '@features/typing-engine/hooks/useInputEngine';
 import { useSessionSave } from '@features/typing-engine/hooks/useSessionSave';
@@ -338,8 +338,8 @@ export default function SpeedTestPage() {
     countdown > 30
       ? 'text-slate-800 dark:text-slate-100'
       : countdown > 10
-      ? 'text-amber-600 dark:text-amber-400'
-      : 'text-rose-600 dark:text-rose-400 animate-pulse';
+        ? 'text-amber-600 dark:text-amber-400'
+        : 'text-rose-600 dark:text-rose-400 animate-pulse';
 
   // Speed level evaluation
   const getSpeedTier = (wpm: number) => {
@@ -386,7 +386,7 @@ export default function SpeedTestPage() {
             {t('speedTest.subtitle')}
           </p>
         </div>
-        <LanguageSelector />
+        <TypingLanguageSelector />
       </div>
 
       {/* ── 1. Duration Selector UI (1 min | 2 min | 3 min | 5 min) ── */}
@@ -408,21 +408,19 @@ export default function SpeedTestPage() {
           <button
             type="button"
             onClick={toggleKeyboard}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition shadow-sm ${
-              showKeyboard
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition shadow-sm ${showKeyboard
                 ? 'bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-            }`}
+              }`}
             title="Toggle Virtual Keyboard"
           >
             <Keyboard size={14} className={showKeyboard ? 'text-orange-600 dark:text-orange-400' : 'text-slate-400'} />
             <span>{t('speedTest.keyboardLabel')}</span>
             <span
-              className={`px-1.5 py-0.5 rounded text-[10px] font-mono uppercase ${
-                showKeyboard
+              className={`px-1.5 py-0.5 rounded text-[10px] font-mono uppercase ${showKeyboard
                   ? 'bg-orange-100 dark:bg-orange-950/60 text-orange-800 dark:text-orange-300'
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-              }`}
+                }`}
             >
               {showKeyboard ? t('speedTest.on') : t('speedTest.off')}
             </span>
@@ -443,11 +441,10 @@ export default function SpeedTestPage() {
                 id={`btn-duration-${opt.duration}`}
                 disabled={disabled}
                 onClick={() => handleDurationChange(opt.duration)}
-                className={`relative flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${
-                  isSelected
+                className={`relative flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${isSelected
                     ? 'border-orange-600 bg-orange-50/80 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 shadow-sm shadow-orange-500/10'
                     : 'border-slate-200 dark:border-slate-800 hover:border-orange-300 dark:hover:border-orange-800/60 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
-                } ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:scale-[1.01]'}`}
+                  } ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:scale-[1.01]'}`}
               >
                 <div className="flex items-center gap-1.5">
                   <span className={`text-base font-black tracking-tight ${isTamilUi ? 'font-tamil' : ''}`}>{durationLabel}</span>
@@ -488,12 +485,12 @@ export default function SpeedTestPage() {
                 cat.id === 'all'
                   ? isTamilUi ? 'அனைத்துப் படைப்புகளும்' : 'All Literature'
                   : cat.id === 'bharathiar'
-                  ? isTamilUi ? 'பாரதியார் கவிதைகள்' : 'Bharathiar'
-                  : cat.id === 'gandhi'
-                  ? isTamilUi ? 'காந்தியடிகளின் கடிதங்கள்' : 'Gandhi Letters'
-                  : cat.id === 'pudhumaipithan'
-                  ? isTamilUi ? 'புதுமைப்பித்தன் சிறுகதைகள்' : 'Pudhumaipithan'
-                  : isTamilUi ? 'பிற தமிழ் இலக்கியங்கள்' : 'Classical & Modern';
+                    ? isTamilUi ? 'பாரதியார் கவிதைகள்' : 'Bharathiar'
+                    : cat.id === 'gandhi'
+                      ? isTamilUi ? 'காந்தியடிகளின் கடிதங்கள்' : 'Gandhi Letters'
+                      : cat.id === 'pudhumaipithan'
+                        ? isTamilUi ? 'புதுமைப்பித்தன் சிறுகதைகள்' : 'Pudhumaipithan'
+                        : isTamilUi ? 'பிற தமிழ் இலக்கியங்கள்' : 'Classical & Modern';
 
               return (
                 <button
@@ -506,11 +503,10 @@ export default function SpeedTestPage() {
                     setSelectedWorkId('random');
                     loadPassage(selectedDuration, cat.id, 'random');
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
-                    selectedCategory === cat.id
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${selectedCategory === cat.id
                       ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                  } ${isStarted && !isFinished ? 'opacity-60 cursor-not-allowed' : ''}`}
+                    } ${isStarted && !isFinished ? 'opacity-60 cursor-not-allowed' : ''}`}
                 >
                   <span>{label}</span>
                   <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-200/60 dark:bg-slate-700 font-mono">
@@ -679,10 +675,9 @@ export default function SpeedTestPage() {
             bg-[linear-gradient(to_bottom,transparent_96%,rgba(226,232,240,0.5)_96%)]
             dark:bg-[linear-gradient(to_bottom,transparent_96%,rgba(51,65,85,0.4)_96%)]
             bg-[length:100%_4.2rem]
-            ${
-              isStarted && !isFinished
-                ? 'border-orange-500 ring-4 ring-orange-500/20 bg-white dark:bg-slate-900 shadow-lg shadow-orange-500/5'
-                : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/30 hover:border-orange-300 dark:hover:border-slate-600'
+            ${isStarted && !isFinished
+              ? 'border-orange-500 ring-4 ring-orange-500/20 bg-white dark:bg-slate-900 shadow-lg shadow-orange-500/5'
+              : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/30 hover:border-orange-300 dark:hover:border-slate-600'
             }
           `}
           style={{ fontFamily: activeLanguage.fontFamily }}
@@ -753,9 +748,8 @@ export default function SpeedTestPage() {
               setSelectedWorkId('random');
               reset();
             }}
-            className={`px-6 py-3.5 rounded-2xl font-bold text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center justify-center gap-2 ${
-              isStarted && !isFinished ? 'opacity-60 cursor-not-allowed' : ''
-            }`}
+            className={`px-6 py-3.5 rounded-2xl font-bold text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center justify-center gap-2 ${isStarted && !isFinished ? 'opacity-60 cursor-not-allowed' : ''
+              }`}
           >
             <BookOpen size={16} /> {t('speedTest.nextPassageBtn')}
           </button>
