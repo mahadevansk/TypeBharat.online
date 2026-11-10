@@ -280,6 +280,7 @@ const router = createBrowserRouter([
       { path: 'speed-test', element: <SpeedTestPage /> },
       { path: 'dashboard', element: <DashboardPage /> },
       { path: 'about', element: <VisionPage /> },
+      { path: 'intro', element: <VisionPage /> },
       { path: 'tamil99', element: <VisionPage /> },
     ],
   },
