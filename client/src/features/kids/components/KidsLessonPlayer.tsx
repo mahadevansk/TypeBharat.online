@@ -6,6 +6,7 @@ import { CelebrationBadge } from './CelebrationBadge';
 import { playSuccessChime, playEncourageSound, isKidsSoundEnabled, setKidsSoundEnabled } from './KidsSound';
 import { completeKidLesson } from '../kidsProgress';
 import { Tamil99Engine } from '../../typing-engine/tamil99/Tamil99Engine';
+import { keyboardSoundService } from '@shared/audio';
 import { useTranslation } from '@shared/i18n';
 import { ArrowLeft, ArrowRight, Volume2, VolumeX } from 'lucide-react';
 
@@ -144,6 +145,9 @@ export const KidsLessonPlayer: React.FC<KidsLessonPlayerProps> = ({
     }
 
     e.preventDefault();
+    if (soundOn) {
+      keyboardSoundService.playKeyForEvent(e);
+    }
     handleKeyInput(e.code, e.shiftKey);
   };
 

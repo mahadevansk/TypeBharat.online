@@ -1,19 +1,24 @@
 import type { KeyboardLayout } from '@languages/types';
-import { normalizeNFC } from '../utils/scriptUtils';
+import { normalizeNFC, removeLastGrapheme } from '../utils/scriptUtils';
 import { Tamil99Engine } from '../tamil99/Tamil99Engine';
 
 /**
- * InputEngine — the core in-browser IME for TypeIndia.io.
+ * InputEngine — the core in-browser IME for TypeBharat.
  *
  * Intercepts keyboard events using physical event.code to remain completely
  * independent of the user's OS keyboard layout and Caps Lock state.
  *
  * For Tamil99 ('tamil-99'), delegates composition to Tamil99Engine which
  * implements rules 1-8 and maintains a keystroke history stack for exact undo.
+ *
+ * For other Indian language layouts (e.g., InScript, KGP), performs layout
+ * mapping with NFC normalization and grapheme-aware backspacing.
  */
 export class InputEngine {
   private layout: KeyboardLayout;
   private tamil99Engine: Tamil99Engine;
+  private _genericText: string = '';
+  private _genericKeystrokes: number = 0;
   private _isShift: boolean = false;
 
   /** Called whenever the typed text changes */
@@ -30,14 +35,14 @@ export class InputEngine {
     if (this.isTamil99) {
       return this.tamil99Engine.text;
     }
-    return '';
+    return this._genericText;
   }
 
   get physicalKeystrokes(): number {
     if (this.isTamil99) {
       return this.tamil99Engine.physicalKeystrokes;
     }
-    return 0;
+    return this._genericKeystrokes;
   }
 
   private get isTamil99(): boolean {
@@ -52,6 +57,8 @@ export class InputEngine {
   /** Reset the typed text and composition state */
   reset(): void {
     this.tamil99Engine.reset();
+    this._genericText = '';
+    this._genericKeystrokes = 0;
     this.onTextChange?.('');
   }
 
@@ -59,8 +66,10 @@ export class InputEngine {
   setText(text: string): void {
     this.reset();
     if (this.isTamil99) {
-      // Re-run through engine if needed or initialize
       this.onTextChange?.(normalizeNFC(text));
+    } else {
+      this._genericText = normalizeNFC(text);
+      this.onTextChange?.(this._genericText);
     }
   }
 
@@ -74,7 +83,13 @@ export class InputEngine {
     }
 
     // ── Ignore IME composition in progress (e.g. Japanese/Chinese IME active) ──
-    const isComp = 'isComposing' in e ? (e as KeyboardEvent).isComposing : Boolean((e as unknown as { nativeEvent?: { isComposing?: boolean } }).nativeEvent?.isComposing);
+    const isComp =
+      'isComposing' in e
+        ? (e as KeyboardEvent).isComposing
+        : Boolean(
+            (e as unknown as { nativeEvent?: { isComposing?: boolean } }).nativeEvent
+              ?.isComposing
+          );
     if (isComp) {
       return;
     }
@@ -87,20 +102,20 @@ export class InputEngine {
 
     // ── Enter key ──
     if (e.key === 'Enter') {
-      e.preventDefault();
+      e.preventDefault?.();
       this.onSubmit?.(this.text);
       return;
     }
 
     // ── Tab key ──
     if (e.key === 'Tab') {
-      e.preventDefault();
+      e.preventDefault?.();
       return;
     }
 
     // ── Escape key ──
     if (e.key === 'Escape') {
-      e.preventDefault();
+      e.preventDefault?.();
       return;
     }
 
@@ -125,7 +140,7 @@ export class InputEngine {
 
     // ── Process Tamil99 using physical event.code ──
     if (this.isTamil99) {
-      e.preventDefault();
+      e.preventDefault?.();
       const code = e.code || this.fallbackCodeFromKey(e.key);
       const shift = e.shiftKey || this._isShift;
 
@@ -136,11 +151,45 @@ export class InputEngine {
       return;
     }
 
-    // Default fallback:
+    // ── Generic Indian Layout Handling ──
     if (e.key === 'Backspace') {
-      e.preventDefault();
-      this.tamil99Engine.handleBackspace();
-      this.onTextChange?.(this.tamil99Engine.text);
+      e.preventDefault?.();
+      this._genericKeystrokes += 1;
+      this._genericText = removeLastGrapheme(this._genericText);
+      this.onTextChange?.(this._genericText);
+      return;
+    }
+
+    if (e.key === ' ' || e.code === 'Space') {
+      e.preventDefault?.();
+      this._genericKeystrokes += 1;
+      this._genericText += ' ';
+      this.onTextChange?.(this._genericText);
+      return;
+    }
+
+    // Single character input
+    if (e.key.length === 1) {
+      const isShift = e.shiftKey || this._isShift;
+      const lookupKey = isShift ? e.key.toUpperCase() : e.key.toLowerCase();
+      const mapped =
+        this.layout.mappings?.[e.key] ??
+        this.layout.mappings?.[lookupKey];
+
+      if (mapped) {
+        e.preventDefault?.();
+        this._genericKeystrokes += 1;
+        this._genericText = normalizeNFC(this._genericText + mapped);
+        this.onTextChange?.(this._genericText);
+        return;
+      } else {
+        // Fallback for unmapped characters
+        e.preventDefault?.();
+        this._genericKeystrokes += 1;
+        this._genericText = normalizeNFC(this._genericText + e.key);
+        this.onTextChange?.(this._genericText);
+        return;
+      }
     }
   }
 

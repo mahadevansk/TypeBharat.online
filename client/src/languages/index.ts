@@ -20,3 +20,4 @@ registry.register(kannadaLanguage);
 // Re-export the registry and types for convenience
 export { registry } from './registry';
 export type { LanguageDefinition, KeyboardLayout, KeyDefinition, PracticeText } from './types';
+export * from './catalog';

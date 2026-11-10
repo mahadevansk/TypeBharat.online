@@ -7,7 +7,6 @@ import {
 } from './kidsCurriculum';
 import {
   loadKidsProgress,
-  saveKidsProgress,
   completeKidLesson,
   isKidLessonCompleted,
   getKidLessonStars,

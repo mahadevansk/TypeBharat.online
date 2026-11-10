@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, Zap, Monitor, ArrowRight, Shield, Sparkles, Target, Layers, Quote } from 'lucide-react';
+import { BookOpen, Zap, Monitor, ArrowRight, Shield, Sparkles, Target, Layers, Quote, Keyboard } from 'lucide-react';
 import { TAMIL99_CURRICULUM } from '../features/curriculum/curriculumData';
 import { getUnitProgress } from '../features/curriculum/curriculumProgress';
 import { useTranslation, useDocumentMetadata } from '@shared/i18n';
@@ -132,6 +132,195 @@ export default function HomePage() {
           ))}
         </div>
       </div>
+
+
+      {/* ── What is a Computer Standard Keyboard? Explainer ── */}
+      <section
+        className="rounded-3xl p-6 sm:p-8 md:p-10 space-y-8"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-default)',
+        }}
+      >
+        <div className="text-center max-w-2xl mx-auto space-y-3">
+          <div
+            className="badge badge-brand inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1"
+          >
+            <Keyboard size={14} />
+            <span>{t('home.standardKeyboard.badge')}</span>
+          </div>
+          <h2
+            className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isTamil ? 'font-tamil' : ''}`}
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {t('home.standardKeyboard.title')}
+          </h2>
+          <p
+            className={`text-sm sm:text-base leading-relaxed ${isTamil ? 'font-tamil' : ''}`}
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t('home.standardKeyboard.subtitle')}
+          </p>
+        </div>
+
+        {/* 3 Standard Keyboard Comparison Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* 1. English Standard (QWERTY) */}
+          <div
+            className="card p-6 flex flex-col justify-between space-y-4"
+            style={{
+              backgroundColor: 'var(--bg-surface-secondary)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span
+                  className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-default)',
+                  }}
+                >
+                  English
+                </span>
+                <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  {t('home.standardKeyboard.englishSubtitle')}
+                </span>
+              </div>
+
+              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                {t('home.standardKeyboard.englishTitle')}
+              </h3>
+
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                {t('home.standardKeyboard.englishDesc')}
+              </p>
+            </div>
+
+            <div
+              className="text-[11px] font-mono p-2.5 rounded-lg text-center"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-muted)',
+                border: '1px dashed var(--border-default)',
+              }}
+            >
+              Q • W • E • R • T • Y
+            </div>
+          </div>
+
+          {/* 2. Tamil Standard (Tamil 99) - Featured Card */}
+          <div
+            className="card p-6 flex flex-col justify-between space-y-4 relative overflow-hidden ring-2"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--brand-primary-light) 30%, var(--bg-surface))',
+              borderColor: 'var(--brand-primary)',
+              boxShadow: 'var(--shadow-brand)',
+            }}
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span
+                  className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider"
+                  style={{
+                    backgroundColor: 'var(--brand-primary)',
+                    color: '#ffffff',
+                  }}
+                >
+                  தமிழ் • Active
+                </span>
+                <span className="text-xs font-semibold" style={{ color: 'var(--brand-primary)' }}>
+                  {t('home.standardKeyboard.tamilSubtitle')}
+                </span>
+              </div>
+
+              <h3 className={`text-lg font-bold ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-primary)' }}>
+                {t('home.standardKeyboard.tamilTitle')}
+              </h3>
+
+              <p className={`text-xs leading-relaxed ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-secondary)' }}>
+                {t('home.standardKeyboard.tamilDesc')}
+              </p>
+            </div>
+
+            <div
+              className="text-[11px] font-tamil p-2.5 rounded-lg text-center font-medium"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--brand-primary)',
+                border: '1px solid var(--brand-primary-muted)',
+              }}
+            >
+              இடது கை: உயிரெழுத்துக்கள் • வலது கை: மெய்யெழுத்துக்கள்
+            </div>
+          </div>
+
+          {/* 3. Other Indian Languages (InScript) */}
+          <div
+            className="card p-6 flex flex-col justify-between space-y-4"
+            style={{
+              backgroundColor: 'var(--bg-surface-secondary)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span
+                  className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-default)',
+                  }}
+                >
+                  हिंदी / ಕನ್ನಡ / etc.
+                </span>
+                <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                  {t('home.standardKeyboard.indianSubtitle')}
+                </span>
+              </div>
+
+              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
+                {t('home.standardKeyboard.indianTitle')}
+              </h3>
+
+              <p className={`text-xs leading-relaxed ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-secondary)' }}>
+                {t('home.standardKeyboard.indianDesc')}
+              </p>
+            </div>
+
+            <div
+              className="text-[11px] p-2.5 rounded-lg text-center"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-muted)',
+                border: '1px dashed var(--border-default)',
+              }}
+            >
+              BIS Standardized (12 Indian Scripts)
+            </div>
+          </div>
+        </div>
+
+        {/* Direct Native Typing vs Transliteration Banner */}
+        <div
+          className="p-4 sm:p-5 rounded-2xl flex items-start gap-3.5"
+          style={{
+            backgroundColor: 'var(--status-info-light)',
+            borderColor: 'var(--status-info-border)',
+            borderWidth: '1px',
+            borderStyle: 'solid',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <Zap className="shrink-0 mt-0.5" size={20} style={{ color: 'var(--status-info)' }} />
+          <p className={`text-xs sm:text-sm leading-relaxed ${isTamil ? 'font-tamil' : ''}`}>
+            {t('home.standardKeyboard.comparisonNotice')}
+          </p>
+        </div>
+      </section>
 
       {/* Kids Learning Mode Banner */}
       <div

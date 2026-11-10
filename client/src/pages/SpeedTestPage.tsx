@@ -783,7 +783,7 @@ export default function SpeedTestPage() {
       </div>
 
       {/* ── 6. Virtual Keyboard & Hand Visualizer with Next Expected Key Glow ── */}
-      {showKeyboard && (
+      {showKeyboard && isTamil && (
         <div className="transition-all duration-300">
           <VirtualKeyboard
             highlightKey={nextGuidance ? nextGuidance.code : activeKey}

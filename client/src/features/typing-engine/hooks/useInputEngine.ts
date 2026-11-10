@@ -3,6 +3,7 @@ import type { KeyboardLayout } from '@languages/types';
 import { InputEngine } from '../engine/InputEngine';
 import { Tamil99Engine } from '../tamil99/Tamil99Engine';
 import { splitGraphemes, calculateAccuracy } from '../utils/scriptUtils';
+import { keyboardSoundService } from '@shared/audio';
 
 export interface TypingStats {
   wpm: number;
@@ -20,6 +21,8 @@ export interface UseInputEngineOptions {
   layout: KeyboardLayout;
   /** Stop on error mode (drills) */
   stopOnError?: boolean;
+  /** Whether to play keyboard sound effects (defaults to true; respects global sound preference) */
+  enableSound?: boolean;
   /** Called when the typed text changes */
   onChange?: (typed: string) => void;
   /** Called when the user completes typing the entire target text */
@@ -59,6 +62,7 @@ export function useInputEngine({
   targetText,
   layout,
   stopOnError = false,
+  enableSound = true,
   onChange,
   onComplete,
 }: UseInputEngineOptions): UseInputEngineReturn {
@@ -179,7 +183,13 @@ export function useInputEngine({
     // Stop-on-error guard: if current text is already erroneous and key is not Backspace, block advance
     if (stopOnError && !isPrefixValid && e.key !== 'Backspace') {
       e.preventDefault();
+      if (enableSound) keyboardSoundService.playKeyForEvent(e);
       return;
+    }
+
+    // Play keyboard sound effect if enabled
+    if (enableSound) {
+      keyboardSoundService.playKeyForEvent(e);
     }
 
     // Update active key code for VirtualKeyboard highlight
@@ -196,7 +206,7 @@ export function useInputEngine({
     if (e.key === 'Shift') setIsShiftActive(true);
 
     engine.handleKeyDown(e);
-  }, [isPrefixValid, stopOnError]);
+  }, [isPrefixValid, stopOnError, enableSound]);
 
   const handleKeyUp = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Shift') setIsShiftActive(false);

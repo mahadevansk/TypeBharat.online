@@ -5,6 +5,8 @@
  * Provides joyful, gentle sound effects for children without loading any external files.
  */
 
+import { keyboardSoundService } from '../../../shared/audio';
+
 let audioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -27,15 +29,20 @@ function getAudioContext(): AudioContext | null {
 export function isKidsSoundEnabled(): boolean {
   try {
     const saved = localStorage.getItem('tb_kids_sound');
-    return saved !== 'false';
+    if (saved === 'false') return false;
+    // Do not force sound ON in Kids Learning Mode if user has disabled it globally
+    return keyboardSoundService.getSettings().enabled;
   } catch {
-    return true;
+    return false;
   }
 }
 
 export function setKidsSoundEnabled(enabled: boolean): void {
   try {
     localStorage.setItem('tb_kids_sound', enabled ? 'true' : 'false');
+    if (enabled) {
+      keyboardSoundService.setEnabled(true);
+    }
   } catch {
     /* ignore */
   }
@@ -110,6 +117,12 @@ export function playStarChime(): void {
  */
 export function playKeyClick(): void {
   if (!isKidsSoundEnabled()) return;
+  // Use realistic authentic keypress sound from selected keyboard sound profile
+  if (keyboardSoundService.getSettings().enabled) {
+    keyboardSoundService.playKeySound('key').catch(() => {});
+    return;
+  }
+
   const ctx = getAudioContext();
   if (!ctx) return;
 
