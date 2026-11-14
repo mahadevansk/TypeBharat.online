@@ -35,6 +35,7 @@ export interface CurriculumLesson {
   titleTamil: string;
   titleEnglish: string;
   descriptionTamil: string;
+  descriptionEnglish?: string;
   targetKeyLabels: string[];
   stages: CurriculumStage[];
 }
@@ -45,7 +46,30 @@ export interface CurriculumUnit {
   titleTamil: string;
   titleEnglish: string;
   descriptionTamil: string;
+  descriptionEnglish?: string;
   lessons: CurriculumLesson[];
+}
+
+/** Helper to get localized lesson title based on active UI language */
+export function getLessonTitle(lesson: CurriculumLesson, lang: string): string {
+  return lang === 'ta' ? lesson.titleTamil : lesson.titleEnglish || lesson.titleTamil;
+}
+
+/** Helper to get localized lesson description based on active UI language */
+export function getLessonDescription(lesson: CurriculumLesson, lang: string): string {
+  if (lang === 'ta') return lesson.descriptionTamil;
+  return lesson.descriptionEnglish || lesson.descriptionTamil;
+}
+
+/** Helper to get localized unit title based on active UI language */
+export function getUnitTitle(unit: CurriculumUnit, lang: string): string {
+  return lang === 'ta' ? unit.titleTamil : unit.titleEnglish || unit.titleTamil;
+}
+
+/** Helper to get localized unit description based on active UI language */
+export function getUnitDescription(unit: CurriculumUnit, lang: string): string {
+  if (lang === 'ta') return unit.descriptionTamil;
+  return unit.descriptionEnglish || unit.descriptionTamil;
 }
 
 export const TAMIL99_CURRICULUM: CurriculumUnit[] = [

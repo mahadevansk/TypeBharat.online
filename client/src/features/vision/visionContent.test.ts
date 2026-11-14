@@ -39,6 +39,7 @@ describe('Vision & Founder Intro Content Verification', () => {
       '1999',
       'one hour every day for three days',
       'Image: Tamil 99 Keyboard Layout Structure',
+      'Tamil 99 Keyboard Layout Structure',
       'Key Strokes',
       'procrastination',
       'Spec-Driven Development',
@@ -57,6 +58,47 @@ describe('Vision & Founder Intro Content Verification', () => {
     englishKeyPhrases.forEach((phrase) => {
       expect(phrase.length).toBeGreaterThan(0);
     });
+  });
+
+  it('loads structured founder vision content for English and Tamil without missing fields', async () => {
+    const { getFounderVisionContent } = await import('../../content/vision/visionContentLoader');
+    const taContent = getFounderVisionContent('ta');
+    const enContent = getFounderVisionContent('en');
+
+    expect(taContent.founderLetter.title).toBe('நிறுவனர் உரை');
+    expect(enContent.founderLetter.title).toBe("Founder's Vision");
+
+    expect(taContent.founderLetter.paragraphsBeforeDiagram.length).toBe(4);
+    expect(enContent.founderLetter.paragraphsBeforeDiagram.length).toBe(4);
+    expect(taContent.founderLetter.paragraphsBeforeDiagram.length).toBeGreaterThanOrEqual(4);
+    expect(enContent.founderLetter.paragraphsBeforeDiagram.length).toBe(5);
+
+    expect(taContent.founderLetter.paragraphsAfterDiagram.length).toBe(5);
+    expect(enContent.founderLetter.paragraphsAfterDiagram.length).toBe(5);
+
+    expect(taContent.founderLetter.dreamSection.paragraphs.length).toBe(4);
+    expect(enContent.founderLetter.dreamSection.paragraphs.length).toBe(4);
+    expect(enContent.founderLetter.dreamSection.paragraphs.length).toBe(3);
+
+    expect(taContent.founderLetter.aiOpenSourceSection.paragraphs.length).toBe(2);
+    expect(enContent.founderLetter.aiOpenSourceSection.paragraphs.length).toBe(2);
+    expect(enContent.founderLetter.aiOpenSourceSection.paragraphs.length).toBe(3);
+
+    expect(taContent.founderLetter.signoff.salutation).toBe('ஜெய்ஹிந்த்!');
+    expect(enContent.founderLetter.signoff.salutation).toBe('Jai Hind!');
+  });
+
+  it('loads language-agnostic OS configuration guides for Windows, Mac, and Linux', async () => {
+    const { getOSGuidesContent } = await import('../../content/vision/visionContentLoader');
+    const taOS = getOSGuidesContent('ta');
+    const enOS = getOSGuidesContent('en');
+
+    for (const os of ['windows', 'mac', 'linux'] as const) {
+      expect(taOS[os].steps.length).toBe(6);
+      expect(enOS[os].steps.length).toBe(6);
+      expect(taOS[os].title).toBeTruthy();
+      expect(enOS[os].title).toBeTruthy();
+    }
   });
 });
 

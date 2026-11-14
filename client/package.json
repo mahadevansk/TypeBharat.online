@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "locales:generate": "npx tsx scripts/generateLocales.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

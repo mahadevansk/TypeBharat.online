@@ -1,12 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { NavLink, Outlet, createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Home, Moon, Sun, Menu, X, Quote } from 'lucide-react';
+import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Home, Moon, Sun, Menu, X, Quote, Sparkles } from 'lucide-react';
 import { Providers } from './providers';
-import TutorialPage from '@pages/TutorialPage';
-import SpeedTestPage from '@pages/SpeedTestPage';
-import DashboardPage from '@pages/DashboardPage';
-import HomePage from '@pages/HomePage';
-import VisionPage from '@pages/VisionPage';
+import { appRouteChildren } from './routes';
+import { RouteErrorBoundary } from '@shared/components/RouteErrorBoundary';
 import AuthModal from '@features/auth/components/AuthModal';
 import { useAuth } from '@features/auth/hooks/useAuth';
 import { useTranslation } from '@shared/i18n';
@@ -67,7 +64,7 @@ function Shell() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isDark, toggle: toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `nav-link ${isActive ? 'nav-link-active' : ''}`;
@@ -76,6 +73,7 @@ function Shell() {
     { to: '/', label: t('nav.home'), icon: <Home size={17} />, end: true, key: 'home' },
     { to: '/vision', label: t('nav.vision'), icon: <Quote size={17} />, key: 'vision' },
     { to: '/tutorial', label: t('nav.tutorial'), icon: <BookOpen size={17} />, key: 'tutorial' },
+    { to: '/kids', label: t('nav.kids'), icon: <Sparkles size={17} />, key: 'kids' },
     { to: '/speed-test', label: t('nav.speedTest'), icon: <Keyboard size={17} />, key: 'speedtest' },
     { to: '/dashboard', label: t('nav.dashboard'), icon: <BarChart3 size={17} />, key: 'dashboard' },
   ];
@@ -116,7 +114,7 @@ function Shell() {
                   className={navLinkClass}
                 >
                   {item.icon}
-                  <span className={language === 'ta' ? 'font-tamil' : ''}>{item.label}</span>
+                  <span className="font-script">{item.label}</span>
                 </NavLink>
               ))}
             </nav>
@@ -191,7 +189,7 @@ function Shell() {
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {item.icon}
-                  <span className={language === 'ta' ? 'font-tamil' : ''}>{item.label}</span>
+                  <span className="font-script">{item.label}</span>
                 </NavLink>
               ))}
               {user && (
@@ -229,7 +227,7 @@ function Shell() {
                 <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
                   TypeBharat
                 </span>
-                <span className="text-xs ml-2 font-tamil" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-xs ml-2 font-script" style={{ color: 'var(--text-muted)' }}>
                   {t('footer.tagline')}
                 </span>
               </div>
@@ -240,6 +238,9 @@ function Shell() {
               </NavLink>
               <NavLink to="/tutorial" className="hover:underline" style={{ color: 'var(--text-muted)' }}>
                 {t('footer.tutorial')}
+              </NavLink>
+              <NavLink to="/kids" className="hover:underline" style={{ color: 'var(--text-muted)' }}>
+                {t('footer.kids')}
               </NavLink>
               <NavLink to="/speed-test" className="hover:underline" style={{ color: 'var(--text-muted)' }}>
                 {t('footer.speedTest')}
@@ -273,16 +274,8 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <Shell />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: 'vision', element: <VisionPage /> },
-      { path: 'tutorial', element: <TutorialPage /> },
-      { path: 'speed-test', element: <SpeedTestPage /> },
-      { path: 'dashboard', element: <DashboardPage /> },
-      { path: 'about', element: <VisionPage /> },
-      { path: 'intro', element: <VisionPage /> },
-      { path: 'tamil99', element: <VisionPage /> },
-    ],
+    errorElement: <RouteErrorBoundary />,
+    children: appRouteChildren,
   },
 ]);
 

@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "language": "hi",
+    "name": "Hindi",
+    "namespace": "navigation",
+    "status": "draft",
+    "description": "Reference keys for Hindi translation. Edit or translate using TypeBharat translation workflow."
+  },
+  "nav": {
+    "home": "Home",
+    "vision": "Vision & Tamil 99",
+    "tutorial": "Tutorial",
+    "kids": "Kids Learning",
+    "speedTest": "Speed Test",
+    "dashboard": "Dashboard",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "themeLight": "Switch to light mode",
+    "themeDark": "Switch to dark mode",
+    "menuToggle": "Toggle menu",
+    "selectUiLanguage": "Select website language",
+    "english": "English",
+    "tamil": "தமிழ்"
+  },
+  "footer": {
+    "tagline": "Type in Official Indian Languages with Computer Standard Keyboards",
+    "subtitle": "Learn official computer keyboard standards for Indian languages without English transliteration.",
+    "copyright": "© {year} TypeBharat. Built with care for Indian language learners.",
+    "vision": "Vision & Tamil 99",
+    "tutorial": "Tutorial",
+    "kids": "Kids Learning",
+    "speedTest": "Speed Test",
+    "dashboard": "Dashboard"
+  }
+}

@@ -27,8 +27,8 @@ export interface Tamil99SvgKeyboardProps {
   activeFinger?: FingerId | null;
   /** Whether hand guidance is shown */
   showHands?: boolean;
-  /** Hand guidance mode: 'overlay' (integrated over SVG keys) | 'below' (card below) | 'off' */
-  handsMode?: 'overlay' | 'below' | 'off';
+  /** Hand guidance mode: 'behind' (guided hands on keys) | 'off' */
+  handsMode?: 'behind' | 'overlay' | 'below' | 'off';
   /** Whether hand animation transitions are enabled */
   enableAnimation?: boolean;
   /** Active theme key color */
@@ -128,7 +128,7 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
   activeKeys = [],
   requiresShift = false,
   showHands = true,
-  handsMode = 'overlay',
+  handsMode = 'behind',
   enableAnimation = true,
   accentColor = 'cyan',
   onKeyClick,
@@ -414,9 +414,8 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
                     x={k.textX}
                     y={k.textY + 4}
                     textAnchor="middle"
-                    className={`font-sans font-bold text-[10px] tracking-wider transition-colors ${
-                      isShiftHighlight || isActive ? 'fill-white active font-extrabold' : 'fill-slate-600'
-                    }`}
+                    className={`font-sans font-bold text-[10px] tracking-wider transition-colors ${isShiftHighlight || isActive ? 'fill-white active font-extrabold' : 'fill-slate-600'
+                      }`}
                   >
                     {isShiftKey && isShiftTarget ? '⇧ SHIFT' : k.label}
                   </text>
@@ -432,9 +431,8 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
                       x={k.textX - 13}
                       y={k.textY - 6}
                       textAnchor="start"
-                      className={`font-sans font-bold text-[9px] uppercase transition-colors ${
-                        isActive ? 'fill-sky-100 active' : 'fill-slate-400'
-                      }`}
+                      className={`font-sans font-bold text-[9px] uppercase transition-colors ${isActive ? 'fill-sky-100 active' : 'fill-slate-400'
+                        }`}
                     >
                       {k.qwerty}
                     </text>
@@ -446,13 +444,12 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
                       x={k.textX + 13}
                       y={k.textY - 6}
                       textAnchor="end"
-                      className={`font-bold transition-all ${
-                        isTarget && gestures.requiresShift
+                      className={`font-bold transition-all ${isTarget && gestures.requiresShift
                           ? 'fill-amber-300 text-[13px] font-extrabold'
                           : isActive
-                          ? 'fill-yellow-200 text-[10px] active'
-                          : 'fill-[#ea580c] text-[10px]'
-                      }`}
+                            ? 'fill-yellow-200 text-[10px] active'
+                            : 'fill-[#ea580c] text-[10px]'
+                        }`}
                       style={{ fontFamily: "'Noto Sans Tamil', system-ui" }}
                     >
                       {k.shift}
@@ -465,13 +462,12 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
                       x={k.textX}
                       y={k.textY + 9}
                       textAnchor="middle"
-                      className={`font-bold text-[15px] transition-colors ${
-                        isTarget && gestures.requiresShift
+                      className={`font-bold text-[15px] transition-colors ${isTarget && gestures.requiresShift
                           ? 'fill-slate-400 opacity-60'
                           : isActive
-                          ? 'fill-white active'
-                          : 'fill-slate-900'
-                      }`}
+                            ? 'fill-white active'
+                            : 'fill-slate-900'
+                        }`}
                       style={{ fontFamily: "'Noto Sans Tamil', 'Latha', system-ui" }}
                     >
                       {k.code === 'KeyF' ? '\u25CC\u0BCD' : k.base}
@@ -483,8 +479,8 @@ export const Tamil99SvgKeyboard: React.FC<Tamil99SvgKeyboardProps> = ({
           </g>
         </svg>
 
-        {/* Hand Overlay Layer (Only when mode === 'overlay') */}
-        {showHands && handsMode === 'overlay' && (
+          {/* Hand Overlay Layer (Only when mode === 'behind' or 'overlay') */ }
+        {showHands && (handsMode === 'behind' || handsMode === 'overlay') && (
           <div ref={handContainerRef} className="vk-hand-overlay-layer" />
         )}
       </div>

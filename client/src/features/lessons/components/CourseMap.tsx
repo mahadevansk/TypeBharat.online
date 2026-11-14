@@ -5,6 +5,10 @@ import {
   TAMIL99_CURRICULUM,
   type CurriculumUnit,
   type CurriculumLesson,
+  getLessonTitle,
+  getLessonDescription,
+  getUnitTitle,
+  getUnitDescription,
 } from '../../curriculum/curriculumData';
 import {
   getLessonProgress,
@@ -28,10 +32,10 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold uppercase tracking-wider mb-3">
             <Award size={14} /> {t('tutorial.badge')}
           </div>
-          <h1 className={`text-3xl sm:text-4xl font-black mb-3 tracking-tight ${isTamil ? 'font-tamil' : ''}`}>
+          <h1 className="text-3xl sm:text-4xl font-black mb-3 tracking-tight font-script">
             {t('tutorial.title')}
           </h1>
-          <p className={`text-orange-50 text-sm sm:text-base leading-relaxed opacity-95 ${isTamil ? 'font-tamil' : ''}`}>
+          <p className="text-orange-50 text-sm sm:text-base leading-relaxed opacity-95 font-script">
             {t('tutorial.description')}
           </p>
         </div>
@@ -64,7 +68,7 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
       <div className="space-y-8">
         {TAMIL99_CURRICULUM.map((unit: CurriculumUnit) => {
           const unitProgress = getUnitProgress(unit.id);
-          const unitMainTitle = isTamil ? unit.titleTamil : unit.titleEnglish;
+          const unitMainTitle = getUnitTitle(unit, language);
           const unitSubTitle = isTamil ? unit.titleEnglish : unit.titleTamil;
 
           return (
@@ -75,13 +79,13 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
               {/* Unit Header */}
               <div className="p-6 bg-slate-50/60 dark:bg-slate-800/40 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider block">
+                  <span className="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider block font-script">
                     {unitSubTitle}
                   </span>
-                  <h2 className={`text-xl font-black text-slate-900 dark:text-slate-100 mt-0.5 ${isTamil ? 'font-tamil' : ''}`}>
+                  <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 mt-0.5 font-script">
                     {unitMainTitle}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-tamil">{unit.descriptionTamil}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-script">{getUnitDescription(unit, language)}</p>
                 </div>
 
                 {/* Unit Progress Bar */}
@@ -107,7 +111,7 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
                   const lp = getLessonProgress(lesson.id);
                   const isCompleted = lp.completedStages === lp.totalStages && lp.totalStages > 0;
                   const isUnlocked = lp.isUnlocked;
-                  const lessonTitle = isTamil ? lesson.titleTamil : lesson.titleEnglish;
+                  const lessonTitle = getLessonTitle(lesson, language);
 
                   return (
                     <div
@@ -155,11 +159,11 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
                         </div>
 
                         {/* Title & Description */}
-                        <h3 className={`text-base font-bold text-slate-900 dark:text-slate-100 ${isTamil ? 'font-tamil' : ''}`}>
+                        <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 font-script">
                           {lessonTitle}
                         </h3>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 font-tamil">
-                          {lesson.descriptionTamil}
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 font-script">
+                          {getLessonDescription(lesson, language)}
                         </p>
 
                         {/* Target Keys Tags */}

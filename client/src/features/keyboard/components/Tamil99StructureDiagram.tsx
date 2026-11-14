@@ -125,11 +125,10 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
           <span className="font-mono font-bold opacity-75">{key.charKey}</span>
           {key.shift && (
             <span
-              className={`text-[9px] sm:text-[10px] font-tamil font-semibold ${
-                showShiftLayer && isGranthaKey
-                  ? 'text-amber-700 dark:text-amber-300 font-bold scale-110'
-                  : 'opacity-50'
-              }`}
+              className={`text-[9px] sm:text-[10px] font-tamil font-semibold ${showShiftLayer && isGranthaKey
+                ? 'text-amber-700 dark:text-amber-300 font-bold scale-110'
+                : 'opacity-50'
+                }`}
             >
               {key.shift}
             </span>
@@ -144,13 +143,12 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
             </span>
           ) : (
             <span
-              className={`font-tamil font-bold leading-none ${
-                showShiftLayer && isGranthaKey
-                  ? 'text-base sm:text-lg text-amber-700 dark:text-amber-300'
-                  : key.isPulli
+              className={`font-tamil font-bold leading-none ${showShiftLayer && isGranthaKey
+                ? 'text-base sm:text-lg text-amber-700 dark:text-amber-300'
+                : key.isPulli
                   ? 'text-xl sm:text-2xl text-rose-600 dark:text-rose-400 font-extrabold -mt-1'
                   : 'text-sm sm:text-base'
-              }`}
+                }`}
             >
               {showShiftLayer && isGranthaKey ? key.shift : key.code === 'KeyF' ? '\u25CC\u0BCD' : key.base}
             </span>
@@ -182,19 +180,19 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
               INFITT / TamilNet 1999
             </span>
             <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-              Standard Layout
+              {isTamil ? 'அதிகாரப்பூர்வ விசைப்பலகை' : 'Standard Layout'}
             </span>
           </div>
           <h3
             className={`text-lg sm:text-xl font-extrabold ${isTamil ? 'font-tamil' : ''}`}
             style={{ color: 'var(--text-primary)' }}
           >
-            {isTamil ? 'தமிழ் 99 விசைப்பலகை கட்டமைப்பு' : 'Tamil 99 Keyboard Layout Architecture'}
+            {isTamil ? 'தமிழ் 99 விசைப்பலகை அமைப்பு விளக்கம்' : 'Understanding the Tamil 99 Keyboard Layout'}
           </h3>
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
             {isTamil
-              ? 'இடது கை உயிர் எழுத்துக்கள் • வலது கை மெய் எழுத்துக்கள் • இயல்பான இரு கை சமநிலை'
-              : 'Left Hand Vowels • Right Hand Consonants • Ergonomic Hand Alternation'}
+              ? 'தமிழுக்கான கணினி தரநிலை விசைப்பலகை அமைப்பு'
+              : 'A Standardized Keyboard Layout for Tamil Typing'}
           </p>
         </div>
 
@@ -226,7 +224,7 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
         <div className="flex items-center gap-2 p-2 rounded-xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800/60">
           <span className="w-3.5 h-3.5 rounded-full bg-orange-400 shrink-0" />
           <span className="text-orange-950 dark:text-orange-200 font-semibold truncate">
-            {isTamil ? 'உயிர் எழுத்துக்கள் (இடது கை)' : 'Vowels (Left Hand)'}
+            {isTamil ? 'உயிர் எழுத்துக்கள் – இடது கை' : 'Vowels – Left Hand'}
           </span>
         </div>
 
@@ -234,7 +232,7 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
         <div className="flex items-center gap-2 p-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60">
           <span className="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0" />
           <span className="text-rose-950 dark:text-rose-200 font-semibold truncate">
-            {isTamil ? 'புள்ளி (்) / F விசை' : 'Pulli (Virama) / F Key'}
+            {isTamil ? 'புள்ளி (மெய்) – F விசை' : 'Pulli (Virama) – F Key'}
           </span>
         </div>
 
@@ -242,7 +240,7 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
         <div className="flex items-center gap-2 p-2 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60">
           <span className="w-3.5 h-3.5 rounded-full bg-sky-500 shrink-0" />
           <span className="text-sky-950 dark:text-sky-200 font-semibold truncate">
-            {isTamil ? 'மெய் எழுத்துக்கள் (வலது கை)' : 'Consonants (Right Hand)'}
+            {isTamil ? 'மெய் எழுத்துக்கள் – வலது கை' : 'Consonants – Right Hand'}
           </span>
         </div>
 
@@ -250,7 +248,7 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
         <div className="flex items-center gap-2 p-2 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
           <span className="w-3.5 h-3.5 rounded-full bg-amber-500 shrink-0" />
           <span className="text-amber-950 dark:text-amber-200 font-semibold truncate">
-            {isTamil ? 'கிரந்தம் & ஆய்தம் (Shift)' : 'Grantha & Aytham (Shift)'}
+            {isTamil ? 'கிரந்தம் & ஆய்தம் – Shift அடுக்கு' : 'Grantha & Aytham – Shift Layer'}
           </span>
         </div>
       </div>
@@ -301,11 +299,11 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
 
       {/* ── Hand Division Zone Indicator ── */}
       <div className="mt-4 pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-xs" style={{ borderColor: 'var(--border-subtle)' }}>
-        <div className="flex items-center gap-2 text-orange-700 dark:text-orange-400 font-semibold font-tamil">
-          <span>← இடது கை: 12 உயிர் எழுத்துக்கள் + புள்ளி (்)</span>
+        <div className="flex items-center gap-2 text-orange-700 dark:text-orange-400 font-semibold">
+          <span>{isTamil ? '← இடது கை: 12 உயிர் எழுத்துக்கள் + புள்ளி (்)' : '← Left Hand: 12 Vowels + Pulli (்)'}</span>
         </div>
-        <div className="flex items-center gap-2 text-sky-700 dark:text-sky-400 font-semibold font-tamil">
-          <span>வலது கை: 18 மெய் எழுத்துக்கள் →</span>
+        <div className="flex items-center gap-2 text-sky-700 dark:text-sky-400 font-semibold">
+          <span>{isTamil ? 'வலது கை: 18 மெய் எழுத்துக்கள் →' : 'Right Hand: 18 Consonants →'}</span>
         </div>
       </div>
 
@@ -321,7 +319,7 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
         >
           {isTamil
             ? 'படம்: தமிழ் 99 விசைப்பலகை அமைப்பு (Tamil 99 Keyboard Layout Structure)'
-            : 'Image: Tamil 99 Keyboard Layout Structure'}
+            : 'Tamil 99 Keyboard Layout Structure'}
         </p>
       </div>
     </div>

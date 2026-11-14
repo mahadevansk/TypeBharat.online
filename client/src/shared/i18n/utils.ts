@@ -1,34 +1,43 @@
 import type { UiLanguage, InterpolationParams } from './types';
+import { DEFAULT_UI_LANGUAGE, UI_LANGUAGE_STORAGE_KEY } from './config';
+import { resolveTranslation } from './translationResolver';
+import { applyTypographyForLanguage } from '../typography/typographyRegistry';
+import { isLanguageRegistered } from '../languages/languageRegistry';
 import { en } from './locales/en';
 import { ta } from './locales/ta';
 
-export const UI_LANGUAGE_STORAGE_KEY = 'typebharat_ui_language';
+export { UI_LANGUAGE_STORAGE_KEY } from './config';
+export { interpolate } from './interpolation';
 
-const dictionaries: Record<UiLanguage, typeof en> = {
+const staticDictionaries: Record<string, typeof en> = {
   en,
   ta: ta as typeof en,
 };
 
 /**
  * Resolves the initial website UI language using the priority:
- * 1. Valid saved value in localStorage ('en' or 'ta')
- * 2. Browser language preferences containing Tamil ('ta' / 'ta-IN' / etc.)
+ * 1. Valid saved value in localStorage
+ * 2. Browser language preferences matching any registered language
  * 3. Default to English ('en')
  */
 export function resolveInitialUiLanguage(): UiLanguage {
   try {
     if (typeof localStorage !== 'undefined') {
       const saved = localStorage.getItem(UI_LANGUAGE_STORAGE_KEY);
-      if (saved === 'en' || saved === 'ta') {
-        return saved;
+      if (saved && isLanguageRegistered(saved)) {
+        return saved as UiLanguage;
       }
     }
 
     if (typeof navigator !== 'undefined') {
       const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
       for (const l of langs) {
-        if (typeof l === 'string' && l.toLowerCase().startsWith('ta')) {
-          return 'ta';
+        if (typeof l === 'string') {
+          const prefix = l.toLowerCase().split('-')[0];
+          if (prefix === 'ta') return 'ta';
+          if (prefix === 'hi') return 'hi';
+          if (prefix === 'kn') return 'kn';
+          if (isLanguageRegistered(prefix)) return prefix as UiLanguage;
         }
       }
     }
@@ -36,7 +45,7 @@ export function resolveInitialUiLanguage(): UiLanguage {
     // Gracefully handle restricted localStorage (e.g. private browsing or security blocks)
   }
 
-  return 'en';
+  return DEFAULT_UI_LANGUAGE;
 }
 
 /**
@@ -53,63 +62,18 @@ export function persistUiLanguage(lang: UiLanguage): void {
 }
 
 /**
- * Simple, safe parameter interpolation: replaces {param} with corresponding value.
- */
-export function interpolate(template: string, params?: InterpolationParams): string {
-  if (!params || !template) return template;
-  return template.replace(/\{(\w+)\}/g, (match, paramKey) => {
-    if (paramKey in params && params[paramKey] !== undefined && params[paramKey] !== null) {
-      return String(params[paramKey]);
-    }
-    return match;
-  });
-}
-
-/**
- * Navigates a nested dictionary object by dot-separated path.
- */
-function getValueByPath(obj: unknown, path: string): string | undefined {
-  if (!obj || typeof obj !== 'object') return undefined;
-  const parts = path.split('.');
-  let current: unknown = obj;
-
-  for (const part of parts) {
-    if (current && typeof current === 'object' && part in current) {
-      current = (current as Record<string, unknown>)[part];
-    } else {
-      return undefined;
-    }
-  }
-
-  return typeof current === 'string' ? current : undefined;
-}
-
-/**
- * Resolves translation with fallback to English, then falls back to the key itself.
+ * Resolves translation with multi-tier fallback.
  */
 export function getTranslationValue(
   lang: UiLanguage,
   key: string,
   params?: InterpolationParams
 ): string {
-  const primaryDict = dictionaries[lang];
-  let raw = getValueByPath(primaryDict, key);
-
-  // Fallback to English if missing or empty
-  if (raw === undefined || raw === '') {
-    raw = getValueByPath(en, key);
-  }
-
-  // If still missing, fallback to key itself
-  if (raw === undefined) {
-    return key;
-  }
-
-  return interpolate(raw, params);
+  return resolveTranslation(lang, key, params);
 }
 
 /**
- * Updates document.documentElement.lang and document title / meta description
+ * Updates document typography, document.documentElement.lang, document.title, and meta description.
  */
 export function updateDocumentMetadata(
   lang: UiLanguage,
@@ -119,11 +83,11 @@ export function updateDocumentMetadata(
 ): void {
   if (typeof document === 'undefined') return;
 
-  // 1. Update lang attribute
-  document.documentElement.lang = lang;
+  // 1. Central typography & HTML attributes
+  applyTypographyForLanguage(lang);
 
   // 2. Localized title by route
-  const dict = dictionaries[lang] || en;
+  const dict = staticDictionaries[lang] || en;
   let title = customTitle || dict.meta.defaultTitle;
 
   if (!customTitle) {
@@ -133,6 +97,10 @@ export function updateDocumentMetadata(
       title = dict.meta.speedTestTitle;
     } else if (pathname.startsWith('/dashboard')) {
       title = dict.meta.dashboardTitle;
+    } else if (pathname.startsWith('/vision')) {
+      title = dict.meta.visionTitle || dict.meta.defaultTitle;
+    } else if (pathname.startsWith('/kids')) {
+      title = dict.meta.kidsTitle || dict.meta.defaultTitle;
     }
   }
 

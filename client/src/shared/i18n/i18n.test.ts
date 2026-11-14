@@ -303,4 +303,29 @@ describe('i18n Translation System', () => {
     expect(currentUiLang).toBe('en');
     expect(sessionState.typedText).toBe('வணக்கம்');
   });
+
+  // 12. Translation Validation Tooling
+  it('passes automated structural parity validation between English and Tamil', async () => {
+    const { validateTranslations } = await import('./validation/validateTranslations');
+    const result = validateTranslations(en, ta);
+    expect(result.isValid).toBe(true);
+    expect(result.missingInTarget.length).toBe(0);
+    expect(result.placeholderMismatches.length).toBe(0);
+    expect(result.emptyKeys.length).toBe(0);
+  });
+
+  // 13. Dynamic dictionary registration & fallback
+  it('supports registering and resolving a new language with graceful English fallback', async () => {
+    const { registerDictionary, resolveTranslation } = await import('./translationResolver');
+    registerDictionary('hi', {
+      nav: { home: 'मुख्य पृष्ठ' },
+    });
+
+    // Registered key resolves in Hindi
+    expect(resolveTranslation('hi', 'nav.home')).toBe('मुख्य पृष्ठ');
+    // Unregistered key falls back to English
+    expect(resolveTranslation('hi', 'nav.vision')).toBe(en.nav.vision);
+    // Non-existent key falls back to key itself
+    expect(resolveTranslation('hi', 'nonexistent.key')).toBe('nonexistent.key');
+  });
 });

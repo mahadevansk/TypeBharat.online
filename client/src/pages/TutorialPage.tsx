@@ -16,9 +16,8 @@ import { useLanguage } from '@features/keyboard/context/LanguageContext';
  * - Explicit completion criteria & results modal with stars and WPM scoring.
  */
 export default function TutorialPage() {
-  const { t, language } = useTranslation();
+  const { t } = useTranslation();
   useDocumentMetadata(t('meta.tutorialTitle'), t('meta.tutorialDesc'));
-  const isTamilUi = language === 'ta';
 
   const { activeLanguage, setLanguage } = useLanguage();
   const isTamil = activeLanguage.code === 'ta';
@@ -84,18 +83,16 @@ export default function TutorialPage() {
             <span className="font-bold">
               {activeLanguage.name} ({activeLanguage.nativeName})
             </span>
-            <p className="text-xs text-amber-800 dark:text-amber-300">
-              {isTamilUi
-                ? 'முழுமையான 7-பிரிவு தட்டச்சுப் பாடங்கள் தற்போது தமிழ் (தமிழ்99) மொழிக்கு மட்டுமே கிடைக்கிறது. மற்ற மொழிகளின் பாடங்கள் விரைவில் சேர்க்கப்படும்.'
-                : 'Structured 7-unit typing lessons are currently available for Tamil (Tamil 99). Lessons for other languages are in development.'}
+            <p className="text-xs text-amber-800 dark:text-amber-300 font-script">
+              {t('tutorial.lessonsAvailabilityNotice')}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setLanguage('ta')}
-            className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium text-xs transition-colors shrink-0 shadow-sm"
+            className="px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-medium text-xs transition-colors shrink-0 shadow-sm font-script"
           >
-            {isTamilUi ? 'தமிழுக்கு மாறுக (தமிழ்99)' : 'Switch to Tamil (Tamil 99)'}
+            {t('tutorial.switchToTamilBtn')}
           </button>
         </div>
       )}

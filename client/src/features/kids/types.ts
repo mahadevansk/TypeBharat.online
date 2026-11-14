@@ -5,6 +5,7 @@ export interface KidLetterInfo {
   name: string;             // e.g. 'அகரம்'
   wordTa: string;           // e.g. 'அணில்'
   wordEn: string;           // e.g. 'Squirrel'
+  words?: Record<string, string>; // Language-aware word associations
   pronunciation: string;    // e.g. 'A as in Amma'
   code: string;             // e.g. 'KeyA'
   charKey: string;          // e.g. 'a'
@@ -22,6 +23,19 @@ export interface KidLessonStep {
   sequence?: KidLetterInfo[]; // for repeat / game sequences
   customPromptTa?: string;
   customPromptEn?: string;
+  customPrompts?: Record<string, string>;
+}
+
+/** Get localized word for kid letter based on UI language */
+export function getKidLetterWord(letter: KidLetterInfo, lang: string): string {
+  if (letter.words && letter.words[lang]) return letter.words[lang];
+  return lang === 'ta' ? letter.wordTa : letter.wordEn;
+}
+
+/** Get localized custom prompt for kid lesson step based on UI language */
+export function getKidStepPrompt(step: KidLessonStep, lang: string): string | undefined {
+  if (step.customPrompts && step.customPrompts[lang]) return step.customPrompts[lang];
+  return lang === 'ta' ? step.customPromptTa : step.customPromptEn;
 }
 
 export interface KidLesson {

@@ -1,0 +1,45 @@
+{
+  "windows": {
+    "id": "windows",
+    "title": "Windows 10 / 11",
+    "nativeTitle": "Windows",
+    "shortcut": "Win + Space (Switch Keyboards)",
+    "steps": [
+      "Open Settings by pressing Win + I.",
+      "Go to \"Time & Language\" from the left sidebar.",
+      "Select \"Language & Region\".",
+      "Click \"Add a language\" and search for \"Tamil (India)\".",
+      "Once added, click the three dots (...) next to Tamil and select \"Language options\".",
+      "Under Keyboards, click \"Add a keyboard\" and select \"Tamil 99\"."
+    ]
+  },
+  "mac": {
+    "id": "mac",
+    "title": "macOS (Apple Mac)",
+    "nativeTitle": "macOS",
+    "shortcut": "Ctrl + Space or Globe Key (Switch Keyboards)",
+    "steps": [
+      "Open Apple Menu  → System Settings.",
+      "Scroll down and select \"Keyboard\" from the sidebar.",
+      "Under the \"Text Input\" section, click \"Edit...\" next to Input Sources.",
+      "Click the \"+\" button at the bottom-left of the dialog.",
+      "Search for \"Tamil\" and select \"Tamil - Tamil 99\".",
+      "Click \"Add\" to enable the Tamil 99 layout."
+    ]
+  },
+  "linux": {
+    "id": "linux",
+    "title": "Linux (Ubuntu / Debian / GNOME)",
+    "nativeTitle": "Linux",
+    "shortcut": "Super (Win) + Space (Switch Keyboards)",
+    "steps": [
+      "Open System Settings.",
+      "Navigate to \"Keyboard\" or \"Region & Language\".",
+      "Under \"Input Sources\", click the \"+\" button to add an input source.",
+      "Click the three vertical dots (More) and type \"Tamil\".",
+      "Select \"Tamil (Tamil99)\" from the list.",
+      "Click \"Add\" to enable the keyboard layout."
+    ]
+  }
+}
+

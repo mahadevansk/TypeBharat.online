@@ -1,16 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Globe, ChevronDown, Check } from 'lucide-react';
-import { useTranslation, type UiLanguage } from '@shared/i18n';
+import { useTranslation, getSupportedUiLanguages, type UiLanguage } from '@shared/i18n';
 
 interface SiteLanguageSelectorProps {
   className?: string;
   isMobile?: boolean;
 }
-
-const UI_LANGUAGES: { code: UiLanguage; name: string; nativeName: string }[] = [
-  { code: 'en', name: 'English', nativeName: 'English' },
-  { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்' },
-];
 
 export const SiteLanguageSelector: React.FC<SiteLanguageSelectorProps> = ({
   className = '',
@@ -19,6 +14,8 @@ export const SiteLanguageSelector: React.FC<SiteLanguageSelectorProps> = ({
   const { language, setLanguage, t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const uiLanguages = getSupportedUiLanguages();
 
   // Close dropdown on click outside or Escape
   useEffect(() => {
@@ -52,7 +49,7 @@ export const SiteLanguageSelector: React.FC<SiteLanguageSelectorProps> = ({
     [setLanguage]
   );
 
-  const currentLangObj = UI_LANGUAGES.find((l) => l.code === language) ?? UI_LANGUAGES[0];
+  const currentLangObj = uiLanguages.find((l) => l.code === language) ?? uiLanguages[0];
 
   return (
     <div ref={containerRef} className={`relative inline-block ${className}`}>
@@ -78,7 +75,7 @@ export const SiteLanguageSelector: React.FC<SiteLanguageSelectorProps> = ({
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <Globe size={15} className="text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-          <span className={`truncate ${language === 'ta' ? 'font-tamil' : ''}`}>
+          <span className="truncate font-script">
             {currentLangObj.nativeName}
           </span>
         </div>
@@ -103,7 +100,7 @@ export const SiteLanguageSelector: React.FC<SiteLanguageSelectorProps> = ({
             {t('siteLanguage.menuTitle')}
           </div>
 
-          {UI_LANGUAGES.map((lang) => {
+          {uiLanguages.map((lang) => {
             const isSelected = lang.code === language;
             return (
               <button
@@ -123,17 +120,17 @@ export const SiteLanguageSelector: React.FC<SiteLanguageSelectorProps> = ({
                 `}
               >
                 <div className="flex items-center gap-2">
-                  <span className={lang.code === 'ta' ? 'font-tamil' : ''}>
+                  <span className={lang.fontClass || 'font-script'}>
                     {lang.nativeName}
                   </span>
-                  {lang.code === 'ta' && (
+                  {lang.code !== 'en' && (
                     <span className="text-[11px] text-slate-400 font-normal">
-                      (Tamil)
+                      {lang.name}
                     </span>
                   )}
                 </div>
                 {isSelected && (
-                  <Check size={14} className="text-orange-600 dark:text-orange-400 shrink-0" />
+                  <Check size={14} className="text-orange-500 shrink-0" aria-hidden="true" />
                 )}
               </button>
             );
@@ -145,4 +142,3 @@ export const SiteLanguageSelector: React.FC<SiteLanguageSelectorProps> = ({
 };
 
 export default SiteLanguageSelector;
-

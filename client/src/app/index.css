@@ -7,6 +7,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
@@ -159,6 +162,20 @@
   }
   .font-kannada {
     font-family: 'Noto Sans Kannada', 'Tunga', 'Kedage', sans-serif;
+  }
+  .font-telugu {
+    font-family: 'Noto Sans Telugu', 'Gautami', sans-serif;
+  }
+  .font-malayalam {
+    font-family: 'Noto Sans Malayalam', 'Kartika', sans-serif;
+  }
+  .font-bengali {
+    font-family: 'Noto Sans Bengali', 'Vrinda', sans-serif;
+  }
+
+  /* ── Unified dynamic script typography ── */
+  .font-script {
+    font-family: var(--font-ui-script, 'Inter', system-ui, sans-serif);
   }
 
   /* ── App UI base font ── */

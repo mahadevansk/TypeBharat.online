@@ -36,13 +36,13 @@ import {
   DURATION_OPTIONS,
 } from '@languages/tamil/literature';
 import type { LiteratureCategory, LiteratureWork, SpeedTestDuration } from '@languages/tamil/literature';
-import { useTranslation } from '@shared/i18n';
+import { useTranslation, useDocumentMetadata } from '@shared/i18n';
 
 export default function SpeedTestPage() {
   const { activeLanguage } = useLanguage();
   const isTamil = activeLanguage.code === 'ta';
   const { t, language } = useTranslation();
-  const isTamilUi = language === 'ta';
+  useDocumentMetadata(t('meta.speedTestTitle'), t('meta.speedTestDesc'));
 
   // ── Duration Selection (1, 2, 3, 5 minutes) ──
   const [selectedDuration, setSelectedDuration] = useState<SpeedTestDuration>(() => {
@@ -345,21 +345,21 @@ export default function SpeedTestPage() {
   const getSpeedTier = (wpm: number) => {
     if (wpm >= 40)
       return {
-        title: isTamilUi ? 'மின்னல் வேகம்' : t('speedTest.tierExpert'),
+        title: t('speedTest.tierExpert'),
         badge: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
       };
     if (wpm >= 25)
       return {
-        title: isTamilUi ? 'வேகத் தட்டச்சாளர்' : t('speedTest.tierFast'),
+        title: t('speedTest.tierFast'),
         badge: 'bg-sky-100 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-800',
       };
     if (wpm >= 15)
       return {
-        title: isTamilUi ? 'இடைநிலை' : t('speedTest.tierIntermediate'),
+        title: t('speedTest.tierIntermediate'),
         badge: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800',
       };
     return {
-      title: isTamilUi ? 'தொடக்க நிலை' : t('speedTest.tierPracticing'),
+      title: t('speedTest.tierPracticing'),
       badge: 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700',
     };
   };
@@ -379,7 +379,7 @@ export default function SpeedTestPage() {
               <Sparkles size={12} /> {t('speedTest.badge')}
             </span>
           </div>
-          <h1 className={`text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight ${isTamilUi ? 'font-tamil' : ''}`}>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight font-script">
             {t('speedTest.title')}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -433,8 +433,8 @@ export default function SpeedTestPage() {
           {DURATION_OPTIONS.map((opt) => {
             const isSelected = selectedDuration === opt.duration;
             const disabled = isStarted && !isFinished;
-            const durationLabel = isTamilUi ? opt.labelTamil : opt.label;
-            const durationSub = isTamilUi ? opt.label : opt.labelTamil;
+            const durationLabel = language === 'ta' ? opt.labelTamil : opt.label;
+            const durationSub = language === 'ta' ? opt.label : opt.labelTamil;
             return (
               <button
                 key={opt.duration}
@@ -447,7 +447,7 @@ export default function SpeedTestPage() {
                   } ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:scale-[1.01]'}`}
               >
                 <div className="flex items-center gap-1.5">
-                  <span className={`text-base font-black tracking-tight ${isTamilUi ? 'font-tamil' : ''}`}>{durationLabel}</span>
+                  <span className="text-base font-black tracking-tight font-script">{durationLabel}</span>
                   <span className="text-xs opacity-75 font-semibold">({opt.duration}s)</span>
                 </div>
                 <div className="text-[11px] font-medium opacity-80 mt-0.5">{durationSub}</div>
@@ -483,14 +483,14 @@ export default function SpeedTestPage() {
             {LITERATURE_CATEGORIES.map((cat) => {
               const label =
                 cat.id === 'all'
-                  ? isTamilUi ? 'அனைத்துப் படைப்புகளும்' : 'All Literature'
+                  ? t('speedTest.catAll')
                   : cat.id === 'bharathiar'
-                    ? isTamilUi ? 'பாரதியார் கவிதைகள்' : 'Bharathiar'
+                    ? t('speedTest.catBharathiar')
                     : cat.id === 'gandhi'
-                      ? isTamilUi ? 'காந்தியடிகளின் கடிதங்கள்' : 'Gandhi Letters'
+                      ? t('speedTest.catGandhi')
                       : cat.id === 'pudhumaipithan'
-                        ? isTamilUi ? 'புதுமைப்பித்தன் சிறுகதைகள்' : 'Pudhumaipithan'
-                        : isTamilUi ? 'பிற தமிழ் இலக்கியங்கள்' : 'Classical & Modern';
+                        ? t('speedTest.catPudhumaipithan')
+                        : t('speedTest.catLiterature');
 
               return (
                 <button
@@ -657,7 +657,7 @@ export default function SpeedTestPage() {
               {Math.min(100, Math.round((typedGraphemes.length / Math.max(1, targetGraphemes.length)) * 100))}%
             </span>
             <span className="text-slate-300 dark:text-slate-700">|</span>
-            <span>{typedGraphemes.length} / {targetGraphemes.length} {isTamilUi ? 'எழுத்துக்கள்' : 'characters'}</span>
+            <span>{typedGraphemes.length} / {targetGraphemes.length} {t('speedTest.charactersWord')}</span>
           </div>
         </div>
 

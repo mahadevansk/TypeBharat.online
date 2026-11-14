@@ -1,0 +1,25 @@
+{
+  "dashboard": {
+    "title": "உங்கள் முன்னேற்றம்",
+    "welcomeUser": "வரவேற்கிறோம், {displayName}",
+    "guestNotice": "விருந்தினர் முறை — கணினியில் தற்காலிகமாக பதிவு செய்யப்படுகிறது (Sign in to persist across devices)",
+    "refresh": "புதுப்பி",
+    "loading": "உங்கள் விவரங்கள் ஏற்றப்படுகின்றன…",
+    "totalSessions": "மொத்த அமர்வுகள்",
+    "bestWpm": "சிறந்த வேகம்",
+    "avgWpm": "சராசரி வேகம்",
+    "avgAccuracy": "சராசரி துல்லியம்",
+    "sessionsByLang": "மொழிப் பகுப்பாய்வு",
+    "sessionsCount": "{count} அமர்வுகள்",
+    "guestNudge": "💡 உள்நுழையவும் (Sign in) உங்கள் முன்னேற்றத்தை அனைத்து சாதனங்களிலும் சேமிக்கலாம்.",
+    "recentSessions": "சமீபத்திய அமர்வுகள்",
+    "noSessions": "இன்னும் அமர்வுகள் எதுவும் இல்லை",
+    "noSessionsSub": "வேகப் பரிசோதனை அல்லது பாடங்களை முடித்து முடிவுகளை இங்கே காணுங்கள்",
+    "colDate": "தேதி",
+    "colLang": "மொழி",
+    "colWpm": "வேகம் (WPM)",
+    "colAccuracy": "Accuracy",
+    "colDuration": "காலம்",
+    "colMode": "முறை"
+  }
+}

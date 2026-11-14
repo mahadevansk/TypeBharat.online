@@ -1,0 +1,103 @@
+{
+  "_meta": {
+    "language": "te",
+    "name": "Telugu",
+    "namespace": "kids",
+    "status": "draft",
+    "description": "Reference keys for Telugu translation. Edit or translate using TypeBharat translation workflow."
+  },
+  "kids": {
+    "title": "Kids Learning Mode",
+    "subtitle": "Learn Tamil letters and typing with fun, interactive games!",
+    "tagline": "Ages 4–6 · Kindergarten Tamil99",
+    "backToHome": "Exit Kids Mode",
+    "parentGuide": "Parent & Teacher Guide",
+    "parentGuideTitle": "Parent & Teacher Guide",
+    "parentGuideDesc": "Track your child’s learning journey. No scores, no pressure — just joyful letter discovery and gentle typing habit.",
+    "completedLessons": "Completed Activities",
+    "lettersLearned": "Letters Introduced",
+    "allLessons": "All Activities",
+    "retryLesson": "Retry Activity",
+    "resetProgress": "Reset Kids Progress",
+    "resetConfirm": "Are you sure you want to reset all kids progress?",
+    "closeGuide": "Close Guide",
+    "startActivity": "Play",
+    "activityCompleted": "Completed!",
+    "starsEarned": "{stars} of 3 Stars",
+    "stepOf": "Step {current} of {total}",
+    "lookInstruction": "Look at the letter",
+    "findInstruction": "Find the key on keyboard",
+    "typeInstruction": "Press the key on keyboard",
+    "gameInstruction": "Type the letter to score!",
+    "keyToPress": "Key to press: {key}",
+    "fingerGuidance": "Use your {finger}",
+    "pressKeyPrompt": "Press this key now",
+    "orTapKey": "Or tap the highlighted key below",
+    "greatJob": "Great job!",
+    "wonderful": "Wonderful!",
+    "youDidIt": "You did it!",
+    "keepGoing": "Keep going!",
+    "tryAgain": "Let's try again! You can do it!",
+    "nextLetter": "Next",
+    "finishActivity": "Celebrate & Finish!",
+    "lessonFinishedTitle": "Hooray! Activity Complete! 🎉",
+    "lessonFinishedSubtitle": "You did an amazing job learning Tamil typing!",
+    "backToActivities": "More Fun Activities",
+    "playAgain": "Play Again",
+    "soundOn": "Sound: On",
+    "soundOff": "Sound: Off",
+    "stages": {
+      "meet": "Meet the Letter",
+      "find": "Find the Key",
+      "type": "Type the Letter",
+      "repeat": "Repeat & Remember",
+      "game": "Balloon Pop Game"
+    },
+    "activities": {
+      "vowels1": {
+        "title": "First Vowels (அ, ஆ)",
+        "subtitle": "Learn the first two Tamil vowels: அ & ஆ"
+      },
+      "vowels2": {
+        "title": "Little Friends (இ, ஈ)",
+        "subtitle": "Meet short and long sound vowels: இ & ஈ"
+      },
+      "vowels3": {
+        "title": "Gentle Sounds (உ, ஊ)",
+        "subtitle": "Discover sweet Tamil vowels: உ & ஊ"
+      },
+      "vowels4": {
+        "title": "Playful Sounds (எ, ஏ, ஐ)",
+        "subtitle": "Explore active letters: எ, ஏ, & ஐ"
+      },
+      "vowels5": {
+        "title": "Special Friends (ஒ, ஓ, ஔ, ஃ)",
+        "subtitle": "Round vowels and the unique Aytham ஃ"
+      },
+      "findKeysHome": {
+        "title": "Home Row Discovery",
+        "subtitle": "Find where letters rest under your left and right hands"
+      },
+      "typeConsonants1": {
+        "title": "Mighty Letters (க, ப)",
+        "subtitle": "Type your very first Tamil consonants with your right index finger"
+      },
+      "typeConsonants2": {
+        "title": "Friendly Consonants (ம, த)",
+        "subtitle": "Type sweet Tamil consonants with middle and ring fingers"
+      },
+      "repeatMix": {
+        "title": "Letter Memory Mix",
+        "subtitle": "Type short combinations to remember letter keys"
+      },
+      "balloonGame": {
+        "title": "Star Balloon Pop!",
+        "subtitle": "Pop cheerful balloons by typing their Tamil letters!"
+      }
+    },
+    "pronunciation": "Pronunciation",
+    "wordExample": "Word Example",
+    "leftHand": "Left Hand",
+    "rightHand": "Right Hand"
+  }
+}

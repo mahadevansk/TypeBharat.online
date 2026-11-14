@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "language": "bn",
+    "name": "Bengali",
+    "namespace": "dashboard",
+    "status": "draft",
+    "description": "Reference keys for Bengali translation. Edit or translate using TypeBharat translation workflow."
+  },
+  "dashboard": {
+    "title": "Your Progress",
+    "welcomeUser": "Welcome, {displayName}",
+    "guestNotice": "Guest Mode — saved locally on this computer (Sign in to sync across devices)",
+    "refresh": "Refresh",
+    "loading": "Loading your progress…",
+    "totalSessions": "Total Sessions",
+    "bestWpm": "Best Speed",
+    "avgWpm": "Average Speed",
+    "avgAccuracy": "Avg Accuracy",
+    "sessionsByLang": "Sessions by Language",
+    "sessionsCount": "{count} sessions",
+    "guestNudge": "💡 Sign in to sync your progress across all your devices.",
+    "recentSessions": "Recent Sessions",
+    "noSessions": "No sessions yet",
+    "noSessionsSub": "Complete lessons or speed tests to track your stats here.",
+    "colDate": "Date",
+    "colLang": "Language",
+    "colWpm": "Speed (WPM)",
+    "colAccuracy": "Accuracy",
+    "colDuration": "Duration",
+    "colMode": "Mode"
+  }
+}

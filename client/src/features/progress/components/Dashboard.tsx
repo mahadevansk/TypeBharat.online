@@ -2,15 +2,17 @@ import { useEffect, useState, useCallback } from 'react';
 import { TrendingUp, Target, Award, Clock, RefreshCw, Globe } from 'lucide-react';
 import { getUserSessions, getUserProfile, TypingSession, UserProfile } from '@shared/lib/supabase';
 import { useAuth } from '@features/auth/hooks/useAuth';
-import { useTranslation, useDocumentMetadata } from '@shared/i18n';
+import { useTranslation, useDocumentMetadata, getLanguageMeta } from '@shared/i18n';
 
 const getLangLabel = (code: string, isTa: boolean) => {
-  switch (code) {
-    case 'ta': return { name: isTa ? 'தமிழ்' : 'Tamil', flag: '🇮🇳' };
-    case 'hi': return { name: isTa ? 'இந்தி' : 'Hindi', flag: '🇮🇳' };
-    case 'kn': return { name: isTa ? 'கன்னடம்' : 'Kannada', flag: '🇮🇳' };
-    default: return { name: code.toUpperCase(), flag: '🌐' };
+  const meta = getLanguageMeta(code);
+  if (meta && meta.code === code) {
+    return {
+      name: isTa ? meta.nativeName : meta.name,
+      flag: '🇮🇳',
+    };
   }
+  return { name: code.toUpperCase(), flag: '🌐' };
 };
 
 export default function Dashboard() {

@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { UiLanguage, UiLanguageContextType, TranslationKey, InterpolationParams } from './types';
 import {
   resolveInitialUiLanguage,
@@ -30,8 +30,18 @@ export function UiLanguageProvider({ children }: { children: React.ReactNode }) 
     updateDocumentMetadata(language);
   }, [language]);
 
+  const value = useMemo<UiLanguageContextType>(
+    () => ({
+      language,
+      setLanguage,
+      t,
+      isTamil: language === 'ta',
+    }),
+    [language, setLanguage, t]
+  );
+
   return (
-    <UiLanguageContext.Provider value={{ language, setLanguage, t }}>
+    <UiLanguageContext.Provider value={value}>
       {children}
     </UiLanguageContext.Provider>
   );

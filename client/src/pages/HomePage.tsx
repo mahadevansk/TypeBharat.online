@@ -21,25 +21,25 @@ export default function HomePage() {
     {
       icon: <Layers size={20} />,
       title: t('home.features.splitTitle'),
-      titleSub: isTamil ? 'இரு கை சமநிலை' : t('home.features.splitTitleTa'),
+      titleSub: t('home.features.splitTitleTa'),
       desc: t('home.features.splitDesc'),
     },
     {
       icon: <Sparkles size={20} />,
       title: t('home.features.compositionTitle'),
-      titleSub: isTamil ? 'இயல்பான எழுத்து உருவாக்கம்' : t('home.features.compositionTitleTa'),
+      titleSub: t('home.features.compositionTitleTa'),
       desc: t('home.features.compositionDesc'),
     },
     {
       icon: <Shield size={20} />,
       title: t('home.features.pulliTitle'),
-      titleSub: isTamil ? 'இலக்கணப்படி புள்ளி' : t('home.features.pulliTitleTa'),
+      titleSub: t('home.features.pulliTitleTa'),
       desc: t('home.features.pulliDesc'),
     },
     {
       icon: <Target size={20} />,
       title: t('home.features.trackingTitle'),
-      titleSub: isTamil ? 'நிகழ்நேர மதிப்பீடு' : t('home.features.trackingTitleTa'),
+      titleSub: t('home.features.trackingTitleTa'),
       desc: t('home.features.trackingDesc'),
     },
   ];
@@ -74,7 +74,7 @@ export default function HomePage() {
         </div>
 
         <h1
-          className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight ${isTamil ? 'font-tamil' : ''}`}
+          className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight font-script`}
           style={{ color: 'var(--text-primary)' }}
         >
           {t('home.heroTitlePart1')}
@@ -85,14 +85,14 @@ export default function HomePage() {
         </h1>
 
         <p
-          className={`text-base sm:text-lg max-w-2xl mx-auto leading-relaxed ${isTamil ? 'font-tamil' : ''}`}
+          className={`text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-script`}
           style={{ color: 'var(--text-secondary)' }}
         >
           {t('home.heroSubtitle')}
         </p>
 
         <p
-          className={`text-sm max-w-xl mx-auto ${isTamil ? 'font-tamil' : ''}`}
+          className={`text-sm max-w-xl mx-auto font-script`}
           style={{ color: 'var(--text-muted)' }}
         >
           {t('home.heroTanglishNote')}
@@ -124,7 +124,7 @@ export default function HomePage() {
           {highlights.map((label) => (
             <span
               key={label}
-              className={`px-3 py-1.5 rounded-full ${isTamil ? 'font-tamil' : ''}`}
+              className={`px-3 py-1.5 rounded-full font-script`}
               style={{ backgroundColor: 'var(--bg-surface-secondary)', border: '1px solid var(--border-default)' }}
             >
               {label}
@@ -150,13 +150,13 @@ export default function HomePage() {
             <span>{t('home.standardKeyboard.badge')}</span>
           </div>
           <h2
-            className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isTamil ? 'font-tamil' : ''}`}
+            className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-script`}
             style={{ color: 'var(--text-primary)' }}
           >
             {t('home.standardKeyboard.title')}
           </h2>
           <p
-            className={`text-sm sm:text-base leading-relaxed ${isTamil ? 'font-tamil' : ''}`}
+            className={`text-sm sm:text-base leading-relaxed font-script`}
             style={{ color: 'var(--text-secondary)' }}
           >
             {t('home.standardKeyboard.subtitle')}
@@ -236,11 +236,11 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h3 className={`text-lg font-bold ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-primary)' }}>
+              <h3 className={`text-lg font-bold font-script`} style={{ color: 'var(--text-primary)' }}>
                 {t('home.standardKeyboard.tamilTitle')}
               </h3>
 
-              <p className={`text-xs leading-relaxed ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-secondary)' }}>
+              <p className={`text-xs leading-relaxed font-script`} style={{ color: 'var(--text-secondary)' }}>
                 {t('home.standardKeyboard.tamilDesc')}
               </p>
             </div>
@@ -286,7 +286,7 @@ export default function HomePage() {
                 {t('home.standardKeyboard.indianTitle')}
               </h3>
 
-              <p className={`text-xs leading-relaxed ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-secondary)' }}>
+              <p className={`text-xs leading-relaxed font-script`} style={{ color: 'var(--text-secondary)' }}>
                 {t('home.standardKeyboard.indianDesc')}
               </p>
             </div>
@@ -316,7 +316,7 @@ export default function HomePage() {
           }}
         >
           <Zap className="shrink-0 mt-0.5" size={20} style={{ color: 'var(--status-info)' }} />
-          <p className={`text-xs sm:text-sm leading-relaxed ${isTamil ? 'font-tamil' : ''}`}>
+          <p className={`text-xs sm:text-sm leading-relaxed font-script`}>
             {t('home.standardKeyboard.comparisonNotice')}
           </p>
         </div>
@@ -335,10 +335,10 @@ export default function HomePage() {
             <Sparkles size={14} />
             <span>{t('home.kidsBannerBadge')}</span>
           </div>
-          <h2 className={`text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 ${isTamil ? 'font-tamil' : ''}`}>
+          <h2 className={`text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 font-script`}>
             {t('home.kidsBannerTitle')}
           </h2>
-          <p className={`text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl ${isTamil ? 'font-tamil' : ''}`}>
+          <p className={`text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl font-script`}>
             {t('home.kidsBannerSubtitle')}
           </p>
         </div>
@@ -358,12 +358,12 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2
-              className={`text-2xl font-bold ${isTamil ? 'font-tamil' : ''}`}
+              className={`text-2xl font-bold font-script`}
               style={{ color: 'var(--text-primary)' }}
             >
               {t('home.courseProgress')}
             </h2>
-            <p className={`text-sm mt-0.5 ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-muted)' }}>
+            <p className={`text-sm mt-0.5 font-script`} style={{ color: 'var(--text-muted)' }}>
               {t('home.courseProgressSub')}
             </p>
           </div>
@@ -393,7 +393,7 @@ export default function HomePage() {
                     <span style={{ color: 'var(--text-muted)' }}>{subTitle}</span>
                     <span style={{ color: 'var(--brand-primary)' }}>{up.percentage}%</span>
                   </div>
-                  <h3 className={`text-sm font-bold ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-primary)' }}>
+                  <h3 className={`text-sm font-bold font-script`} style={{ color: 'var(--text-primary)' }}>
                     {mainTitle}
                   </h3>
                   <p className="text-xs mt-1 line-clamp-2 font-tamil" style={{ color: 'var(--text-muted)' }}>
@@ -445,12 +445,12 @@ export default function HomePage() {
       >
         <div className="text-center max-w-2xl mx-auto">
           <h2
-            className={`text-2xl sm:text-3xl font-bold ${isTamil ? 'font-tamil' : ''}`}
+            className={`text-2xl sm:text-3xl font-bold font-script`}
             style={{ color: 'var(--text-primary)' }}
           >
             {t('home.whyTamil99Title')}
           </h2>
-          <p className={`text-sm mt-2 ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-muted)' }}>
+          <p className={`text-sm mt-2 font-script`} style={{ color: 'var(--text-muted)' }}>
             {t('home.whyTamil99Sub')}
           </p>
         </div>
@@ -470,13 +470,13 @@ export default function HomePage() {
               >
                 {feature.icon}
               </div>
-              <h3 className={`text-sm font-bold ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-primary)' }}>
+              <h3 className={`text-sm font-bold font-script`} style={{ color: 'var(--text-primary)' }}>
                 {feature.title}
               </h3>
               <p className="text-xs font-tamil" style={{ color: 'var(--text-muted)' }}>
                 {feature.titleSub}
               </p>
-              <p className={`text-xs leading-relaxed ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-secondary)' }}>
+              <p className={`text-xs leading-relaxed font-script`} style={{ color: 'var(--text-secondary)' }}>
                 {feature.desc}
               </p>
             </div>
@@ -505,22 +505,18 @@ export default function HomePage() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--brand-primary)' }}>
-                {isTamil ? 'நிறுவனர் உரை' : "Founder's Vision"}
+                {t('home.founderTeaserBadge')}
               </span>
               <span className="text-xs" style={{ color: 'var(--text-muted)' }}>•</span>
               <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                மதுரை மகாதேவன்
+                {t('home.founderAuthor')}
               </span>
             </div>
-            <h3 className={`text-lg sm:text-xl font-bold ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-primary)' }}>
-              {isTamil
-                ? 'டைப்பாரத் உருவானதன் கதை மற்றும் தமிழ் 99 கணினி வழிகாட்டி'
-                : 'The Story Behind TypeBharat & Native OS Keyboard Setup'}
+            <h3 className="text-lg sm:text-xl font-bold font-script" style={{ color: 'var(--text-primary)' }}>
+              {t('home.founderTeaserTitle')}
             </h3>
-            <p className={`text-xs sm:text-sm mt-1.5 leading-relaxed max-w-2xl ${isTamil ? 'font-tamil' : ''}`} style={{ color: 'var(--text-secondary)' }}>
-              {isTamil
-                ? 'ஆங்கில ஒலிபெயர்ப்பு முறையை விடுத்து, சீனர்கள் கொரியர்கள் போல நாமும் நம் தாய்மொழியை இயல்பாக கணினியில் தட்டச்சு செய்ய வேண்டும் என்னும் நோக்கமும், தமிழ் 99 விசைப்பலகை அறிவியல் விளக்கமும்.'
-                : 'Why direct mother-tongue typing matters, how Tamil 99 enables touch typing in 2 days, and step-by-step setup guides for Windows, macOS, and Linux.'}
+            <p className="text-xs sm:text-sm mt-1.5 leading-relaxed max-w-2xl font-script" style={{ color: 'var(--text-secondary)' }}>
+              {t('home.founderTeaserSubtitle')}
             </p>
           </div>
         </div>
@@ -529,7 +525,7 @@ export default function HomePage() {
           to="/vision"
           className="btn-secondary whitespace-nowrap shrink-0 px-6 py-3 font-semibold text-sm flex items-center gap-2 w-full md:w-auto justify-center"
         >
-          <span>{isTamil ? 'முழு உரையைப் படிக்க' : 'Read Founder’s Note'}</span>
+          <span>{t('home.founderTeaserAction')}</span>
           <ArrowRight size={16} />
         </Link>
       </div>
