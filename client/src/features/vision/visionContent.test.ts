@@ -68,8 +68,6 @@ describe('Vision & Founder Intro Content Verification', () => {
     expect(taContent.founderLetter.title).toBe('நிறுவனர் உரை');
     expect(enContent.founderLetter.title).toBe("Founder's Vision");
 
-    expect(taContent.founderLetter.paragraphsBeforeDiagram.length).toBe(4);
-    expect(enContent.founderLetter.paragraphsBeforeDiagram.length).toBe(4);
     expect(taContent.founderLetter.paragraphsBeforeDiagram.length).toBeGreaterThanOrEqual(4);
     expect(enContent.founderLetter.paragraphsBeforeDiagram.length).toBe(5);
 
@@ -77,11 +75,9 @@ describe('Vision & Founder Intro Content Verification', () => {
     expect(enContent.founderLetter.paragraphsAfterDiagram.length).toBe(5);
 
     expect(taContent.founderLetter.dreamSection.paragraphs.length).toBe(4);
-    expect(enContent.founderLetter.dreamSection.paragraphs.length).toBe(4);
     expect(enContent.founderLetter.dreamSection.paragraphs.length).toBe(3);
 
     expect(taContent.founderLetter.aiOpenSourceSection.paragraphs.length).toBe(2);
-    expect(enContent.founderLetter.aiOpenSourceSection.paragraphs.length).toBe(2);
     expect(enContent.founderLetter.aiOpenSourceSection.paragraphs.length).toBe(3);
 
     expect(taContent.founderLetter.signoff.salutation).toBe('ஜெய்ஹிந்த்!');
