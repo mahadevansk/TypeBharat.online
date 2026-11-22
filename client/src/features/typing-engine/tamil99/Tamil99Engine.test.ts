@@ -450,5 +450,91 @@ describe('Tamil99Engine Golden Tests', () => {
       expect(guidance?.code).toBe('KeyF');
       expect(guidance?.requiresShift).toBe(true);
     });
+
+    it('guides punctuation characters ?, !, and ,', () => {
+      const qGuidance = getNextTamil99Keystroke('?', '');
+      expect(qGuidance?.code).toBe('Slash');
+      expect(qGuidance?.requiresShift).toBe(true);
+
+      const bangGuidance = getNextTamil99Keystroke('!', '');
+      expect(bangGuidance?.code).toBe('Digit1');
+      expect(bangGuidance?.requiresShift).toBe(true);
+
+      const commaGuidance = getNextTamil99Keystroke(',', '');
+      expect(commaGuidance?.code).toBe('Comma');
+      expect(commaGuidance?.requiresShift).toBe(false);
+    });
+  });
+
+  describe('14. Punctuation & Shift Symbols Typing', () => {
+    it('types question mark (?) with Shift + Slash', () => {
+      const result = engine.handleKeyDown('Slash', true);
+      expect(result.changed).toBe(true);
+      expect(engine.text).toBe('?');
+      expect(engine.physicalKeystrokes).toBe(1);
+    });
+
+    it('types exclamation mark (!) with Shift + Digit1', () => {
+      const result = engine.handleKeyDown('Digit1', true);
+      expect(result.changed).toBe(true);
+      expect(engine.text).toBe('!');
+      expect(engine.physicalKeystrokes).toBe(1);
+    });
+
+    it('types comma (,) with Comma key', () => {
+      const result = engine.handleKeyDown('Comma', false);
+      expect(result.changed).toBe(true);
+      expect(engine.text).toBe(',');
+      expect(engine.physicalKeystrokes).toBe(1);
+    });
+
+    it('types period (.), colon (:), and double quotes (")', () => {
+      engine.handleKeyDown('Period', false);
+      expect(engine.text).toBe('.');
+
+      engine.reset();
+      engine.handleKeyDown('Semicolon', true);
+      expect(engine.text).toBe(':');
+
+      engine.reset();
+      engine.handleKeyDown('Quote', true);
+      expect(engine.text).toBe('"');
+    });
+
+    it('handles direct literal input for ?, !, and ,', () => {
+      engine.handleKeyDown('?');
+      expect(engine.text).toBe('?');
+
+      engine.reset();
+      engine.handleKeyDown('!');
+      expect(engine.text).toBe('!');
+
+      engine.reset();
+      engine.handleKeyDown(',');
+      expect(engine.text).toBe(',');
+    });
+
+    it('reversibly undoes typed punctuation on Backspace', () => {
+      engine.handleKeyDown('Slash', true); // '?'
+      expect(engine.text).toBe('?');
+
+      const undo = engine.handleBackspace();
+      expect(undo.changed).toBe(true);
+      expect(engine.text).toBe('');
+      expect(engine.physicalKeystrokes).toBe(0);
+    });
+
+    it('correctly appends punctuation after Tamil consonant composition', () => {
+      // Type க (KeyH) then ? (Shift + Slash)
+      engine.handleKeyDown('KeyH');
+      expect(engine.text).toBe('க');
+
+      engine.handleKeyDown('Slash', true);
+      expect(engine.text).toBe('க?');
+
+      // Backspace should remove ? first, leaving க
+      engine.handleBackspace();
+      expect(engine.text).toBe('க');
+    });
   });
 });

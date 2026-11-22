@@ -165,8 +165,8 @@ export const TAMIL99_KEY_DEFINITIONS: KeyDefinition[] = [
   { code: 'KeyI', charKey: 'i', base: 'ன', finger: 'right-middle', row: 1 },
   { code: 'KeyO', charKey: 'o', base: 'ட', finger: 'right-ring', row: 1 },
   { code: 'KeyP', charKey: 'p', base: 'ண', finger: 'right-pinky', row: 1 },
-  { code: 'BracketLeft', charKey: '[', base: 'ச', finger: 'right-pinky', row: 1 },
-  { code: 'BracketRight', charKey: ']', base: 'ஞ', finger: 'right-pinky', row: 1 },
+  { code: 'BracketLeft', charKey: '[', base: 'ச', shift: '{', finger: 'right-pinky', row: 1 },
+  { code: 'BracketRight', charKey: ']', base: 'ஞ', shift: '}', finger: 'right-pinky', row: 1 },
   { code: 'Backslash', charKey: '\\', base: '\\', shift: '|', finger: 'right-pinky', row: 1 },
 
   // ── Home Row (Row 2) ──

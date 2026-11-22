@@ -86,7 +86,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
         unitId: 'unit-1',
         order: 1,
         titleTamil: 'உயிரெழுத்துக்கள்: அ இ உ எ',
-        titleEnglish: 'Home Row Vowels: a, s, d, g',
+        titleEnglish: 'Home Row Vowels: அ இ உ எ',
         descriptionTamil: 'இடது கை விரல்களால் அ (A), இ (S), உ (D), எ (G) ஆகியவற்றைத் தட்டச்சு செய்யுங்கள்.',
         targetKeyLabels: ['அ', 'இ', 'உ', 'எ'],
         stages: [
@@ -127,7 +127,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
         unitId: 'unit-1',
         order: 2,
         titleTamil: 'மெய்யெழுத்துக்கள்: க ப ம த ந ய & புள்ளி',
-        titleEnglish: 'Home Row Consonants: h, j, k, l, ;, \' & f',
+        titleEnglish: 'Home Row Consonants:  க, ப, ம, த, ந, ய',
         descriptionTamil: 'வலது கை விரல்களால் க, ப, ம, த, ந, ய மற்றும் புள்ளி (F) பயிலுங்கள்.',
         targetKeyLabels: ['க', 'ப', 'ம', 'த', 'ந', 'ய', '்'],
         stages: [
@@ -179,7 +179,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
         unitId: 'unit-2',
         order: 1,
         titleTamil: 'மேல் வரிசை உயிர்கள்: ஆ ஈ ஊ ஐ ஏ',
-        titleEnglish: 'Top Row Vowels: q, w, e, r, t',
+        titleEnglish: 'Top Row Vowels: ஆ ஈ ஊ ஐ ஏ',
         descriptionTamil: 'இடது கை மேல் விரல்களால் ஆ (Q), ஈ (W), ஊ (E), ஐ (R), ஏ (T) தட்டச்சு செய்யுங்கள்.',
         targetKeyLabels: ['ஆ', 'ஈ', 'ஊ', 'ஐ', 'ஏ'],
         stages: [
@@ -220,7 +220,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
         unitId: 'unit-2',
         order: 2,
         titleTamil: 'மேல் வரிசை மெய்கள்: ள ற ன ட ண ச ஞ',
-        titleEnglish: 'Top Row Consonants: y, u, i, o, p, [, ]',
+        titleEnglish: 'Top Row Consonants: ள ற ன ட ண ச ஞ',
         descriptionTamil: 'வலது கை மேல் விரல்களால் ள, ற, ன, ட, ண, ச, ஞ ஆகியவற்றைத் தட்டச்சு செய்யுங்கள்.',
         targetKeyLabels: ['ள', 'ற', 'ன', 'ட', 'ண', 'ச', 'ஞ'],
         stages: [
@@ -272,7 +272,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
         unitId: 'unit-3',
         order: 1,
         titleTamil: 'கீழ் வரிசை எழுத்துக்கள்: ஔ ஓ ஒ வ ங ல ர ழ',
-        titleEnglish: 'Bottom Row: z, x, c, v, b, n, m, /',
+        titleEnglish: 'Bottom Row: ஔ ஓ ஒ வ ங ல ர ழ',
         descriptionTamil: 'இடது மற்றும் வலது கை கீழ் வரிசை விரல்களால் தட்டச்சு செய்யுங்கள்.',
         targetKeyLabels: ['ஔ', 'ஓ', 'ஒ', 'வ', 'ங', 'ல', 'ர', 'ழ'],
         stages: [
@@ -421,15 +421,15 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
     order: 6,
     titleTamil: 'பிரிவு 6: இரட்டை மெய் மற்றும் இனவெழுத்துக்கள் (Auto-Pulli)',
     titleEnglish: 'Unit 6: Double Consonants & Pairs (Rules 4, 5, 7)',
-    descriptionTamil: 'ஒரே மெய்யை இருமுறை அடித்தால் தானாகப் புள்ளி சேரும். மெல்லினத்தை அடுத்து வல்லினம் அடித்தால் புள்ளி ஏறும்.',
+    descriptionTamil: 'ஒரே மெய்யை இருமுறை தட்டச்சு செய்தால் தானாகப் புள்ளி சேரும். மெல்லினத்தை அடுத்து வல்லினம் அடித்தால் புள்ளி ஏறும்.',
     lessons: [
       {
         id: 'u6-l1',
         unitId: 'unit-6',
         order: 1,
-        titleTamil: 'ஒரே மெய் இரட்டித்தல் (Rule 4: h+h->க்க)',
-        titleEnglish: 'Double Consonants: h+h->க்க, l+l->த்த, j+j->ப்ப',
-        descriptionTamil: 'h ஐ இருமுறை அழுத்தினால் "க்க", l ஐ இருமுறை அழுத்தினால் "த்த" உருவாகும்.',
+        titleTamil: 'ஒரே மெய் இரட்டித்தல் (Rule 4: க+க->க்க)',
+        titleEnglish: 'Double Consonants: க+க->க்க, த+த->த்த, ப+ப->ப்ப',
+        descriptionTamil: 'க வை இருமுறை அழுத்தினால் "க்க", த வை இருமுறை அழுத்தினால் "த்த" உருவாகும்.',
         targetKeyLabels: ['க்க', 'த்த', 'ப்ப', 'ட்ட', 'ச்ச'],
         stages: [
           {
@@ -468,7 +468,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
         id: 'u6-l2',
         unitId: 'unit-6',
         order: 2,
-        titleTamil: 'மெல்லின-வல்லின இணைப்புகள் (Rule 5: b+h->ங்க, ;+l->ந்த)',
+        titleTamil: 'மெல்லின-வல்லின இணைப்புகள் (Rule 5: ங+க->ங்க, ந+த->ந்த)',
         titleEnglish: 'Mellinam-Vallinam Auto-Pulli: ங-க, ஞ-ச, ண-ட, ந-த, ம-ப, ன-ற',
         descriptionTamil: 'ங அடுத்து க அழுத்தினால் "ங்க"; ந அடுத்து த அழுத்தினால் "ந்த".',
         targetKeyLabels: ['ங்க', 'ஞ்ச', 'ண்ட', 'ந்த', 'ம்ப', 'ன்ற'],
@@ -477,7 +477,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
             id: 'u6-l1-s1',
             stageType: 'learn',
             title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'மெல்லினத்தைத் தொடர்ந்து வல்லினம் அடித்து தானாகப் புள்ளி சேர்வதைப் பாருங்கள்.',
+            instructionTamil: 'மெல்லினத்தைத் தொடர்ந்து வல்லினம் தட்டச்சு செய்தால் தானாகப் புள்ளி சேர்வதைப் பாருங்கள்.',
             targetCodes: ['KeyB', 'KeyH', 'BracketRight', 'BracketLeft', 'KeyP', 'KeyO', 'Semicolon', 'KeyL', 'KeyK', 'KeyJ', 'KeyI', 'KeyU'],
             targetText: 'ங்க ஞ்ச ண்ட ந்த ம்ப ன்ற ங்க ந்த',
             minAccuracy: 88,

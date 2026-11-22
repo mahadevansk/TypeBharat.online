@@ -47,6 +47,16 @@ for (const [code, char] of Object.entries(TAMIL99_SHIFT_KEYS)) {
   }
 }
 
+// Base and Shift punctuation mappings
+for (const def of TAMIL99_KEY_DEFINITIONS) {
+  if (def.base && !mappings[def.charKey]) {
+    mappings[def.charKey] = def.base;
+  }
+  if (def.shift && !mappings[def.shift]) {
+    mappings[def.shift] = def.shift;
+  }
+}
+
 export const tamil99Layout: KeyboardLayout = {
   id: 'tamil-99',
   name: 'Tamil 99',

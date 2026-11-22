@@ -229,6 +229,8 @@ export class InputEngine {
       '/': 'Slash',
       '-': 'Minus',
       '=': 'Equal',
+      '`': 'Backquote',
+      '\\': 'Backslash',
     };
     return special[key] ?? key;
   }

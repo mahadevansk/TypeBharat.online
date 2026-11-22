@@ -96,7 +96,7 @@ export class Tamil99Engine {
       return { text: this._text, changed: true };
     }
 
-    // ── Handle Shift Layer (Grantha & Aytham) ──
+    // ── Handle Shift Layer (Grantha, Aytham & Shifted Punctuation) ──
     if (shift) {
       const shiftChar = TAMIL99_SHIFT_KEYS[code];
       if (shiftChar) {
@@ -111,7 +111,22 @@ export class Tamil99Engine {
         this._physicalKeystrokes++;
         return { text: this._text, changed: true };
       }
-      // Pass-through standard shift punctuation if not mapped
+
+      // Handle standard shifted punctuation / symbols (e.g. Slash -> ?, Digit1 -> !)
+      const shiftPunctuation = this.resolvePunctuationOrDigit(code, true);
+      if (shiftPunctuation) {
+        this.pushHistory(code);
+        this._text += shiftPunctuation;
+        this._state = {
+          phase: 'IDLE',
+          lastConsonantCode: null,
+          lastConsonantChar: null,
+          repeatCount: 0,
+        };
+        this._physicalKeystrokes++;
+        return { text: this._text, changed: true };
+      }
+
       return { text: this._text, changed: false };
     }
 
@@ -133,7 +148,7 @@ export class Tamil99Engine {
     }
 
     // ── Handle standard punctuation / digits ──
-    const punctuation = this.resolvePunctuationOrDigit(code);
+    const punctuation = this.resolvePunctuationOrDigit(code, false);
     if (punctuation) {
       this.pushHistory(code);
       this._text += punctuation;
@@ -347,13 +362,51 @@ export class Tamil99Engine {
     return { text: this._text, changed: true };
   }
 
-  private resolvePunctuationOrDigit(code: string): string | null {
-    const digitMap: Record<string, string> = {
+  private resolvePunctuationOrDigit(code: string, shift: boolean = false): string | null {
+    if (shift) {
+      const shiftPunctuationMap: Record<string, string> = {
+        Slash: '?',
+        Digit1: '!',
+        Digit2: '@',
+        Digit3: '#',
+        Digit4: '$',
+        Digit5: '%',
+        Digit6: '^',
+        Digit7: '&',
+        Digit8: '*',
+        Digit9: '(',
+        Digit0: ')',
+        Minus: '_',
+        Equal: '+',
+        Semicolon: ':',
+        Quote: '"',
+        Comma: '<',
+        Period: '>',
+        Backquote: '~',
+        Backslash: '|',
+        BracketLeft: '{',
+        BracketRight: '}',
+      };
+      if (shiftPunctuationMap[code]) return shiftPunctuationMap[code];
+      const directShiftLiterals = new Set([
+        '?', '!', '@', '#', '$', '%', '^', '&', '*', '(', ')', '_', '+', ':', '"', '<', '>', '~', '|', '{', '}',
+      ]);
+      return directShiftLiterals.has(code) ? code : null;
+    }
+
+    const basePunctuationMap: Record<string, string> = {
       Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Digit5: '5',
       Digit6: '6', Digit7: '7', Digit8: '8', Digit9: '9', Digit0: '0',
       Minus: '-', Equal: '=', Comma: ',', Period: '.',
+      Backquote: '`', Backslash: '\\',
     };
-    return digitMap[code] ?? null;
+    if (basePunctuationMap[code]) return basePunctuationMap[code];
+
+    const directBaseLiterals = new Set([
+      '?', '!', ',', '.', '-', '=', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
+      '`', '\\', ':', '"', '<', '>',
+    ]);
+    return directBaseLiterals.has(code) ? code : null;
   }
 
   private pushHistory(code: string): void {
