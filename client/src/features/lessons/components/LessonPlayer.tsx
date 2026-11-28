@@ -93,6 +93,56 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   const targetGraphemes = useMemo(() => splitGraphemes(currentStage.targetText), [currentStage.targetText]);
   const typedGraphemes = useMemo(() => splitGraphemes(typedText), [typedText]);
 
+  // Break target text into distinct rows (by word boundaries, ~6-8 items per row).
+  // A row stays visible while being typed; only when all items in the row are typed does it disappear and the next row appear.
+  const targetRows = useMemo(() => {
+    const rows: { startIndex: number; endIndex: number; graphemes: string[] }[] = [];
+    let rowStart = 0;
+
+    while (rowStart < targetGraphemes.length) {
+      let targetEnd = Math.min(rowStart + 8, targetGraphemes.length);
+
+      if (targetEnd < targetGraphemes.length) {
+        let spaceIdx = -1;
+        for (let i = targetEnd; i >= Math.max(rowStart + 4, targetEnd - 3); i--) {
+          if (targetGraphemes[i - 1] === ' ') {
+            spaceIdx = i;
+            break;
+          }
+        }
+        if (spaceIdx !== -1) {
+          targetEnd = spaceIdx;
+        } else {
+          for (let i = targetEnd; i <= Math.min(rowStart + 11, targetGraphemes.length); i++) {
+            if (targetGraphemes[i - 1] === ' ') {
+              targetEnd = i;
+              break;
+            }
+          }
+        }
+      }
+
+      rows.push({
+        startIndex: rowStart,
+        endIndex: targetEnd,
+        graphemes: targetGraphemes.slice(rowStart, targetEnd),
+      });
+      rowStart = targetEnd;
+    }
+
+    return rows;
+  }, [targetGraphemes]);
+
+  // Active row index derived from typed progress
+  const currentRowIndex = useMemo(() => {
+    const idx = targetRows.findIndex(
+      (r) => typedGraphemes.length >= r.startIndex && typedGraphemes.length < r.endIndex
+    );
+    return idx === -1 ? Math.max(0, targetRows.length - 1) : idx;
+  }, [targetRows, typedGraphemes.length]);
+
+  const currentRow = targetRows[currentRowIndex];
+
   // Intelligent next keystroke guidance
   const nextGuidance = useMemo(() => {
     return getNextTamil99Keystroke(currentStage.targetText, typedText);
@@ -300,7 +350,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           </div>
         )}
 
-        {/* Live Typing Display Box — Typing.com Carousel: Typed characters disappear */}
+        {/* Live Typing Display Box — Row-by-Row Display: Entire row stays visible until completed, then next row appears */}
         <div
           ref={inputContainerRef}
           tabIndex={0}
@@ -309,7 +359,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           onKeyDown={handleKeyDown}
           onKeyUp={handleKeyUp}
           className={`
-            relative p-6 sm:p-8 rounded-3xl border-2 outline-none cursor-text transition-all flex flex-col items-center justify-center min-h-[170px]
+            relative p-6 sm:p-8 rounded-3xl border-2 outline-none cursor-text transition-all flex flex-col items-center justify-center min-h-[180px]
             ${
               !isPrefixValid
                 ? 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-400 dark:border-rose-600 ring-4 ring-rose-100 dark:ring-rose-950/40'
@@ -319,22 +369,45 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             }
           `}
         >
-          {/* Typing.com Letter Tile Queue (Completed characters disappear from view) */}
-          <div className="flex items-center justify-center gap-2 sm:gap-3 py-2 max-w-full overflow-hidden">
-            {targetGraphemes.slice(typedGraphemes.length, typedGraphemes.length + 8).map((cluster, i) => {
-              const isActive = i === 0;
+          {/* Row Paging Indicator */}
+          {targetRows.length > 1 && (
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-400 dark:text-slate-500">
+              <span>{isTamil ? 'வரிசை' : 'Row'} {currentRowIndex + 1} / {targetRows.length}</span>
+              <div className="flex items-center gap-1.5 ml-1">
+                {targetRows.map((_, rIdx) => (
+                  <span
+                    key={rIdx}
+                    className={`w-2 h-2 rounded-full transition-all ${
+                      rIdx < currentRowIndex
+                        ? 'bg-emerald-500'
+                        : rIdx === currentRowIndex
+                        ? 'bg-sky-500 scale-125'
+                        : 'bg-slate-200 dark:bg-slate-700'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Current Row Cards: Stay in position until all cards in this row are typed */}
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2 max-w-full">
+            {currentRow?.graphemes.map((cluster, i) => {
+              const globalIndex = currentRow.startIndex + i;
+              const isTyped = globalIndex < typedGraphemes.length;
+              const isActive = globalIndex === typedGraphemes.length;
               const isSpace = cluster === ' ';
 
               if (isActive) {
                 return (
                   <div
-                    key={`active-${typedGraphemes.length}`}
+                    key={`active-${globalIndex}`}
                     className={`
                       flex items-center justify-center min-w-[4rem] sm:min-w-[5.2rem] h-16 sm:h-20 px-4 rounded-2xl font-bold font-tamil shadow-lg transition-all scale-105 select-none
                       ${
                         !isPrefixValid
                           ? 'bg-rose-600 text-white border-2 border-rose-400 animate-pulse'
-                          : 'bg-[#0284c7] text-white border-2 border-sky-400 shadow-sky-500/30'
+                          : 'bg-[#0284c7] text-white border-2 border-sky-400 shadow-sky-500/30 ring-4 ring-sky-200 dark:ring-sky-900/40'
                       }
                     `}
                   >
@@ -345,9 +418,22 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 );
               }
 
+              if (isTyped) {
+                return (
+                  <div
+                    key={`typed-${globalIndex}`}
+                    className="flex items-center justify-center min-w-[3.5rem] sm:min-w-[4.5rem] h-14 sm:h-18 px-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-bold font-tamil shadow-sm select-none"
+                  >
+                    <span className="text-2xl sm:text-3xl leading-none">
+                      {isSpace ? '␣' : cluster}
+                    </span>
+                  </div>
+                );
+              }
+
               return (
                 <div
-                  key={`upcoming-${typedGraphemes.length + i}`}
+                  key={`upcoming-${globalIndex}`}
                   className="flex items-center justify-center min-w-[3.5rem] sm:min-w-[4.5rem] h-14 sm:h-18 px-3 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold font-tamil shadow-sm select-none opacity-85"
                 >
                   <span className="text-2xl sm:text-3xl leading-none">

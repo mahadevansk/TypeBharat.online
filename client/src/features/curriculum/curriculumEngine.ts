@@ -297,9 +297,9 @@ export function encodeTamil99Text(
       const nextCluster = clusters[i + 1] ?? '';
       const nextBase = nextCluster[0];
       const nextMark = nextCluster.slice(1);
-      const isDouble = nextBase === base && !nextMark;
+      const isDouble = nextBase === base && nextMark !== TAMIL_PULLI;
       const mvPair = MELLINAM_VALLINAM_PAIRS[consCode];
-      const isMellinamPair = Boolean(mvPair && mvPair.vallinamChar === nextBase && !nextMark);
+      const isMellinamPair = Boolean(mvPair && mvPair.vallinamChar === nextBase && nextMark !== TAMIL_PULLI);
 
       const errCons = pushStep({ code: consCode, shift: false });
       if (errCons) return { valid: false, reason: errCons, keystrokes: [] };
