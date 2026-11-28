@@ -432,6 +432,24 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
               if (isActive) {
                 // Active cursor waiting for initial keystroke
+                if (isSpace) {
+                  return (
+                    <div
+                      key={`active-${globalIndex}`}
+                      className={`
+                        flex items-center justify-center min-w-[3.4rem] sm:min-w-[4.4rem] h-14 sm:h-16 px-3 rounded-2xl font-bold font-mono text-xs sm:text-sm shadow-md transition-all scale-105 select-none
+                        ${
+                          !isPrefixValid
+                            ? 'bg-rose-600 text-white border-2 border-rose-400 animate-pulse'
+                            : 'bg-[#0284c7] text-white border-2 border-sky-400 shadow-sky-500/30 ring-4 ring-sky-200 dark:ring-sky-900/40'
+                        }
+                      `}
+                    >
+                      ␣ Space
+                    </div>
+                  );
+                }
+
                 return (
                   <div
                     key={`active-${globalIndex}`}
@@ -445,7 +463,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     `}
                   >
                     <span className="text-3xl sm:text-4xl leading-none">
-                      {isSpace ? '␣ Space' : cluster}
+                      {cluster}
                     </span>
                   </div>
                 );
@@ -453,14 +471,36 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
               if (isCompleted) {
                 // Fully completed - final green color!
+                if (isSpace) {
+                  return (
+                    <div
+                      key={`completed-${globalIndex}`}
+                      className="w-3 sm:w-4 h-12 sm:h-14 flex items-center justify-center text-emerald-500/70 font-mono text-xs select-none"
+                    >
+                      ·
+                    </div>
+                  );
+                }
+
                 return (
                   <div
                     key={`completed-${globalIndex}`}
                     className="flex items-center justify-center min-w-[3.5rem] sm:min-w-[4.5rem] h-14 sm:h-18 px-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300 font-bold font-tamil shadow-sm select-none"
                   >
                     <span className="text-2xl sm:text-3xl leading-none">
-                      {isSpace ? '␣' : cluster}
+                      {cluster}
                     </span>
+                  </div>
+                );
+              }
+
+              if (isSpace) {
+                return (
+                  <div
+                    key={`upcoming-${globalIndex}`}
+                    className="w-3 sm:w-4 h-12 sm:h-14 flex items-center justify-center text-slate-300 dark:text-slate-600 font-mono text-xs select-none"
+                  >
+                    ·
                   </div>
                 );
               }
@@ -471,7 +511,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   className="flex items-center justify-center min-w-[3.5rem] sm:min-w-[4.5rem] h-14 sm:h-18 px-3 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold font-tamil shadow-sm select-none opacity-85"
                 >
                   <span className="text-2xl sm:text-3xl leading-none">
-                    {isSpace ? '␣' : cluster}
+                    {cluster}
                   </span>
                 </div>
               );

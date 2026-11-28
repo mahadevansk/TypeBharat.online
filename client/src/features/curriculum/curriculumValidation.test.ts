@@ -98,7 +98,7 @@ describe('Curriculum Validation Tests', () => {
   });
 
   it('verifies physical key difficulty & finger metadata for Tamil99 keys', () => {
-    const res = encodeTamil99Text('அ ம ஆ அ ம ஆ அ ம ஆ அம்மா', ['KeyA', 'KeyK', 'KeyQ', 'Space']);
+    const res = encodeTamil99Text('அஅ ஆஆ அம்மா மாமா ஆமா அம்மா', ['KeyA', 'KeyK', 'KeyF', 'KeyQ', 'Space']);
     if (!res.valid) console.log('DEBUG RES REASON:', res.reason);
     expect(res.valid).toBe(true);
     expect(TAMIL99_PHYSICAL_KEY_MAP.KeyF.hand).toBe('left');
