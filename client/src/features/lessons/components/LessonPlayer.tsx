@@ -7,7 +7,7 @@ import {
   getStageProgress,
 } from '../../curriculum/curriculumProgress';
 import { useInputEngine } from '../../typing-engine/hooks/useInputEngine';
-import { splitGraphemes } from '../../typing-engine/utils/scriptUtils';
+import { splitGraphemes, getClusterProgress } from '../../typing-engine/utils/scriptUtils';
 import { VirtualKeyboard } from '../../keyboard/components/VirtualKeyboard';
 import { LessonResultsModal } from './LessonResultsModal';
 import { saveTypingSession } from '../../../shared/lib/supabase';
@@ -91,7 +91,6 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   };
 
   const targetGraphemes = useMemo(() => splitGraphemes(currentStage.targetText), [currentStage.targetText]);
-  const typedGraphemes = useMemo(() => splitGraphemes(typedText), [typedText]);
 
   // Break target text into distinct rows (by word boundaries, ~6-8 items per row).
   // A row stays visible while being typed; only when all items in the row are typed does it disappear and the next row appear.
@@ -133,13 +132,19 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     return rows;
   }, [targetGraphemes]);
 
-  // Active row index derived from typed progress
+  // Accurate cluster progress tracking (handles 2-key compound letters like ம -> ம+் -> ம்)
+  const clusterProgress = useMemo(() => {
+    return getClusterProgress(targetGraphemes, typedText);
+  }, [targetGraphemes, typedText]);
+
+  // Active row index derived from cluster progress
   const currentRowIndex = useMemo(() => {
+    const activeIdx = clusterProgress.activeClusterIndex;
     const idx = targetRows.findIndex(
-      (r) => typedGraphemes.length >= r.startIndex && typedGraphemes.length < r.endIndex
+      (r) => activeIdx >= r.startIndex && activeIdx < r.endIndex
     );
     return idx === -1 ? Math.max(0, targetRows.length - 1) : idx;
-  }, [targetRows, typedGraphemes.length]);
+  }, [targetRows, clusterProgress.activeClusterIndex]);
 
   const currentRow = targetRows[currentRowIndex];
 
@@ -162,12 +167,13 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   const totalKeystrokes = stats.physicalKeystrokes;
   const progressPercentage = Math.min(
     100,
-    Math.round((typedGraphemes.length / Math.max(1, targetGraphemes.length)) * 100)
+    Math.round((clusterProgress.completedCount / Math.max(1, targetGraphemes.length)) * 100)
   );
 
   // Handle stage completion
   useEffect(() => {
-    const isCompleted = typedGraphemes.length >= targetGraphemes.length && targetGraphemes.length > 0;
+    const isCompleted =
+      clusterProgress.completedCount >= targetGraphemes.length && targetGraphemes.length > 0;
     if (isCompleted && !showResultsModal) {
       const outcome = recordStageCompletion(currentStage, stats.wpm, stats.accuracy);
 
@@ -194,7 +200,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       });
     }
   }, [
-    typedGraphemes.length,
+    clusterProgress.completedCount,
     targetGraphemes.length,
     showResultsModal,
     currentStage,
@@ -394,11 +400,38 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2 max-w-full">
             {currentRow?.graphemes.map((cluster, i) => {
               const globalIndex = currentRow.startIndex + i;
-              const isTyped = globalIndex < typedGraphemes.length;
-              const isActive = globalIndex === typedGraphemes.length;
+              const isCompleted = globalIndex < clusterProgress.completedCount;
+              const isInProgress = globalIndex === clusterProgress.inProgressIndex;
+              const isActive = !isInProgress && globalIndex === clusterProgress.activeClusterIndex;
               const isSpace = cluster === ' ';
 
+              if (isInProgress) {
+                // Key 1 typed for a 2-key compound letter (e.g. 'ம' typed towards 'ம்' or 'மா')
+                // Displays in-progress amber/gold styling: First key done, waiting for key 2!
+                return (
+                  <div
+                    key={`inprogress-${globalIndex}`}
+                    className={`
+                      flex flex-col items-center justify-center min-w-[4.2rem] sm:min-w-[5.4rem] h-16 sm:h-20 px-3 rounded-2xl font-bold font-tamil shadow-lg select-none transition-all scale-105
+                      ${
+                        !isPrefixValid
+                          ? 'bg-rose-600 text-white border-2 border-rose-400 animate-pulse'
+                          : 'bg-amber-500 text-white border-2 border-amber-300 shadow-amber-500/30 ring-4 ring-amber-200 dark:ring-amber-900/40 animate-pulse'
+                      }
+                    `}
+                  >
+                    <span className="text-2xl sm:text-3xl leading-none">
+                      {cluster}
+                    </span>
+                    <span className="text-[10px] font-mono tracking-wider font-semibold opacity-95 mt-1">
+                      {isTamil ? 'விசை 1 ✓' : 'Key 1 ✓'}
+                    </span>
+                  </div>
+                );
+              }
+
               if (isActive) {
+                // Active cursor waiting for initial keystroke
                 return (
                   <div
                     key={`active-${globalIndex}`}
@@ -418,11 +451,12 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 );
               }
 
-              if (isTyped) {
+              if (isCompleted) {
+                // Fully completed - final green color!
                 return (
                   <div
-                    key={`typed-${globalIndex}`}
-                    className="flex items-center justify-center min-w-[3.5rem] sm:min-w-[4.5rem] h-14 sm:h-18 px-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-bold font-tamil shadow-sm select-none"
+                    key={`completed-${globalIndex}`}
+                    className="flex items-center justify-center min-w-[3.5rem] sm:min-w-[4.5rem] h-14 sm:h-18 px-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-300 font-bold font-tamil shadow-sm select-none"
                   >
                     <span className="text-2xl sm:text-3xl leading-none">
                       {isSpace ? '␣' : cluster}
@@ -443,7 +477,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               );
             })}
 
-            {typedGraphemes.length >= targetGraphemes.length && (
+            {clusterProgress.completedCount >= targetGraphemes.length && (
               <div className="flex items-center justify-center px-6 py-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400 text-emerald-800 dark:text-emerald-200 font-bold text-sm">
                 ✓ {t('lessonPlayer.allCompleted')}
               </div>
@@ -457,7 +491,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             </span>
             <div className="flex items-center gap-2">
               <span className="font-mono text-slate-500 dark:text-slate-400 font-semibold">
-                {typedGraphemes.length} / {targetGraphemes.length}
+                {clusterProgress.completedCount} / {targetGraphemes.length}
               </span>
               <span>•</span>
               <span>{t('lessonPlayer.escToReset')}</span>

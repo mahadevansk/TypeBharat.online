@@ -157,3 +157,49 @@ const ZERO_WIDTH_CHARS = /[\u200B\uFEFF]/g;
 export function stripZeroWidth(text: string): string {
   return text.replace(ZERO_WIDTH_CHARS, '');
 }
+
+export interface ClusterProgress {
+  completedCount: number;
+  inProgressIndex: number | null;
+  activeClusterIndex: number;
+}
+
+/**
+ * Computes cluster-by-cluster matching between typed text and target graphemes.
+ * Correctly distinguishes between:
+ * - Completed clusters (all keys entered)
+ * - In-progress compound clusters (e.g. base 'ம' entered, waiting for '்' or 'ா')
+ * - Active cluster (waiting for first key)
+ */
+export function getClusterProgress(
+  targetGraphemes: string[],
+  typedText: string
+): ClusterProgress {
+  let matchedCount = 0;
+  let reconstructed = '';
+  let inProgressIdx: number | null = null;
+
+  for (let i = 0; i < targetGraphemes.length; i++) {
+    const cluster = targetGraphemes[i];
+    const targetWithCluster = reconstructed + cluster;
+
+    if (typedText.startsWith(targetWithCluster)) {
+      matchedCount = i + 1;
+      reconstructed = targetWithCluster;
+    } else {
+      const remainingTyped = typedText.slice(reconstructed.length);
+      if (remainingTyped.length > 0 && cluster.startsWith(remainingTyped)) {
+        inProgressIdx = i;
+      }
+      break;
+    }
+  }
+
+  const activeClusterIndex = inProgressIdx !== null ? inProgressIdx : matchedCount;
+
+  return {
+    completedCount: matchedCount,
+    inProgressIndex: inProgressIdx,
+    activeClusterIndex,
+  };
+}

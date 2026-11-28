@@ -14,6 +14,7 @@ import {
   TAMIL99_SHIFT_KEYS,
 } from './tamil99Constants';
 import { getNextTamil99Keystroke } from './tamil99KeyGuide';
+import { splitGraphemes, getClusterProgress } from '../utils/scriptUtils';
 
 describe('Tamil99Engine Golden Tests', () => {
   let engine: Tamil99Engine;
@@ -535,6 +536,48 @@ describe('Tamil99Engine Golden Tests', () => {
       // Backspace should remove ? first, leaving க
       engine.handleBackspace();
       expect(engine.text).toBe('க');
+    });
+  });
+
+  describe('13. Multi-Keystroke Compound Progress (ம -> ம+் -> ம்)', () => {
+    it('correctly tracks in-progress compound states for அம்மா', () => {
+      const targetClusters = splitGraphemes('அம்மா'); // ['அ', 'ம்', 'மா']
+
+      // Initial state
+      const s0 = getClusterProgress(targetClusters, '');
+      expect(s0.completedCount).toBe(0);
+      expect(s0.inProgressIndex).toBeNull();
+      expect(s0.activeClusterIndex).toBe(0);
+
+      // Typed 'அ'
+      const s1 = getClusterProgress(targetClusters, 'அ');
+      expect(s1.completedCount).toBe(1);
+      expect(s1.inProgressIndex).toBeNull();
+      expect(s1.activeClusterIndex).toBe(1);
+
+      // Typed 'அம' (Step 1 of ம்: base consonant entered)
+      const s2 = getClusterProgress(targetClusters, 'அம');
+      expect(s2.completedCount).toBe(1);
+      expect(s2.inProgressIndex).toBe(1); // 'ம்' is in-progress (1 of 2 keys)!
+      expect(s2.activeClusterIndex).toBe(1);
+
+      // Typed 'அம்' (Step 2 of ம்: pulli entered -> completed!)
+      const s3 = getClusterProgress(targetClusters, 'அம்');
+      expect(s3.completedCount).toBe(2);
+      expect(s3.inProgressIndex).toBeNull();
+      expect(s3.activeClusterIndex).toBe(2);
+
+      // Typed 'அம்ம' (Step 1 of மா: base consonant entered)
+      const s4 = getClusterProgress(targetClusters, 'அம்ம');
+      expect(s4.completedCount).toBe(2);
+      expect(s4.inProgressIndex).toBe(2); // 'மா' is in-progress (1 of 2 keys)!
+      expect(s4.activeClusterIndex).toBe(2);
+
+      // Typed 'அம்மா' (Step 2 of மா: matra entered -> fully completed!)
+      const s5 = getClusterProgress(targetClusters, 'அம்மா');
+      expect(s5.completedCount).toBe(3);
+      expect(s5.inProgressIndex).toBeNull();
+      expect(s5.activeClusterIndex).toBe(3);
     });
   });
 });
