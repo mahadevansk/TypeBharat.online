@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { Award, CheckCircle2, Lock, RotateCcw, ArrowLeft, Star, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Lock, RotateCcw, ArrowLeft, AlertTriangle, Volume2, VolumeX } from 'lucide-react';
 import type { CurriculumLesson } from '../../curriculum/curriculumData';
 import {
   isStageUnlocked,
@@ -15,6 +15,7 @@ import { tamil99Layout } from '../../../languages/tamil/tamilKeyboard';
 import { FINGER_COLOR_MAP } from '../../typing-engine/tamil99/tamil99Constants';
 import { getNextTamil99Keystroke } from '../../typing-engine/tamil99/tamil99KeyGuide';
 import { useTranslation } from '@shared/i18n';
+import { useKeyboardSound } from '@shared/audio';
 
 interface LessonPlayerProps {
   lesson: CurriculumLesson;
@@ -29,6 +30,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 }) => {
   const { t, language } = useTranslation();
   const isTamil = language === 'ta';
+  const { enabled: soundEnabled, toggleSound } = useKeyboardSound();
 
   const getLocalizedFingerName = (fingerId: string) => {
     // @ts-expect-error dynamic lookup
@@ -147,6 +149,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   }, [targetRows, clusterProgress.activeClusterIndex]);
 
   const currentRow = targetRows[currentRowIndex];
+  const previewRow = currentRowIndex + 1 < targetRows.length ? targetRows[currentRowIndex + 1] : null;
 
   // Intelligent next keystroke guidance
   const nextGuidance = useMemo(() => {
@@ -267,65 +270,89 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         </div>
       </div>
 
-      {/* Lesson Title & Stage Tabs */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+      {/* Lesson Container with Typing.com Screen Header */}
+      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 space-y-6 overflow-hidden">
+        {/* Top-edge Screen Progress Bar (Typing.com style) */}
+        <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+          <div
+            className="bg-emerald-500 h-full transition-all duration-300 ease-out"
+            style={{ width: `${Math.round(((stageIndex + 1) / lesson.stages.length) * 100)}%` }}
+          />
+        </div>
+
+        {/* Top Screen Bar with Title, Screen Counter, Redo, and Sounds Buttons */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div>
-            <h1 className={`text-2xl font-black text-slate-900 dark:text-slate-100 ${isTamil ? 'font-tamil' : ''}`}>
-              {isTamil ? lesson.titleTamil : lesson.titleEnglish}
-            </h1>
+            <div className="flex items-center gap-3">
+              <h1 className={`text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 ${isTamil ? 'font-tamil' : ''}`}>
+                {isTamil ? lesson.titleTamil : lesson.titleEnglish}
+              </h1>
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 whitespace-nowrap">
+                {isTamil ? 'திரை' : 'Screen'} {stageIndex + 1} / {lesson.stages.length}
+              </span>
+            </div>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 font-tamil">{lesson.descriptionTamil}</p>
           </div>
 
-          {/* Stage Tabs (Learn / Practice / Test) */}
-          <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl">
-            {lesson.stages.map((stg, i) => {
-              const unlocked = isStageUnlocked(stg.id);
-              const isActive = i === stageIndex;
-              const progress = getStageProgress(stg.id);
-
-              return (
-                <button
-                  key={stg.id}
-                  id={`tab-stage-${stg.stageType}`}
-                  onClick={() => handleSelectStage(i)}
-                  disabled={!unlocked}
-                  className={`
-                    relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all
-                    ${
-                      isActive
-                        ? 'bg-white dark:bg-slate-700 text-orange-600 dark:text-orange-400 shadow-md'
-                        : unlocked
-                        ? 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100'
-                        : 'text-slate-400 dark:text-slate-600 opacity-60 cursor-not-allowed'
-                    }
-                  `}
-                >
-                  {!unlocked && <Lock size={12} className="text-slate-400 dark:text-slate-500" />}
-                  {stg.stageType === 'learn' && <span>📖 {t('lessonPlayer.stageLearn')}</span>}
-                  {stg.stageType === 'practice' && (
-                    <>
-                      <CheckCircle2 size={14} />
-                      <span>{t('lessonPlayer.stagePractice')}</span>
-                    </>
-                  )}
-                  {stg.stageType === 'test' && (
-                    <>
-                      <Award size={14} />
-                      <span>{t('lessonPlayer.stageTest')}</span>
-                    </>
-                  )}
-
-                  {progress && progress.stars > 0 && (
-                    <div className="flex items-center text-amber-500">
-                      <Star size={11} className="fill-amber-400" />
-                      <span className="text-[10px] ml-0.5">{progress.stars}</span>
-                    </div>
-                  )}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleRetry}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 shadow-sm transition"
+              title="Redo screen"
+            >
+              <RotateCcw size={14} />
+              <span>{isTamil ? 'மீண்டும்' : 'Redo'}</span>
+            </button>
+            <button
+              onClick={toggleSound}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm ${
+                soundEnabled
+                  ? 'text-sky-700 dark:text-sky-300 bg-sky-100 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-800'
+                  : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700'
+              }`}
+              title="Toggle sound"
+            >
+              {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+              <span>{isTamil ? 'ஒலி' : 'Sounds'}</span>
+            </button>
           </div>
+        </div>
+
+        {/* Screen Navigation Strip (10 screens / mini pills) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          {lesson.stages.map((stg, i) => {
+            const unlocked = isStageUnlocked(stg.id);
+            const isActive = i === stageIndex;
+            const progress = getStageProgress(stg.id);
+            const isDone = progress && progress.stars > 0;
+
+            return (
+              <button
+                key={stg.id}
+                onClick={() => handleSelectStage(i)}
+                disabled={!unlocked}
+                className={`
+                  flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all
+                  ${
+                    isActive
+                      ? 'bg-sky-500 text-white shadow-sm ring-2 ring-sky-300 dark:ring-sky-700'
+                      : isDone
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+                      : unlocked
+                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                      : 'bg-slate-100 dark:bg-slate-800/40 text-slate-400 dark:text-slate-600 opacity-50 cursor-not-allowed'
+                  }
+                `}
+              >
+                {!unlocked && <Lock size={10} />}
+                {isDone && !isActive && <CheckCircle2 size={12} className="text-emerald-500" />}
+                <span>{i + 1}</span>
+                {progress && progress.stars > 0 && (
+                  <span className="text-[10px] text-amber-500">★{progress.stars}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Stage Instruction & Criteria Banner */}
@@ -523,6 +550,29 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               </div>
             )}
           </div>
+
+          {/* Upcoming Preview Row: Directly beneath active line, slides upward when current line completes (Typing.com style) */}
+          {previewRow && (
+            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-full opacity-40 dark:opacity-30 select-none pointer-events-none transition-all duration-300 scale-95">
+              {previewRow.graphemes.map((cluster, pIdx) => {
+                if (cluster === ' ') {
+                  return (
+                    <div key={`preview-sp-${pIdx}`} className="w-2.5 sm:w-3 text-slate-400 text-center font-mono text-xs">
+                      ·
+                    </div>
+                  );
+                }
+                return (
+                  <div
+                    key={`preview-${pIdx}`}
+                    className="flex items-center justify-center min-w-[2.8rem] sm:min-w-[3.4rem] h-10 sm:h-12 px-2 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-bold font-tamil text-lg sm:text-xl"
+                  >
+                    {cluster}
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Typing Focus Prompt & Helper */}
           <div className="mt-4 w-full flex flex-wrap items-center justify-between text-xs text-slate-400 dark:text-slate-500 gap-2 px-2">

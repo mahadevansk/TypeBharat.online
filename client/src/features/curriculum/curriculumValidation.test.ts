@@ -25,7 +25,7 @@ describe('Curriculum Validation Tests', () => {
       expect(unit.order).toBe(idx + 1);
       expect(unit.lessons.length).toBeGreaterThan(0);
       for (const lesson of unit.lessons) {
-        expect(lesson.stages.length).toBe(5);
+        expect(lesson.stages.length).toBeGreaterThanOrEqual(5);
       }
     });
   });

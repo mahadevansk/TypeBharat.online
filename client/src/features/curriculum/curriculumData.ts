@@ -179,9 +179,42 @@ function buildFiveRounds(input: FiveRoundInput): CurriculumStage[] {
   ];
 }
 
+export interface ScreenDefinition {
+  title?: string;
+  stageType?: StageType;
+  ta: string;
+  en?: string;
+  text: string;
+  minAccuracy?: number;
+  minWpm?: number;
+}
+
+export interface LessonScreensInput {
+  lessonId: string;
+  codes: PhysicalKeyCode[];
+  baseWpm: number;
+  screens: ScreenDefinition[];
+}
+
+export function buildLessonScreens(input: LessonScreensInput): CurriculumStage[] {
+  const { lessonId, codes, baseWpm, screens } = input;
+  return screens.map((s, idx) => ({
+    id: `${lessonId}-s${idx + 1}`,
+    stageType: s.stageType ?? (idx === screens.length - 1 ? 'challenge' : idx < 4 ? 'recognition' : 'words'),
+    title: s.title ?? `Screen ${idx + 1}`,
+    instructionTamil: s.ta,
+    instructionEnglish: s.en,
+    targetCodes: codes,
+    targetText: s.text,
+    minAccuracy: s.minAccuracy ?? (idx < 4 ? 85 : 88),
+    minWpm: s.minWpm ?? Math.max(6, baseWpm + Math.floor(idx / 3)),
+    repetitionCount: 1,
+  }));
+}
+
 const HOME_ROW_ALL: PhysicalKeyCode[] = [
   'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG',
-  'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Space',
+  'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Space', 'KeyQ',
 ];
 
 const UPPER_ROW_ALL: PhysicalKeyCode[] = [
@@ -227,32 +260,72 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
         supportingKeys: [],
         fingerGroups: ['left-pinky', 'right-middle', 'left-index', 'thumb'],
         difficulty: 1,
-        stages: buildFiveRounds({
+        stages: buildLessonScreens({
           lessonId: 'u1-l1',
           codes: ['KeyA', 'KeyK', 'KeyF', 'KeyQ', 'Space'],
           baseWpm: 8,
-          rounds: {
-            recognition: {
-              ta: 'இடது சுண்டுவிரலால் அ (A), ஆ (Q), வலது நடுவிரலால் ம (K), புள்ளி ் (F) அழுத்திப் பழகுங்கள்.',
-              text: 'அஅ ஆஆ மாமா ஆமா அம்மா',
+          screens: [
+            {
+              title: 'Screen 1: Key A (அ)',
+              stageType: 'recognition',
+              ta: 'இடது சுண்டுவிரலால் அ (A) அழுத்திப் பழகுங்கள்.',
+              text: 'அஅஅ அஅஅ அஅஅ அஅஅ',
             },
-            repetition: {
-              ta: 'அ, ஆ, ம, ் விசைகளைத் தொடர்ந்து தட்டச்சு செய்து விரல் பழக்கத்தை ஏற்படுத்துங்கள்.',
-              text: 'அஅஅ ஆஆஆ மாமா ஆமா அம்மா அம்மா',
+            {
+              title: 'Screen 2: Key K & F (ம்ம)',
+              stageType: 'recognition',
+              ta: 'வலது நடுவிரலால் ம (K) மற்றும் புள்ளி ் (F) சேர்த்து ம்ம தட்டச்சு செய்யுங்கள்.',
+              text: 'ம்ம ம்ம ம்ம ம்ம',
             },
-            combinations: {
-              ta: 'கற்ற விசைகளை மாற்றி மாற்றித் தட்டச்சு செய்து சொற்களை உருவாக்குங்கள்.',
-              text: 'ஆமா மாமா அம்மா ஆமா அம்மா மாமா',
+            {
+              title: 'Screen 3: Key Q (ஆ)',
+              stageType: 'recognition',
+              ta: 'இடது சுண்டுவிரலை மேல் வரிசைக்கு உயர்த்தி ஆ (Q) அழுத்துங்கள்.',
+              text: 'ஆஆ ஆஆ ஆஆ ஆஆ',
             },
-            words: {
-              ta: 'முழுச் சொற்களாக மாமா, ஆமா, அம்மா ஆகியவற்றைத் தட்டச்சு செய்யுங்கள்.',
-              text: 'மாமா ஆமா அம்மா மாமா அம்மா அம்மா',
+            {
+              title: 'Screen 4: Key Rhythm',
+              stageType: 'repetition',
+              ta: 'அ மற்றும் ஆ, ம விசைகளைத் தாளத்துடன் தட்டச்சு செய்யுங்கள்.',
+              text: 'அஅ ஆஆ அஅ ஆஆ',
             },
-            challenge: {
-              ta: 'வேகத் தேர்வு: அம்மா, ஆமா, மாமா சொற்களைப் பிழையின்றி விரைவாகத் தட்டச்சு செய்யுங்கள்.',
+            {
+              title: 'Screen 5: First Word: ஆமா',
+              stageType: 'words',
+              ta: 'ஆ மற்றும் மா சேர்த்து "ஆமா" சொல் உருவாக்குங்கள்.',
+              text: 'ஆமா ஆமா ஆமா ஆமா',
+            },
+            {
+              title: 'Screen 6: Double Word: மாமா',
+              stageType: 'words',
+              ta: 'மா மற்றும் மா சேர்த்து "மாமா" சொல் உருவாக்குங்கள்.',
+              text: 'மாமா மாமா ஆமா ஆமா',
+            },
+            {
+              title: 'Screen 7: Core Word: அம்மா',
+              stageType: 'words',
+              ta: 'உங்கள் முதல் தமிழ்ச் சொல்லான "அம்மா" தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அம்மா அம்மா அம்மா',
+            },
+            {
+              title: 'Screen 8: Combined Words',
+              stageType: 'words',
+              ta: 'அம்மா, ஆமா, மாமா சொற்களை இணைத்துத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா ஆமா மாமா அம்மா',
+            },
+            {
+              title: 'Screen 9: Flow Practice',
+              stageType: 'words',
+              ta: 'அனைத்து சொற்களையும் சீரான விரல் அசைவுகளுடன் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஆமா அம்மா மாமா அம்மா அம்மா',
+            },
+            {
+              title: 'Screen 10: Speed Challenge',
+              stageType: 'challenge',
+              ta: 'வேகத் தேர்வு: அம்மா, ஆமா, மாமா சொற்களை விரைவாகத் தட்டச்சு செய்யுங்கள்.',
               text: 'அம்மா ஆமா மாமா அம்மா ஆமா அம்மா',
             },
-          },
+          ],
         }),
       },
       {
@@ -269,158 +342,318 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
         supportingKeys: [],
         fingerGroups: ['right-index', 'right-pinky', 'left-index', 'left-pinky', 'right-middle', 'thumb'],
         difficulty: 1,
-        stages: buildFiveRounds({
+        stages: buildLessonScreens({
           lessonId: 'u1-l2',
           codes: ['KeyJ', 'Semicolon', 'KeyF', 'KeyA', 'KeyK', 'KeyQ', 'Space'],
           baseWpm: 9,
-          rounds: {
-            recognition: {
-              ta: 'சுட்டுவிரல்களால் ப (J), ந (;) விசைகளை அழுத்தி அப்பா சொல்லை உருவாக்குங்கள்.',
-              text: 'பப்ப பப்ப அப்பா அப்பா அப்பா',
+          screens: [
+            {
+              title: 'Screen 1: Key J (ப)',
+              stageType: 'recognition',
+              ta: 'வலது சுட்டுவிரலால் ப (J) அழுத்திப் பழகுங்கள்.',
+              text: 'பப்ப பப்ப பப்ப பப்ப',
             },
-            repetition: {
+            {
+              title: 'Screen 2: Key ; (ந)',
+              stageType: 'recognition',
+              ta: 'வலது சுண்டுவிரலால் ந (;) அழுத்திப் பழகுங்கள்.',
+              text: 'நந் நந் நந் நந்',
+            },
+            {
+              title: 'Screen 3: Key Rhythm',
+              stageType: 'repetition',
               ta: 'ப மற்றும் ந் எழுத்துக்களைத் தொடர்ந்து பயிற்சி செய்யுங்கள்.',
-              text: 'பப்ப பப்ப அப்பா அப்பா நப்ப அப்பா',
+              text: 'பப்ப நப்ப பப்ப நப்ப',
             },
-            combinations: {
-              ta: 'அம்மா, அப்பா சொற்களை மாற்றி மாற்றித் தட்டச்சு செய்யுங்கள்.',
-              text: 'அப்பா அம்மா அப்பா அம்மா அப்பா அம்மா',
+            {
+              title: 'Screen 4: Core Word: அப்பா',
+              stageType: 'words',
+              ta: 'உங்கள் அடுத்த தமிழ்ச் சொல்லான "அப்பா" தட்டச்சு செய்யுங்கள்.',
+              text: 'அப்பா அப்பா அப்பா அப்பா',
             },
-            words: {
-              ta: 'அம்மா மற்றும் அப்பா சொற்களைத் தட்டச்சு செய்யுங்கள்.',
-              text: 'அம்மா அப்பா அம்மா அப்பா அம்மா அப்பா',
+            {
+              title: 'Screen 5: Pair Words',
+              stageType: 'words',
+              ta: 'அம்மா மற்றும் அப்பா சொற்களை மாற்றி மாற்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா அம்மா அப்பா',
             },
-            challenge: {
+            {
+              title: 'Screen 6: Simple Words',
+              stageType: 'words',
+              ta: 'அப்ப, நப்ப, பப்ப ஆகிய அசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அப்ப நப்ப பப்ப அப்பா',
+            },
+            {
+              title: 'Screen 7: Loving Words',
+              stageType: 'words',
+              ta: 'அம்மா, அப்பா சொற்களைத் தாளத்துடன் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா அம்மா அப்பா',
+            },
+            {
+              title: 'Screen 8: Multi-Word Rhythm',
+              stageType: 'words',
+              ta: 'அம்மா, அப்பா, மாமா, ஆமா சொற்களை இணைத்துத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா மாமா ஆமா அப்பா',
+            },
+            {
+              title: 'Screen 9: Flow Practice',
+              stageType: 'words',
+              ta: 'அனைத்து சொற்களையும் சீரான வேகத்தில் தட்டச்சு செய்யுங்கள்.',
+              text: 'அப்பா அம்மா மாமா ஆமா அம்மா அப்பா',
+            },
+            {
+              title: 'Screen 10: Speed Challenge',
+              stageType: 'challenge',
               ta: 'வேகத் தேர்வு: அம்மா, அப்பா, மாமா சொற்களை விரைவாகத் தட்டச்சு செய்யுங்கள்.',
               text: 'அம்மா அப்பா மாமா ஆமா அம்மா அப்பா',
             },
-          },
+          ],
         }),
       },
       {
         id: 'u1-l3',
         unitId: 'unit-1',
         order: 3,
-        titleTamil: 'மோதிரவிரல்கள்: S (இ) & L (த)',
-        titleEnglish: 'Ring Fingers: S (இ) & L (த)',
-        descriptionTamil: 'இடது மோதிரவிரலால் இ (S), வலது மோதிரவிரலால் த (L) மற்றும் உயிர்மெய் இணைப்பைப் பயிலுங்கள்.',
-        descriptionEnglish: 'Train both ring fingers on S (இ) and L (த), including consonant-vowel matra (தி, பி, நி).',
-        targetKeyLabels: ['S (இ)', 'L (த)'],
+        titleTamil: 'மோதிரவிரல்கள்: S (இ) & L (த) - தம்பி, பாப்பா',
+        titleEnglish: 'Ring Fingers: S (இ) & L (த) - தம்பி, பாப்பா',
+        descriptionTamil: 'இடது மோதிரவிரலால் இ (S), வலது மோதிரவிரலால் த (L) மற்றும் உயிர்மெய் இணைப்பைப் பயின்று தம்பி, பாப்பா சொற்களை உருவாக்குங்கள்.',
+        descriptionEnglish: 'Train both ring fingers on S (இ) and L (த), forming affectionate Tamil words தம்பி and பாப்பா.',
+        targetKeyLabels: ['S (இ)', 'L (த)', 'A (அ)', 'K (ம)', 'F (்)', 'Q (ஆ)', 'J (ப)', '; (ந)'],
         previouslyIntroducedKeys: ['KeyA', 'KeyK', 'KeyQ', 'Space', 'KeyF', 'KeyJ', 'Semicolon'],
         newlyIntroducedKeys: ['KeyS', 'KeyL'],
         supportingKeys: [],
         fingerGroups: ['left-ring', 'right-ring', 'left-index', 'right-index', 'left-pinky', 'right-pinky', 'thumb'],
         difficulty: 1,
-        stages: buildFiveRounds({
+        stages: buildLessonScreens({
           lessonId: 'u1-l3',
           codes: ['KeyS', 'KeyL', 'KeyF', 'KeyJ', 'KeyA', 'KeyK', 'KeyQ', 'Semicolon', 'Space'],
           baseWpm: 10,
-          rounds: {
-            recognition: {
-              ta: 'இடது மோதிரவிரலால் இ (S), வலது மோதிரவிரலால் த (L) தட்டச்சு செய்யுங்கள்.',
-              text: 'இ இ இ த த த இ த இ த இ இ த த இ த இ த இ இ த த இ த',
+          screens: [
+            {
+              title: 'Screen 1: Key S (இ)',
+              stageType: 'recognition',
+              ta: 'இடது மோதிரவிரலால் இ (S) அழுத்திப் பழகுங்கள்.',
+              text: 'இஇஇ இஇஇ இஇஇ இஇஇ',
             },
-            repetition: {
+            {
+              title: 'Screen 2: Key L (த)',
+              stageType: 'recognition',
+              ta: 'வலது மோதிரவிரலால் த (L) அழுத்திப் பழகுங்கள்.',
+              text: 'ததத ததத ததத ததத',
+            },
+            {
+              title: 'Screen 3: Syllable தி (L+S)',
+              stageType: 'recognition',
               ta: 'த உடன் இ சேர்த்து தி (L+S) மற்றும் த் (L+F) தட்டச்சு செய்யுங்கள்.',
-              text: 'தி தி தி த் த் த் பி பி நி நி தி த் பி ப் நி ந் தி பி நி',
+              text: 'திதி தத்தி திதி தத்தி',
             },
-            combinations: {
-              ta: 'அ இ த ந ப எழுத்துக்களின் சேர்க்கையைப் பயிலுங்கள்.',
-              text: 'இத பத தப திதி நிதி பிதி அத் இத் நத் திப் நிப் பித்',
+            {
+              title: 'Screen 4: Syllable Rhythm',
+              stageType: 'repetition',
+              ta: 'அ, இ, த, ந, ப எழுத்துக்களின் தாளத்தைப் பழகுங்கள்.',
+              text: 'இதி பதி நதி மதி இதி பதி',
             },
-            words: {
-              ta: 'அர்த்தமுள்ள தமிழ் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
-              text: 'நிதி திதி பந்தி அந்தி தந்தி அத்தி பத்தி இத்தி நந்தி பந்த',
+            {
+              title: 'Screen 5: Core Word: தம்பி',
+              stageType: 'words',
+              ta: 'அன்பான தமிழ்ச் சொல்லான "தம்பி" தட்டச்சு செய்யுங்கள்.',
+              text: 'தம்பி தம்பி தம்பி தம்பி',
             },
-            challenge: {
-              ta: 'வேகத் தேர்வு: S, L மற்றும் முந்தைய விசைகளை இணைத்துத் தட்டச்சு செய்யுங்கள்.',
-              text: 'நிதி திதி பந்தி அந்தி தந்தி அத்தி பத்தி நந்தி இத பத தப நிதி பந்தி',
+            {
+              title: 'Screen 6: Core Word: பாப்பா',
+              stageType: 'words',
+              ta: 'அடுத்த அன்பான தமிழ்ச் சொல்லான "பாப்பா" தட்டச்சு செய்யுங்கள்.',
+              text: 'பாப்பா பாப்பா பாப்பா பாப்பா',
             },
-          },
+            {
+              title: 'Screen 7: Family Words',
+              stageType: 'words',
+              ta: 'அம்மா, அப்பா, தம்பி, பாப்பா குடும்பச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா தம்பி பாப்பா',
+            },
+            {
+              title: 'Screen 8: Meaningful Words',
+              stageType: 'words',
+              ta: 'பந்தி, அந்தி, தந்தி, நிதி சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'பந்தி அந்தி தந்தி நிதி',
+            },
+            {
+              title: 'Screen 9: Flow Practice',
+              stageType: 'words',
+              ta: 'அனைத்து சொற்களையும் சீரான விரல் அசைவுகளுடன் தட்டச்சு செய்யுங்கள்.',
+              text: 'தம்பி பாப்பா அம்மா அப்பா பந்தி அந்தி தம்பி',
+            },
+            {
+              title: 'Screen 10: Speed Challenge',
+              stageType: 'challenge',
+              ta: 'வேகத் தேர்வு: தம்பி, பாப்பா, அம்மா, அப்பா சொற்களை விரைவாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா தம்பி பாப்பா பந்தி நிதி தந்தி தம்பி',
+            },
+          ],
         }),
       },
       {
         id: 'u1-l4',
         unitId: 'unit-1',
         order: 4,
-        titleTamil: 'நடுவிரல்கள்: D (உ) & K (ம)',
-        titleEnglish: 'Middle Fingers: D (உ) & K (ம)',
-        descriptionTamil: 'இடது நடுவிரலால் உ (D), வலது நடுவிரலால் ம (K) ஆகியவற்றையும் உகர உயிர்மெய்களையும் பயிலுங்கள்.',
-        descriptionEnglish: 'Train both middle fingers on D (உ) and K (ம), forming words with து, பு, மு, நு.',
-        targetKeyLabels: ['D (உ)', 'K (ம)'],
+        titleTamil: 'நடுவிரல்கள்: D (உ) & K (ம) - முத்து, அமுது',
+        titleEnglish: 'Middle Fingers: D (உ) & K (ம) - முத்து, அமுது',
+        descriptionTamil: 'இடது நடுவிரலால் உ (D), வலது நடுவிரலால் ம (K) பயின்று உகர உயிர்மெய்கள் மற்றும் முத்து, அமுது சொற்களை உருவாக்குங்கள்.',
+        descriptionEnglish: 'Train both middle fingers on D (உ) and K (ம), creating sweet words முத்து, அமுது, பத்து.',
+        targetKeyLabels: ['D (உ)', 'K (ம)', 'F (்)', 'A (அ)', 'J (ப)', 'L (த)', 'S (இ)', 'Q (ஆ)'],
         previouslyIntroducedKeys: ['KeyA', 'KeyK', 'KeyQ', 'Space', 'KeyF', 'KeyJ', 'Semicolon', 'KeyS', 'KeyL'],
         newlyIntroducedKeys: ['KeyD'],
         supportingKeys: [],
         fingerGroups: ['left-middle', 'right-middle', 'left-ring', 'right-ring', 'left-index', 'right-index', 'thumb'],
         difficulty: 1,
-        stages: buildFiveRounds({
+        stages: buildLessonScreens({
           lessonId: 'u1-l4',
           codes: ['KeyD', 'KeyK', 'KeyF', 'KeyJ', 'KeyA', 'KeyQ', 'Semicolon', 'KeyS', 'KeyL', 'Space'],
           baseWpm: 11,
-          rounds: {
-            recognition: {
-              ta: 'இடது நடுவிரலால் உ (D), வலது நடுவிரலால் ம (K) தட்டச்சு செய்யுங்கள்.',
-              text: 'உ உ உ ம ம ம உ ம உ ம உ உ ம ம உ ம உ ம உ உ ம ம உ ம',
+          screens: [
+            {
+              title: 'Screen 1: Key D (உ)',
+              stageType: 'recognition',
+              ta: 'இடது நடுவிரலால் உ (D) அழுத்திப் பழகுங்கள்.',
+              text: 'உஉஉ உஉஉ உஉஉ உஉஉ',
             },
-            repetition: {
-              ta: 'ம உடன் உ சேர்த்து மு (K+D), து (L+D), பு (J+D) தட்டச்சு செய்யுங்கள்.',
-              text: 'மு மு மு து து து பு பு பு மி மி ம் ம் தும் பும் மும்',
+            {
+              title: 'Screen 2: Syllable து (L+D)',
+              stageType: 'recognition',
+              ta: 'த உடன் உ சேர்த்து து (L+D) தட்டச்சு செய்யுங்கள்.',
+              text: 'துது துது துது துது',
             },
-            combinations: {
-              ta: 'உ, ம, த, ப, ந இணைப்புகளை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
-              text: 'அம் உம் நம தம மத பத மதி நிதி முது புதி துதி மிதி',
+            {
+              title: 'Screen 3: Syllables மு, பு',
+              stageType: 'recognition',
+              ta: 'மு (K+D) மற்றும் பு (J+D) தட்டச்சு செய்யுங்கள்.',
+              text: 'முமு புபு முமு புபு',
             },
-            words: {
-              ta: 'முகப்பு வரிசைச் சொற்களைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
-              text: 'மதம் பதம் நதம் அமுது புத்தி முத்து பத்து அம்பு நம்பு தும்பி உப்பு தப்பு',
+            {
+              title: 'Screen 4: Sound Rhythm',
+              stageType: 'repetition',
+              ta: 'முத்து, பத்து அசைகளைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'முத்து பத்து முத்து பத்து',
             },
-            challenge: {
-              ta: 'வேகத் தேர்வு: D, K மற்றும் அனைத்து இதுவரை கற்ற விசைகளையும் தட்டச்சு செய்யுங்கள்.',
-              text: 'மதம் பதம் அமுது புத்தி முத்து பத்து அம்பு நம்பு தும்பி உப்பு தப்பு மத்தி',
+            {
+              title: 'Screen 5: Core Word: அமுது',
+              stageType: 'words',
+              ta: 'இனிமையான தமிழ்ச் சொல்லான "அமுது" தட்டச்சு செய்யுங்கள்.',
+              text: 'அமுது அமுது அமுது அமுது',
             },
-          },
+            {
+              title: 'Screen 6: Core Word: முத்து',
+              stageType: 'words',
+              ta: 'அழகிய சொல்லான "முத்து" தட்டச்சு செய்யுங்கள்.',
+              text: 'முத்து முத்து முத்து முத்து',
+            },
+            {
+              title: 'Screen 7: Number Word: பத்து',
+              stageType: 'words',
+              ta: 'எண் சொல்லான "பத்து" தட்டச்சு செய்யுங்கள்.',
+              text: 'பத்து பத்து முத்து பத்து',
+            },
+            {
+              title: 'Screen 8: Words Flow',
+              stageType: 'words',
+              ta: 'முத்து, அமுது, பத்து, உப்பு சொற்களை இணைத்துத் தட்டச்சு செய்யுங்கள்.',
+              text: 'முத்து அமுது பத்து உப்பு',
+            },
+            {
+              title: 'Screen 9: Family & Meaning',
+              stageType: 'words',
+              ta: 'அம்மா, அப்பா, தம்பி, முத்து, அமுது ஆகிய சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா தம்பி முத்து அமுது பத்து',
+            },
+            {
+              title: 'Screen 10: Speed Challenge',
+              stageType: 'challenge',
+              ta: 'வேகத் தேர்வு: முத்து, அமுது, பத்து சொற்களை விரைவாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'முத்து அமுது பத்து உப்பு புத்தி முத்து அமுது',
+            },
+          ],
         }),
       },
       {
         id: 'u1-l5',
         unitId: 'unit-1',
         order: 5,
-        titleTamil: 'உள் விரல் நகர்வு: G (எ), H (க) & \' (ய)',
-        titleEnglish: 'Inner Reach: G (எ), H (க) & \' (ய)',
-        descriptionTamil: 'சுட்டுவிரல்களை உள்பக்கமாக நகர்த்தி எ (G), க (H) மற்றும் வலது சுண்டுவிரலால் ய (\') தட்டச்சு செய்யுங்கள்.',
-        descriptionEnglish: 'Practise inner index-finger reaches for G (எ) and H (க), plus right pinky Quote (ய).',
-        targetKeyLabels: ['G (எ)', 'H (க)', '\' (ய)'],
-        previouslyIntroducedKeys: ['KeyF', 'KeyJ', 'Space', 'KeyA', 'Semicolon', 'KeyS', 'KeyL', 'KeyD', 'KeyK'],
+        titleTamil: 'உள் விரல் நகர்வு: G (எ), H (க), \' (ய) & காந்தி',
+        titleEnglish: 'Inner Reach: G (எ), H (க), \' (ய) & Gandhi',
+        descriptionTamil: 'சுட்டுவிரல்களை உள்பக்கமாக நகர்த்தி எ (G), க (H), ய (\') பயின்று விடுதலைத் தலைவர் "காந்தி" பெயரைத் தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Practise inner index-finger reaches for G (எ) and H (க), plus Quote (ய), creating "காந்தி" (Mahatma Gandhi).',
+        targetKeyLabels: ['G (எ)', 'H (க)', '\' (ய)', 'காந்தி'],
+        previouslyIntroducedKeys: ['KeyA', 'KeyK', 'KeyF', 'KeyQ', 'KeyJ', 'Semicolon', 'KeyS', 'KeyL', 'KeyD', 'Space'],
         newlyIntroducedKeys: ['KeyG', 'KeyH', 'Quote'],
         supportingKeys: [],
         fingerGroups: ['left-index', 'right-index', 'right-pinky', 'thumb'],
         difficulty: 1,
-        stages: buildFiveRounds({
+        stages: buildLessonScreens({
           lessonId: 'u1-l5',
           codes: HOME_ROW_ALL,
           baseWpm: 12,
-          rounds: {
-            recognition: {
-              ta: 'எ (G), க (H), ய (\') விசைகளைத் தனித்தனியாக அடையாளம் கண்டு தட்டச்சு செய்யுங்கள்.',
-              text: 'எ எ எ க க க ய ய ய எ க ய எ க ய எ க ய எ க ய எ க ய',
+          screens: [
+            {
+              title: 'Screen 1: Key H (க)',
+              stageType: 'recognition',
+              ta: 'வலது சுட்டுவிரலை இடதுபுறம் நகர்த்தி க (H) அழுத்துங்கள்.',
+              text: 'ககக ககக ககக ககக',
             },
-            repetition: {
-              ta: 'கெ (H+G), பெ (J+G), மெ (K+G), ய் (\'+F) அசைகளைப் பயிலுங்கள்.',
-              text: 'கெ கெ பெ பெ மெ மெ க் க் ய் ய் கி கு யு க்ய் மெத் கெம்',
+            {
+              title: 'Screen 2: Key G (எ)',
+              stageType: 'recognition',
+              ta: 'இடது சுட்டுவிரலை வலதுபுறம் நகர்த்தி எ (G) அழுத்துங்கள்.',
+              text: 'எஎஎ எஎஎ எஎஎ எஎஎ',
             },
-            combinations: {
-              ta: 'க, ய, எ, ம, த இணைப்புகளைத் தட்டச்சு செய்யுங்கள்.',
-              text: 'எது எம கம யம நய பய கய தய மய கெம் மெம் பெம்',
+            {
+              title: 'Screen 3: Key Quote (ய)',
+              stageType: 'recognition',
+              ta: 'வலது சுண்டுவிரலால் ய (\') அழுத்துங்கள்.',
+              text: 'யயய யயய யயய யயய',
             },
-            words: {
-              ta: 'க, ய, எ உள்ள தமிழ் சொற்களைப் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
-              text: 'நகம் பகம் மகம் பயம் நயம் தயம் கயம் கத்தி பக்கம் கப்பம் எமது நமது தமது',
+            {
+              title: 'Screen 4: Syllable கா (H+Q)',
+              stageType: 'repetition',
+              ta: 'க உடன் ஆ சேர்த்து கா தட்டச்சு செய்யுங்கள்.',
+              text: 'காகா காகா காகா காகா',
             },
-            challenge: {
-              ta: 'வேகத் தேர்வு: G, H, \' உடன் முகப்பு வரிசைச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
-              text: 'நகம் பயம் நயம் கயம் கத்தி பக்கம் கப்பம் எமது நமது தமது கபம் குமதி மெத்து',
+            {
+              title: 'Screen 5: Freedom Fighter: காந்தி',
+              stageType: 'words',
+              ta: 'விடுதலைப் போராட்ட தலைவர் மகாத்மா "காந்தி" பெயரைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'காந்தி காந்தி காந்தி காந்தி',
             },
-          },
+            {
+              title: 'Screen 6: Everyday Words: காகம், பக்கம்',
+              stageType: 'words',
+              ta: 'காகம் மற்றும் பக்கம் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'காகம் பக்கம் காகம் பக்கம்',
+            },
+            {
+              title: 'Screen 7: Word Practice: கத்தி, பயம்',
+              stageType: 'words',
+              ta: 'கத்தி மற்றும் பயம் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'கத்தி பயம் கத்தி பயம்',
+            },
+            {
+              title: 'Screen 8: Freedom Fighter & Family',
+              stageType: 'words',
+              ta: 'காந்தி, அம்மா, அப்பா, தம்பி சொற்களை இணைத்துத் தட்டச்சு செய்யுங்கள்.',
+              text: 'காந்தி அம்மா அப்பா தம்பி காந்தி',
+            },
+            {
+              title: 'Screen 9: Sentence Flow',
+              stageType: 'words',
+              ta: 'எமது, நமது, பக்கம், காந்தி சொற்களைச் சீரான தாளத்தில் தட்டச்சு செய்யுங்கள்.',
+              text: 'எமது காந்தி நமது பக்கம் காகம் காந்தி',
+            },
+            {
+              title: 'Screen 10: Speed Challenge',
+              stageType: 'challenge',
+              ta: 'வேகத் தேர்வு: காந்தி, காகம், பக்கம், கத்தி சொற்களை விரைவாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'காந்தி காகம் பக்கம் கத்தி எமது நமது காந்தி',
+            },
+          ],
         }),
       },
       {
