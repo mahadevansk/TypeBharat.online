@@ -300,7 +300,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           </div>
         )}
 
-        {/* Live Typing Display Box */}
+        {/* Live Typing Display Box — Typing.com Carousel: Typed characters disappear */}
         <div
           ref={inputContainerRef}
           tabIndex={0}
@@ -309,56 +309,73 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           onKeyDown={handleKeyDown}
           onKeyUp={handleKeyUp}
           className={`
-            relative min-h-[160px] p-8 rounded-2xl border-2 outline-none cursor-text transition-all
+            relative p-6 sm:p-8 rounded-3xl border-2 outline-none cursor-text transition-all flex flex-col items-center justify-center min-h-[170px]
             ${
               !isPrefixValid
                 ? 'bg-rose-50/40 dark:bg-rose-950/20 border-rose-400 dark:border-rose-600 ring-4 ring-rose-100 dark:ring-rose-950/40'
                 : isFocused
-                ? 'bg-white dark:bg-slate-900 border-orange-500 ring-4 ring-orange-100 dark:ring-orange-950/40 shadow-md'
+                ? 'bg-white dark:bg-slate-900 border-orange-500 ring-4 ring-orange-100 dark:ring-orange-950/40 shadow-lg'
                 : 'bg-slate-50/80 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800'
             }
           `}
         >
-          {/* Target Text Render with Precision Cluster Highlighting */}
-          <div className="text-3xl sm:text-4xl leading-relaxed tracking-wide font-tamil select-none">
-            {targetGraphemes.map((cluster, idx) => {
-              const isTyped = idx < typedGraphemes.length;
-              const isLastTyped = idx === typedGraphemes.length - 1;
-              const isCurrentCursor = idx === typedGraphemes.length;
+          {/* Typing.com Letter Tile Queue (Completed characters disappear from view) */}
+          <div className="flex items-center justify-center gap-2 sm:gap-3 py-2 max-w-full overflow-hidden">
+            {targetGraphemes.slice(typedGraphemes.length, typedGraphemes.length + 8).map((cluster, i) => {
+              const isActive = i === 0;
+              const isSpace = cluster === ' ';
 
-              // Check if currently typed cluster matches or is in-progress
-              let styleClass = 'text-slate-400 dark:text-slate-600';
-
-              if (isTyped) {
-                if (typedGraphemes[idx] === cluster) {
-                  // Fully matched
-                  styleClass = 'text-emerald-700 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/40 rounded';
-                } else if (isLastTyped && cluster.startsWith(typedGraphemes[idx])) {
-                  // In-progress composition (e.g. user typed 'க' towards target 'கி' or 'க்க')
-                  styleClass = 'text-amber-800 dark:text-amber-300 font-bold bg-amber-100 dark:bg-amber-950/60 border-b-2 border-amber-500 rounded animate-pulse';
-                } else {
-                  // Real typo
-                  styleClass = 'text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-950/60 font-bold underline decoration-rose-500 rounded';
-                }
-              } else if (isCurrentCursor) {
-                // Next active cursor
-                styleClass = 'text-slate-900 dark:text-slate-100 border-b-4 border-orange-500 bg-orange-100/60 dark:bg-orange-950/60 rounded';
+              if (isActive) {
+                return (
+                  <div
+                    key={`active-${typedGraphemes.length}`}
+                    className={`
+                      flex items-center justify-center min-w-[4rem] sm:min-w-[5.2rem] h-16 sm:h-20 px-4 rounded-2xl font-bold font-tamil shadow-lg transition-all scale-105 select-none
+                      ${
+                        !isPrefixValid
+                          ? 'bg-rose-600 text-white border-2 border-rose-400 animate-pulse'
+                          : 'bg-[#0284c7] text-white border-2 border-sky-400 shadow-sky-500/30'
+                      }
+                    `}
+                  >
+                    <span className="text-3xl sm:text-4xl leading-none">
+                      {isSpace ? '␣ Space' : cluster}
+                    </span>
+                  </div>
+                );
               }
 
               return (
-                <span key={idx} className={`transition-colors duration-150 px-0.5 ${styleClass}`}>
-                  {cluster === ' ' ? '\u00A0' : cluster}
-                </span>
+                <div
+                  key={`upcoming-${typedGraphemes.length + i}`}
+                  className="flex items-center justify-center min-w-[3.5rem] sm:min-w-[4.5rem] h-14 sm:h-18 px-3 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold font-tamil shadow-sm select-none opacity-85"
+                >
+                  <span className="text-2xl sm:text-3xl leading-none">
+                    {isSpace ? '␣' : cluster}
+                  </span>
+                </div>
               );
             })}
+
+            {typedGraphemes.length >= targetGraphemes.length && (
+              <div className="flex items-center justify-center px-6 py-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400 text-emerald-800 dark:text-emerald-200 font-bold text-sm">
+                ✓ {t('lessonPlayer.allCompleted')}
+              </div>
+            )}
           </div>
 
           {/* Typing Focus Prompt & Helper */}
-          <div className="mt-6 flex flex-wrap items-center justify-between text-xs text-slate-400 dark:text-slate-500 gap-2">
+          <div className="mt-4 w-full flex flex-wrap items-center justify-between text-xs text-slate-400 dark:text-slate-500 gap-2 px-2">
             <span className={isFocused ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-orange-600 dark:text-orange-400 font-semibold'}>
               {isFocused ? t('lessonPlayer.keyboardReady') : t('lessonPlayer.clickToFocus')}
             </span>
-            <span>{t('lessonPlayer.escToReset')}</span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-slate-500 dark:text-slate-400 font-semibold">
+                {typedGraphemes.length} / {targetGraphemes.length}
+              </span>
+              <span>•</span>
+              <span>{t('lessonPlayer.escToReset')}</span>
+            </div>
           </div>
         </div>
 

@@ -257,8 +257,10 @@ export function encodeTamil99Text(
         CONSONANT_TO_CODE[nextBase] &&
         (nextBase === cluster || (mvPair && mvPair.vallinamChar === nextBase))
       ) {
-        const errA = pushStep({ code: 'KeyA', shift: false });
-        if (errA) return { valid: false, reason: errA, keystrokes: [] };
+        if (!allowedSet || allowedSet.has('KeyA')) {
+          const errA = pushStep({ code: 'KeyA', shift: false });
+          if (errA) return { valid: false, reason: errA, keystrokes: [] };
+        }
       }
       continue;
     }
@@ -291,11 +293,13 @@ export function encodeTamil99Text(
 
     if (mark === TAMIL_PULLI) {
       // Check if next cluster starts with same consonant (Rule 4 auto-pulli) or Vallinam pair (Rule 5)
+      // Auto-pulli only applies if the subsequent cluster is a bare consonant (has no mark of its own).
       const nextCluster = clusters[i + 1] ?? '';
       const nextBase = nextCluster[0];
-      const isDouble = nextBase === base;
+      const nextMark = nextCluster.slice(1);
+      const isDouble = nextBase === base && !nextMark;
       const mvPair = MELLINAM_VALLINAM_PAIRS[consCode];
-      const isMellinamPair = mvPair && mvPair.vallinamChar === nextBase;
+      const isMellinamPair = Boolean(mvPair && mvPair.vallinamChar === nextBase && !nextMark);
 
       const errCons = pushStep({ code: consCode, shift: false });
       if (errCons) return { valid: false, reason: errCons, keystrokes: [] };
