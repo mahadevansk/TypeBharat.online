@@ -13,6 +13,7 @@ import {
 import {
   getLessonProgress,
   getUnitProgress,
+  getMasterySummary,
 } from '../../curriculum/curriculumProgress';
 import { useTranslation } from '@shared/i18n';
 
@@ -23,6 +24,7 @@ interface CourseMapProps {
 export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
   const { t, language } = useTranslation();
   const isTamil = language === 'ta';
+  const mastery = getMasterySummary();
 
   return (
     <div className="max-w-5xl mx-auto space-y-10 select-none">
@@ -38,6 +40,30 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
           <p className="text-orange-50 text-sm sm:text-base leading-relaxed opacity-95 font-script">
             {t('tutorial.description')}
           </p>
+        </div>
+      </div>
+
+      {/* Mastery Summary Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">{t('tutorial.masteryLessons')}</span>
+          <span className="text-xl font-black text-slate-900 dark:text-slate-100 tabular-nums">{mastery.lessonsCompleted}/{mastery.totalLessons}</span>
+        </div>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">{t('tutorial.masteryExercises')}</span>
+          <span className="text-xl font-black text-slate-900 dark:text-slate-100 tabular-nums">{mastery.exercisesCompleted}/{mastery.totalExercises}</span>
+        </div>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">{t('tutorial.masteryKeys')}</span>
+          <span className="text-xl font-black text-orange-600 dark:text-orange-400 tabular-nums">{mastery.keysMastered.length}</span>
+        </div>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">{t('tutorial.masteryAvgAccuracy')}</span>
+          <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{mastery.averageAccuracy}%</span>
+        </div>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 col-span-2 sm:col-span-1">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">{t('tutorial.masteryAvgWpm')}</span>
+          <span className="text-xl font-black text-slate-900 dark:text-slate-100 tabular-nums">{mastery.averageWpm} WPM</span>
         </div>
       </div>
 

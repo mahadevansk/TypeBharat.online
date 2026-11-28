@@ -1,31 +1,42 @@
 /**
  * curriculumData.ts
  *
- * Structured, typeable, progressive Tamil99 Curriculum.
- * Progression:
- *  Unit 1: Home Row (அ இ உ எ, க ப ம த ந ய, Pulli)
- *  Unit 2: Top Row (ஆ ஈ ஊ ஐ ஏ, ள ற ன ட ண ச ஞ)
- *  Unit 3: Bottom Row (ஔ ஓ ஒ, வ ங ல ர ழ)
- *  Unit 4: Shift Layer (ஸ ஷ ஜ ஹ க்ஷ ஸ்ரீ ஃ)
- *  Unit 5: Uyirmei Composition (ம+எ=மெ, க+இ=கி, etc.)
- *  Unit 6: Double Consonants (அக்க, தத்த, பப்ப)
- *  Unit 7: Mellinam + Vallinam Pairs (அங்கம், மஞ்சம், பண்டம், பந்தம், அம்பு, கன்று)
- *  Unit 8: Sentences and Speed Passages
+ * Structured, finger-based, 6-section Tamil99 progressive curriculum
+ * inspired by Typing.com's pedagogical methodology.
+ *
+ * Sections:
+ *  1. Home Row (F/J/Space, A/;, S/L, D/K, G/H/', Review)
+ *  2. Reaching Keys (Upper row, Lower row, Shift/Grantha & Punctuation)
+ *  3. Tamil Character Formation (Vowels, Consonants, Uyirmei, Short/Long, Pulli, Doubling, Pairs)
+ *  4. Word Building (Short words -> Common vocabulary -> Longer & Grantha words)
+ *  5. Sentence Practice (Two-word phrases -> Short -> Everyday -> Longer + Punctuation)
+ *  6. Fluency & Assessment (Timed drill, Speed, Accuracy, Mixed-key, Beginner Assessment)
+ *
+ * Every lesson uses the 5-round exercise methodology:
+ *  1. recognition   (Key recognition)
+ *  2. repetition    (Repeated key practice)
+ *  3. combinations  (Key combinations)
+ *  4. words         (Word practice)
+ *  5. challenge     (Speed challenge)
  */
 
-import type { PhysicalKeyCode } from '../typing-engine/tamil99/tamil99Constants';
+import type { FingerId, PhysicalKeyCode } from '../typing-engine/tamil99/tamil99Constants';
+import type { KeyDifficulty, RoundType, StageType } from './curriculumEngine';
 
-export type StageType = 'learn' | 'practice' | 'test';
+export type { RoundType, StageType };
 
 export interface CurriculumStage {
   id: string;
   stageType: StageType;
   title: string;
   instructionTamil: string;
+  instructionEnglish?: string;
   targetCodes: PhysicalKeyCode[];
   targetText: string;
   minAccuracy: number; // percentage (e.g. 90)
   minWpm: number;      // keystroke WPM (e.g. 10)
+  repetitionCount?: number;
+  timeLimitSeconds?: number;
 }
 
 export interface CurriculumLesson {
@@ -37,6 +48,11 @@ export interface CurriculumLesson {
   descriptionTamil: string;
   descriptionEnglish?: string;
   targetKeyLabels: string[];
+  previouslyIntroducedKeys: PhysicalKeyCode[];
+  newlyIntroducedKeys: PhysicalKeyCode[];
+  supportingKeys: PhysicalKeyCode[];
+  fingerGroups: FingerId[];
+  difficulty: KeyDifficulty;
   stages: CurriculumStage[];
 }
 
@@ -72,490 +88,1588 @@ export function getUnitDescription(unit: CurriculumUnit, lang: string): string {
   return unit.descriptionEnglish || unit.descriptionTamil;
 }
 
+/** Returns the union of all allowed physical keys for a lesson. */
+export function getLessonAllowedKeys(lesson: CurriculumLesson): PhysicalKeyCode[] {
+  return Array.from(
+    new Set([
+      ...lesson.previouslyIntroducedKeys,
+      ...lesson.newlyIntroducedKeys,
+      ...lesson.supportingKeys,
+    ])
+  );
+}
+
+interface FiveRoundInput {
+  lessonId: string;
+  codes: PhysicalKeyCode[];
+  baseWpm: number;
+  rounds: {
+    recognition: { text: string; ta: string; en?: string };
+    repetition: { text: string; ta: string; en?: string };
+    combinations: { text: string; ta: string; en?: string };
+    words: { text: string; ta: string; en?: string };
+    challenge: { text: string; ta: string; en?: string; timeLimitSeconds?: number };
+  };
+}
+
+function buildFiveRounds(input: FiveRoundInput): CurriculumStage[] {
+  const { lessonId, codes, baseWpm, rounds } = input;
+  return [
+    {
+      id: `${lessonId}-r1`,
+      stageType: 'recognition',
+      title: 'Key Recognition',
+      instructionTamil: rounds.recognition.ta,
+      instructionEnglish: rounds.recognition.en,
+      targetCodes: codes,
+      targetText: rounds.recognition.text,
+      minAccuracy: 85,
+      minWpm: Math.max(6, baseWpm - 2),
+      repetitionCount: 1,
+    },
+    {
+      id: `${lessonId}-r2`,
+      stageType: 'repetition',
+      title: 'Repeated Practice',
+      instructionTamil: rounds.repetition.ta,
+      instructionEnglish: rounds.repetition.en,
+      targetCodes: codes,
+      targetText: rounds.repetition.text,
+      minAccuracy: 88,
+      minWpm: baseWpm,
+      repetitionCount: 2,
+    },
+    {
+      id: `${lessonId}-r3`,
+      stageType: 'combinations',
+      title: 'Key Combinations',
+      instructionTamil: rounds.combinations.ta,
+      instructionEnglish: rounds.combinations.en,
+      targetCodes: codes,
+      targetText: rounds.combinations.text,
+      minAccuracy: 90,
+      minWpm: baseWpm + 2,
+      repetitionCount: 2,
+    },
+    {
+      id: `${lessonId}-r4`,
+      stageType: 'words',
+      title: 'Word Practice',
+      instructionTamil: rounds.words.ta,
+      instructionEnglish: rounds.words.en,
+      targetCodes: codes,
+      targetText: rounds.words.text,
+      minAccuracy: 90,
+      minWpm: baseWpm + 3,
+      repetitionCount: 1,
+    },
+    {
+      id: `${lessonId}-r5`,
+      stageType: 'challenge',
+      title: 'Speed Challenge',
+      instructionTamil: rounds.challenge.ta,
+      instructionEnglish: rounds.challenge.en,
+      targetCodes: codes,
+      targetText: rounds.challenge.text,
+      minAccuracy: 92,
+      minWpm: baseWpm + 5,
+      repetitionCount: 1,
+      timeLimitSeconds: rounds.challenge.timeLimitSeconds,
+    },
+  ];
+}
+
+const HOME_ROW_ALL: PhysicalKeyCode[] = [
+  'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG',
+  'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Space',
+];
+
+const UPPER_ROW_ALL: PhysicalKeyCode[] = [
+  'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT',
+  'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'BracketRight',
+];
+
+const LOWER_ROW_ALL: PhysicalKeyCode[] = [
+  'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB',
+  'KeyN', 'KeyM', 'Comma', 'Period', 'Slash',
+];
+
+const ALL_BASE_KEYS: PhysicalKeyCode[] = [
+  ...HOME_ROW_ALL,
+  ...UPPER_ROW_ALL,
+  ...LOWER_ROW_ALL,
+  'Digit1', 'Digit9', 'Digit0', 'Minus',
+];
+
 export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
-  // ── Unit 1: Home Row ──
+  // ════════════════════════════════════════════════════════════════
+  // SECTION 1: HOME ROW
+  // ════════════════════════════════════════════════════════════════
   {
     id: 'unit-1',
     order: 1,
     titleTamil: 'பிரிவு 1: முகப்பு வரிசை (Home Row)',
-    titleEnglish: 'Unit 1: Home Row',
-    descriptionTamil: 'சுட்டுவிரல், நடுவிரல், மோதிரவிரல் கொண்டு முகப்பு வரிசை எழுத்துக்களைப் பயிலுங்கள்.',
+    titleEnglish: 'Section 1: Home Row',
+    descriptionTamil: 'இரு கை விரல்களையும் முகப்பு வரிசையில் வைத்து F, J, Space முதல் அனைத்து முகப்பு விசைகளையும் பயிலுங்கள்.',
+    descriptionEnglish: 'Master touch-typing posture starting with index fingers (F, J) and Space, then expanding outward across the home row.',
     lessons: [
       {
         id: 'u1-l1',
         unitId: 'unit-1',
         order: 1,
-        titleTamil: 'உயிரெழுத்துக்கள்: அ இ உ எ',
-        titleEnglish: 'Home Row Vowels: அ இ உ எ',
-        descriptionTamil: 'இடது கை விரல்களால் அ (A), இ (S), உ (D), எ (G) ஆகியவற்றைத் தட்டச்சு செய்யுங்கள்.',
-        targetKeyLabels: ['அ', 'இ', 'உ', 'எ'],
-        stages: [
-          {
-            id: 'u1-l1-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'இடது கை விரல்களைப் பயன்படுத்தி அ, இ, உ, எ தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyA', 'KeyS', 'KeyD', 'KeyG'],
-            targetText: 'அ இ உ எ அ இ உ எ',
-            minAccuracy: 85,
-            minWpm: 8,
+        titleTamil: 'சுட்டுவிரல்கள்: F (்), J (ப) & Space',
+        titleEnglish: 'Index Fingers: F (்), J (ப) & Space',
+        descriptionTamil: 'வலது சுட்டுவிரலால் ப (J), இடது சுட்டுவிரலால் புள்ளி ் (F), கட்டைவிரலால் இடைவெளி (Space) அழுத்துங்கள்.',
+        descriptionEnglish: 'Anchor both index fingers on the bump keys F (pulli ்) and J (ப), using your thumb for Space.',
+        targetKeyLabels: ['J (ப)', 'F (்)', 'Space'],
+        previouslyIntroducedKeys: [],
+        newlyIntroducedKeys: ['KeyF', 'KeyJ', 'Space'],
+        supportingKeys: [],
+        fingerGroups: ['left-index', 'right-index', 'thumb'],
+        difficulty: 1,
+        stages: buildFiveRounds({
+          lessonId: 'u1-l1',
+          codes: ['KeyF', 'KeyJ', 'Space'],
+          baseWpm: 8,
+          rounds: {
+            recognition: {
+              ta: 'வலது சுட்டுவிரலால் ப (J) மற்றும் கட்டைவிரலால் Space அழுத்திப் பழகுங்கள்.',
+              text: 'ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப ப',
+            },
+            repetition: {
+              ta: 'ப (J) உடன் புள்ளி (F) சேர்த்து ப் தட்டச்சு செய்யுங்கள்.',
+              text: 'ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப் ப்',
+            },
+            combinations: {
+              ta: 'ப மற்றும் ப் எழுத்துக்களை மாற்றி மாற்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'ப ப் ப ப் ப்ப ப்ப ப் ப ப் ப ப்ப ப்ப ப ப் ப ப் ப்ப ப்ப ப ப் ப',
+            },
+            words: {
+              ta: 'இரட்டை மெய் (ப+ப=ப்ப) மற்றும் புள்ளி அசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ப்ப ப்ப் ப்ப ப்ப் ப ப்ப ப்ப் ப்ப ப்ப் ப ப்ப ப்ப் ப்ப ப்ப்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: F, J, Space விசைகளைப் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'ப ப் ப்ப ப்ப் ப ப் ப்ப ப்ப் ப ப் ப்ப ப்ப் ப ப் ப்ப ப்ப் ப ப் ப்ப',
+            },
           },
-          {
-            id: 'u1-l1-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'வேகமாகவும் துல்லியமாகவும் கலந்த வரிசையில் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyA', 'KeyS', 'KeyD', 'KeyG'],
-            targetText: 'அஎ இஉ எஅ உஇ அஇ எஉ',
-            minAccuracy: 90,
-            minWpm: 12,
-          },
-          {
-            id: 'u1-l1-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'பிழையின்றி 15 WPM வேகத்தில் தேர்வை முடிக்கவும்.',
-            targetCodes: ['KeyA', 'KeyS', 'KeyD', 'KeyG'],
-            targetText: 'அ இ உ எ அ இ உ எ இ உ எ அ உ எ அ இ',
-            minAccuracy: 92,
-            minWpm: 15,
-          },
-        ],
+        }),
       },
       {
         id: 'u1-l2',
         unitId: 'unit-1',
         order: 2,
-        titleTamil: 'மெய்யெழுத்துக்கள்: க ப ம த ந ய & புள்ளி',
-        titleEnglish: 'Home Row Consonants:  க, ப, ம, த, ந, ய',
-        descriptionTamil: 'வலது கை விரல்களால் க, ப, ம, த, ந, ய மற்றும் புள்ளி (F) பயிலுங்கள்.',
-        targetKeyLabels: ['க', 'ப', 'ம', 'த', 'ந', 'ய', '்'],
-        stages: [
-          {
-            id: 'u1-l2-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'வலது கை விரல்களைப் பயன்படுத்தி க, ப, ம, த, ந, ய மற்றும் புள்ளி இடவும்.',
-            targetCodes: ['KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'KeyF'],
-            targetText: 'க ப ம த ந ய க ப ம த',
-            minAccuracy: 85,
-            minWpm: 8,
+        titleTamil: 'சுண்டுவிரல்கள்: A (அ) & ; (ந)',
+        titleEnglish: 'Pinky Fingers: A (அ) & ; (ந)',
+        descriptionTamil: 'இடது சுண்டுவிரலால் அ (A), வலது சுண்டுவிரலால் ந (;) ஆகியவற்றை F, J உடன் இணைத்துப் பயிலுங்கள்.',
+        descriptionEnglish: 'Train both pinky fingers on A (அ) and Semicolon (ந) while keeping index fingers anchored.',
+        targetKeyLabels: ['A (அ)', '; (ந)', 'J (ப)', 'F (்)'],
+        previouslyIntroducedKeys: ['KeyF', 'KeyJ', 'Space'],
+        newlyIntroducedKeys: ['KeyA', 'Semicolon'],
+        supportingKeys: [],
+        fingerGroups: ['left-pinky', 'right-pinky', 'left-index', 'right-index', 'thumb'],
+        difficulty: 1,
+        stages: buildFiveRounds({
+          lessonId: 'u1-l2',
+          codes: ['KeyA', 'Semicolon', 'KeyF', 'KeyJ', 'Space'],
+          baseWpm: 9,
+          rounds: {
+            recognition: {
+              ta: 'இடது சுண்டுவிரலால் அ (A) மற்றும் வலது சுண்டுவிரலால் ந (;) அழுத்துங்கள்.',
+              text: 'அ அ அ ந ந ந அ அ ந ந அ ந அ ந அ அ ந ந அ ந அ ந அ ந',
+            },
+            repetition: {
+              ta: 'ந உடன் புள்ளி (F) சேர்த்து ந் மற்றும் அ ஆகியவற்றைப் பயிலுங்கள்.',
+              text: 'அ ந ந் அ ந ந் அ ந் ந அ ந் அ அ ந ந் அ ந ந் அ ந் ந',
+            },
+            combinations: {
+              ta: 'அ, ந, ப, ப், ந் ஆகியவற்றை இணைத்துத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அந அப நப அப் நப் பந் அந் ந்ந பந அப அந நப அப் பந் நப்',
+            },
+            words: {
+              ta: 'அப்ப, நப்ப, பப்ப, அநப போன்ற அசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அப்ப நப்ப பப்ப அப்ப நப்ப பப்ப அப்ப நப்ப பப்ப அப்ப நப்ப பப்ப',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: A, ;, F, J விசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அ ந ப ப் ந் அப்ப நப்ப பப்ப அப் நப் பந் அந் நப அப அப்ப நப்ப',
+            },
           },
-          {
-            id: 'u1-l2-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'மெய்களுடன் புள்ளி சேர்த்து பயிற்சி செய்யுங்கள் (F விசை).',
-            targetCodes: ['KeyH', 'KeyF', 'KeyJ', 'KeyK', 'KeyL'],
-            targetText: 'க் ப் ம் த் ந் ய் க் ப் ம் த்',
-            minAccuracy: 90,
-            minWpm: 12,
+        }),
+      },
+      {
+        id: 'u1-l3',
+        unitId: 'unit-1',
+        order: 3,
+        titleTamil: 'மோதிரவிரல்கள்: S (இ) & L (த)',
+        titleEnglish: 'Ring Fingers: S (இ) & L (த)',
+        descriptionTamil: 'இடது மோதிரவிரலால் இ (S), வலது மோதிரவிரலால் த (L) மற்றும் உயிர்மெய் இணைப்பைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Train both ring fingers on S (இ) and L (த), including consonant-vowel matra (தி, பி, நி).',
+        targetKeyLabels: ['S (இ)', 'L (த)'],
+        previouslyIntroducedKeys: ['KeyF', 'KeyJ', 'Space', 'KeyA', 'Semicolon'],
+        newlyIntroducedKeys: ['KeyS', 'KeyL'],
+        supportingKeys: [],
+        fingerGroups: ['left-ring', 'right-ring', 'left-index', 'right-index', 'left-pinky', 'right-pinky', 'thumb'],
+        difficulty: 1,
+        stages: buildFiveRounds({
+          lessonId: 'u1-l3',
+          codes: ['KeyS', 'KeyL', 'KeyF', 'KeyJ', 'KeyA', 'Semicolon', 'Space'],
+          baseWpm: 10,
+          rounds: {
+            recognition: {
+              ta: 'இடது மோதிரவிரலால் இ (S), வலது மோதிரவிரலால் த (L) தட்டச்சு செய்யுங்கள்.',
+              text: 'இ இ இ த த த இ த இ த இ இ த த இ த இ த இ இ த த இ த',
+            },
+            repetition: {
+              ta: 'த உடன் இ சேர்த்து தி (L+S) மற்றும் த் (L+F) தட்டச்சு செய்யுங்கள்.',
+              text: 'தி தி தி த் த் த் பி பி நி நி தி த் பி ப் நி ந் தி பி நி',
+            },
+            combinations: {
+              ta: 'அ இ த ந ப எழுத்துக்களின் சேர்க்கையைப் பயிலுங்கள்.',
+              text: 'இத பத தப திதி நிதி பிதி அத் இத் நத் திப் நிப் பித்',
+            },
+            words: {
+              ta: 'அர்த்தமுள்ள தமிழ் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'நிதி திதி பந்தி அந்தி தந்தி அத்தி பத்தி இத்தி நந்தி பந்த',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: S, L மற்றும் முந்தைய விசைகளை இணைத்துத் தட்டச்சு செய்யுங்கள்.',
+              text: 'நிதி திதி பந்தி அந்தி தந்தி அத்தி பத்தி நந்தி இத பத தப நிதி பந்தி',
+            },
           },
-          {
-            id: 'u1-l2-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'முகப்பு வரிசை மெய்களை வேகமாகவும் பிழையின்றியும் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'KeyF'],
-            targetText: 'க ப ம த ந ய க் ப் ம் த் ந் ய் க ப ம த',
-            minAccuracy: 92,
-            minWpm: 15,
+        }),
+      },
+      {
+        id: 'u1-l4',
+        unitId: 'unit-1',
+        order: 4,
+        titleTamil: 'நடுவிரல்கள்: D (உ) & K (ம)',
+        titleEnglish: 'Middle Fingers: D (உ) & K (ம)',
+        descriptionTamil: 'இடது நடுவிரலால் உ (D), வலது நடுவிரலால் ம (K) ஆகியவற்றையும் உகர உயிர்மெய்களையும் பயிலுங்கள்.',
+        descriptionEnglish: 'Train both middle fingers on D (உ) and K (ம), forming words with து, பு, மு, நு.',
+        targetKeyLabels: ['D (உ)', 'K (ம)'],
+        previouslyIntroducedKeys: ['KeyF', 'KeyJ', 'Space', 'KeyA', 'Semicolon', 'KeyS', 'KeyL'],
+        newlyIntroducedKeys: ['KeyD', 'KeyK'],
+        supportingKeys: [],
+        fingerGroups: ['left-middle', 'right-middle', 'left-ring', 'right-ring', 'left-index', 'right-index', 'thumb'],
+        difficulty: 1,
+        stages: buildFiveRounds({
+          lessonId: 'u1-l4',
+          codes: ['KeyD', 'KeyK', 'KeyF', 'KeyJ', 'KeyA', 'Semicolon', 'KeyS', 'KeyL', 'Space'],
+          baseWpm: 11,
+          rounds: {
+            recognition: {
+              ta: 'இடது நடுவிரலால் உ (D), வலது நடுவிரலால் ம (K) தட்டச்சு செய்யுங்கள்.',
+              text: 'உ உ உ ம ம ம உ ம உ ம உ உ ம ம உ ம உ ம உ உ ம ம உ ம',
+            },
+            repetition: {
+              ta: 'ம உடன் உ சேர்த்து மு (K+D), து (L+D), பு (J+D) தட்டச்சு செய்யுங்கள்.',
+              text: 'மு மு மு து து து பு பு பு மி மி ம் ம் தும் பும் மும்',
+            },
+            combinations: {
+              ta: 'உ, ம, த, ப, ந இணைப்புகளை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம் உம் நம தம மத பத மதி நிதி முது புதி துதி மிதி',
+            },
+            words: {
+              ta: 'முகப்பு வரிசைச் சொற்களைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'மதம் பதம் நதம் அமுது புத்தி முத்து பத்து அம்பு நம்பு தும்பி உப்பு தப்பு',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: D, K மற்றும் அனைத்து இதுவரை கற்ற விசைகளையும் தட்டச்சு செய்யுங்கள்.',
+              text: 'மதம் பதம் அமுது புத்தி முத்து பத்து அம்பு நம்பு தும்பி உப்பு தப்பு மத்தி',
+            },
           },
-        ],
+        }),
+      },
+      {
+        id: 'u1-l5',
+        unitId: 'unit-1',
+        order: 5,
+        titleTamil: 'உள் விரல் நகர்வு: G (எ), H (க) & \' (ய)',
+        titleEnglish: 'Inner Reach: G (எ), H (க) & \' (ய)',
+        descriptionTamil: 'சுட்டுவிரல்களை உள்பக்கமாக நகர்த்தி எ (G), க (H) மற்றும் வலது சுண்டுவிரலால் ய (\') தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Practise inner index-finger reaches for G (எ) and H (க), plus right pinky Quote (ய).',
+        targetKeyLabels: ['G (எ)', 'H (க)', '\' (ய)'],
+        previouslyIntroducedKeys: ['KeyF', 'KeyJ', 'Space', 'KeyA', 'Semicolon', 'KeyS', 'KeyL', 'KeyD', 'KeyK'],
+        newlyIntroducedKeys: ['KeyG', 'KeyH', 'Quote'],
+        supportingKeys: [],
+        fingerGroups: ['left-index', 'right-index', 'right-pinky', 'thumb'],
+        difficulty: 1,
+        stages: buildFiveRounds({
+          lessonId: 'u1-l5',
+          codes: HOME_ROW_ALL,
+          baseWpm: 12,
+          rounds: {
+            recognition: {
+              ta: 'எ (G), க (H), ய (\') விசைகளைத் தனித்தனியாக அடையாளம் கண்டு தட்டச்சு செய்யுங்கள்.',
+              text: 'எ எ எ க க க ய ய ய எ க ய எ க ய எ க ய எ க ய எ க ய',
+            },
+            repetition: {
+              ta: 'கெ (H+G), பெ (J+G), மெ (K+G), ய் (\'+F) அசைகளைப் பயிலுங்கள்.',
+              text: 'கெ கெ பெ பெ மெ மெ க் க் ய் ய் கி கு யு க்ய் மெத் கெம்',
+            },
+            combinations: {
+              ta: 'க, ய, எ, ம, த இணைப்புகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'எது எம கம யம நய பய கய தய மய கெம் மெம் பெம்',
+            },
+            words: {
+              ta: 'க, ய, எ உள்ள தமிழ் சொற்களைப் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'நகம் பகம் மகம் பயம் நயம் தயம் கயம் கத்தி பக்கம் கப்பம் எமது நமது தமது',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: G, H, \' உடன் முகப்பு வரிசைச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'நகம் பயம் நயம் கயம் கத்தி பக்கம் கப்பம் எமது நமது தமது கபம் குமதி மெத்து',
+            },
+          },
+        }),
+      },
+      {
+        id: 'u1-l6',
+        unitId: 'unit-1',
+        order: 6,
+        titleTamil: 'முகப்பு வரிசை முழு மீள்பார்வை',
+        titleEnglish: 'Home Row Full Review',
+        descriptionTamil: 'அனைத்து முகப்பு வரிசை விசைகளையும் (A–\', Space) இணைத்துத் தடுமாற்றமின்றித் தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Consolidate all 12 home-row keys with multi-line Tamil words and rhythm drills.',
+        targetKeyLabels: ['அ இ உ எ ் க ப ம த ந ய'],
+        previouslyIntroducedKeys: HOME_ROW_ALL,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-pinky', 'left-ring', 'left-middle', 'left-index', 'thumb', 'right-index', 'right-middle', 'right-ring', 'right-pinky'],
+        difficulty: 1,
+        stages: buildFiveRounds({
+          lessonId: 'u1-l6',
+          codes: HOME_ROW_ALL,
+          baseWpm: 14,
+          rounds: {
+            recognition: {
+              ta: 'இடது மற்றும் வலது கை முகப்பு வரிசை எழுத்துக்களை வரிசையாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அ இ உ எ க ப ம த ந ய அ இ உ எ க ப ம த ந ய அ இ உ எ',
+            },
+            repetition: {
+              ta: 'உயிர்மெய் மற்றும் மெய்யெழுத்துக்களைத் தாளத்துடன் தட்டச்சு செய்யுங்கள்.',
+              text: 'கி பி மி தி நி யி கு பு மு து நு யு கெ பெ மெ தெ நெ யெ',
+            },
+            combinations: {
+              ta: 'இரு கை விரல்களும் மாறி மாறி இயங்கும் இணைப்புகளைப் பயிலுங்கள்.',
+              text: 'கப் பம் தம் நம் யம் கதி மதி பதி நதி யதி பத்து மத்து கத்து',
+            },
+            words: {
+              ta: 'முகப்பு வரிசைச் சொற்களைப் பல வரிகளில் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'அமுது புத்தி முத்து பத்து நகம் பயம் நயம் கயம் பக்கம் கப்பம் அம்பு நம்பு எமது நமது தமது கத்தி மத்தி',
+            },
+            challenge: {
+              ta: 'முகப்பு வரிசை இறுதித் தேர்வு: 19+ WPM வேகத்தில் பிழையின்றி முடிக்கவும்.',
+              text: 'நகம் பயம் நயம் அமுது புத்தி முத்து பத்து அம்பு நம்பு கத்தி பக்கம் கப்பம் எமது நமது தமது நிதி திதி',
+            },
+          },
+        }),
       },
     ],
   },
 
-  // ── Unit 2: Top Row ──
+  // ════════════════════════════════════════════════════════════════
+  // SECTION 2: REACHING KEYS (UPPER ROW, LOWER ROW, SHIFT)
+  // ════════════════════════════════════════════════════════════════
   {
     id: 'unit-2',
     order: 2,
-    titleTamil: 'பிரிவு 2: மேல் வரிசை (Top Row)',
-    titleEnglish: 'Unit 2: Top Row',
-    descriptionTamil: 'மேல் வரிசையில் உள்ள நெடில் உயிர்கள் மற்றும் மெய்களைப் பயிலுங்கள்.',
+    titleTamil: 'பிரிவு 2: மேல் மற்றும் கீழ் வரிசை விசைகள்',
+    titleEnglish: 'Section 2: Reaching Keys',
+    descriptionTamil: 'முகப்பு வரிசையிலிருந்து விரல்களை மேல் வரிசை, கீழ் வரிசை மற்றும் Shift விசைகளுக்கு முறையாக நகர்த்திப் பழகுங்கள்.',
+    descriptionEnglish: 'Extend finger reach progressively to the upper row, lower row, punctuation, and Shift Grantha keys.',
     lessons: [
       {
         id: 'u2-l1',
         unitId: 'unit-2',
         order: 1,
-        titleTamil: 'மேல் வரிசை உயிர்கள்: ஆ ஈ ஊ ஐ ஏ',
-        titleEnglish: 'Top Row Vowels: ஆ ஈ ஊ ஐ ஏ',
-        descriptionTamil: 'இடது கை மேல் விரல்களால் ஆ (Q), ஈ (W), ஊ (E), ஐ (R), ஏ (T) தட்டச்சு செய்யுங்கள்.',
-        targetKeyLabels: ['ஆ', 'ஈ', 'ஊ', 'ஐ', 'ஏ'],
-        stages: [
-          {
-            id: 'u2-l1-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'மேல் வரிசை நெடில் உயிர் எழுத்துக்களைப் பயிலுங்கள்.',
-            targetCodes: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT'],
-            targetText: 'ஆ ஈ ஊ ஐ ஏ ஆ ஈ ஊ ஐ ஏ',
-            minAccuracy: 85,
-            minWpm: 8,
+        titleTamil: 'மேல் வரிசை 1: Q (ஆ) & P (ண)',
+        titleEnglish: 'Upper Row 1: Q (ஆ) & P (ண)',
+        descriptionTamil: 'இரு சுண்டுவிரல்களையும் மேல் வரிசைக்கு நகர்த்தி ஆ (Q) மற்றும் ண (P) தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Reach up with both pinky fingers to Q (ஆ) and P (ண).',
+        targetKeyLabels: ['Q (ஆ)', 'P (ண)'],
+        previouslyIntroducedKeys: HOME_ROW_ALL,
+        newlyIntroducedKeys: ['KeyQ', 'KeyP'],
+        supportingKeys: [],
+        fingerGroups: ['left-pinky', 'right-pinky'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u2-l1',
+          codes: [...HOME_ROW_ALL, 'KeyQ', 'KeyP'],
+          baseWpm: 12,
+          rounds: {
+            recognition: {
+              ta: 'சுண்டுவிரல்களால் ஆ (Q) மற்றும் ண (P) விசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஆ ஆ ஆ ண ண ண ஆ ண ஆ ண ஆ ஆ ண ண ஆ ண ஆ ண ஆ ஆ ண ண ஆ ண',
+            },
+            repetition: {
+              ta: 'நெடில் ஆ (Q) துணைக்கால் ா மற்றும் ண் (P+F) பயிற்சி செய்யுங்கள்.',
+              text: 'கா பா மா தா நா யா கா பா மா தா ண் ண் ணா ணி ணு ணா ணி ணு',
+            },
+            combinations: {
+              ta: 'ஆ, ண உடன் முகப்பு வரிசை எழுத்துக்களை இணைத்துப் பயிலுங்கள்.',
+              text: 'ஆம் ஆதி ஆய கண் மண் பண் தண் எண் அணு கண மண குண',
+            },
+            words: {
+              ta: 'ஆ மற்றும் ண உள்ள தமிழ் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா தாத்தா மாமா பாப்பா காய் தாய் நாய் பணம் மணம் குணம் பாதம் பாகம் தாகம் நாதம்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: Q (ஆ) மற்றும் P (ண) சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா தாத்தா மாமா பணம் மணம் குணம் கண் மண் பண் பாகம் தாகம் நாதம் காய் தாய் நாய்',
+            },
           },
-          {
-            id: 'u2-l1-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'முகப்பு மற்றும் மேல் வரிசை உயிர்களை இணைத்து தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyA', 'KeyS', 'KeyD'],
-            targetText: 'அ ஆ இ ஈ உ ஊ எ ஏ ஐ',
-            minAccuracy: 90,
-            minWpm: 12,
-          },
-          {
-            id: 'u2-l1-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'அனைத்து உயிர் எழுத்துக்களையும் பிழையின்றி தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyA', 'KeyQ', 'KeyS', 'KeyW', 'KeyD', 'KeyE', 'KeyG', 'KeyT', 'KeyR'],
-            targetText: 'அ ஆ இ ஈ உ ஊ எ ஏ ஐ அ ஆ இ ஈ உ ஊ',
-            minAccuracy: 92,
-            minWpm: 15,
-          },
-        ],
+        }),
       },
       {
         id: 'u2-l2',
         unitId: 'unit-2',
         order: 2,
-        titleTamil: 'மேல் வரிசை மெய்கள்: ள ற ன ட ண ச ஞ',
-        titleEnglish: 'Top Row Consonants: ள ற ன ட ண ச ஞ',
-        descriptionTamil: 'வலது கை மேல் விரல்களால் ள, ற, ன, ட, ண, ச, ஞ ஆகியவற்றைத் தட்டச்சு செய்யுங்கள்.',
-        targetKeyLabels: ['ள', 'ற', 'ன', 'ட', 'ண', 'ச', 'ஞ'],
-        stages: [
-          {
-            id: 'u2-l2-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'மேல் வரிசை மெய்களை ஒவ்வொன்றாகத் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'BracketRight'],
-            targetText: 'ள ற ன ட ண ச ஞ ள ற ன ட',
-            minAccuracy: 85,
-            minWpm: 8,
+        titleTamil: 'மேல் வரிசை 2: W (ஈ) & O (ட)',
+        titleEnglish: 'Upper Row 2: W (ஈ) & O (ட)',
+        descriptionTamil: 'இரு மோதிரவிரல்களையும் மேல் வரிசைக்கு நகர்த்தி ஈ (W) மற்றும் ட (O) தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Reach up with both ring fingers to W (ஈ) and O (ட).',
+        targetKeyLabels: ['W (ஈ)', 'O (ட)'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, 'KeyQ', 'KeyP'],
+        newlyIntroducedKeys: ['KeyW', 'KeyO'],
+        supportingKeys: [],
+        fingerGroups: ['left-ring', 'right-ring'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u2-l2',
+          codes: [...HOME_ROW_ALL, 'KeyQ', 'KeyP', 'KeyW', 'KeyO'],
+          baseWpm: 13,
+          rounds: {
+            recognition: {
+              ta: 'மோதிரவிரல்களால் ஈ (W) மற்றும் ட (O) விசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஈ ஈ ஈ ட ட ட ஈ ட ஈ ட ஈ ஈ ட ட ஈ ட ஈ ட ஈ ஈ ட ட ஈ ட',
+            },
+            repetition: {
+              ta: 'தீ, நீ, மீ, கீ மற்றும் டா, டி, டு, ட் அசைகளைப் பயிலுங்கள்.',
+              text: 'தீ நீ மீ பீ கீ தீ நீ மீ டா டி டு ட் டா டி டு ட்',
+            },
+            combinations: {
+              ta: 'ண்+ட = ண்ட (P+O) தானியங்கிப் புள்ளி இணைப்பையும் பயிலுங்கள்.',
+              text: 'ஈய தீய நீதி மீதி படம் மடம் தடம் கடம் அண்ட பண்ட கண்ட தண்ட',
+            },
+            words: {
+              ta: 'ஈ மற்றும் ட உள்ள தமிழ் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஆடு மாடு காடு நாடு பாடு பட்டு கட்டு மட்டு தட்டு எட்டு பாடம் படம் மடம் பண்டம் அண்டம் கீதம் தீபம்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: W (ஈ), O (ட) மற்றும் முந்தைய விசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஆடு மாடு காடு நாடு பட்டு கட்டு எட்டு பாடம் பண்டம் அண்டம் நீதி மீதி கீதம் தீபம் ஈயம்',
+            },
           },
-          {
-            id: 'u2-l2-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'மேல் வரிசை மெய்களுடன் புள்ளி சேர்த்து பயிற்சி செய்யுங்கள்.',
-            targetCodes: ['KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'KeyF'],
-            targetText: 'ள் ற் ன் ட் ண் ச் ஞ் ள் ற் ன்',
-            minAccuracy: 90,
-            minWpm: 12,
+        }),
+      },
+      {
+        id: 'u2-l3',
+        unitId: 'unit-2',
+        order: 3,
+        titleTamil: 'மேல் வரிசை 3: E (ஊ) & I (ன)',
+        titleEnglish: 'Upper Row 3: E (ஊ) & I (ன)',
+        descriptionTamil: 'இரு நடுவிரல்களையும் மேல் வரிசைக்கு நகர்த்தி ஊ (E) மற்றும் ன (I) தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Reach up with both middle fingers to E (ஊ) and I (ன).',
+        targetKeyLabels: ['E (ஊ)', 'I (ன)'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, 'KeyQ', 'KeyP', 'KeyW', 'KeyO'],
+        newlyIntroducedKeys: ['KeyE', 'KeyI'],
+        supportingKeys: [],
+        fingerGroups: ['left-middle', 'right-middle'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u2-l3',
+          codes: [...HOME_ROW_ALL, 'KeyQ', 'KeyP', 'KeyW', 'KeyO', 'KeyE', 'KeyI'],
+          baseWpm: 14,
+          rounds: {
+            recognition: {
+              ta: 'நடுவிரல்களால் ஊ (E) மற்றும் ன (I) விசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஊ ஊ ஊ ன ன ன ஊ ன ஊ ன ஊ ஊ ன ன ஊ ன ஊ ன ஊ ஊ ன ன ஊ ன',
+            },
+            repetition: {
+              ta: 'பூ, கூ, மூ, தூ, நூ மற்றும் னா, னி, னு, ன் அசைகளைப் பயிலுங்கள்.',
+              text: 'பூ கூ மூ தூ நூ பூ கூ மூ னா னி னு ன் னா னி னு ன்',
+            },
+            combinations: {
+              ta: 'ஊ, ன இணைப்புகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஊன் ஊது பூமி கூடு மூடு தூது பனி மனி கனி தனி இனி முனி',
+            },
+            words: {
+              ta: 'ஊ மற்றும் ன உள்ள சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'மனம் தனம் கனம் அன்பு இன்பு நான் தான் மான் என் உன் தன் அன்னம் கன்னம் மன்னன் பூமி கூடு தூண்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: E (ஊ), I (ன) சொற்களை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'மனம் அன்பு இன்பு நான் தான் மான் அன்னம் மன்னன் பூமி கூடு மூடு தூது பனி கனி தனி இனி',
+            },
           },
-          {
-            id: 'u2-l2-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'மேல் வரிசை மெய்களை வேகமாகவும் துல்லியமாகவும் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'KeyF'],
-            targetText: 'ள ற ன ட ண ச ஞ ள் ற் ன் ட் ண் ச்',
-            minAccuracy: 92,
-            minWpm: 15,
+        }),
+      },
+      {
+        id: 'u2-l4',
+        unitId: 'unit-2',
+        order: 4,
+        titleTamil: 'மேல் வரிசை 4: R (ஐ), T (ஏ), U (ற), Y (ள)',
+        titleEnglish: 'Upper Row 4: R (ஐ), T (ஏ), U (ற), Y (ள)',
+        descriptionTamil: 'இரு சுட்டுவிரல்களின் மேல் வரிசை நகர்வுகளான ஐ (R), ஏ (T), ற (U), ள (Y) விசைகளைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Practise index-finger upper reaches: R (ஐ), T (ஏ), U (ற), and Y (ள).',
+        targetKeyLabels: ['R (ஐ)', 'T (ஏ)', 'U (ற)', 'Y (ள)'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, 'KeyQ', 'KeyP', 'KeyW', 'KeyO', 'KeyE', 'KeyI'],
+        newlyIntroducedKeys: ['KeyR', 'KeyT', 'KeyU', 'KeyY'],
+        supportingKeys: [],
+        fingerGroups: ['left-index', 'right-index'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u2-l4',
+          codes: [...HOME_ROW_ALL, 'KeyQ', 'KeyP', 'KeyW', 'KeyO', 'KeyE', 'KeyI', 'KeyR', 'KeyT', 'KeyU', 'KeyY'],
+          baseWpm: 14,
+          rounds: {
+            recognition: {
+              ta: 'சுட்டுவிரல்களால் ஐ (R), ஏ (T), ற (U), ள (Y) தட்டச்சு செய்யுங்கள்.',
+              text: 'ஐ ஏ ற ள ஐ ஏ ற ள ஐ ஐ ஏ ஏ ற ற ள ள ஐ ஏ ற ள',
+            },
+            repetition: {
+              ta: 'கை, பை, மை, தே, மே, றா, ளா அசைகளைப் பயிலுங்கள்.',
+              text: 'கை பை மை தை தே மே பே கே றா றி று ளா ளி ளு',
+            },
+            combinations: {
+              ta: 'ன்+ற = ன்ற (I+U) தானியங்கிப் புள்ளி மற்றும் ள, ஐ, ஏ இணைப்புகளைப் பயிலுங்கள்.',
+              text: 'அன்று இன்று என்று நன்று கன்று ஏன் ஏணி ஏடு அறம் மறம் திறம்',
+            },
+            words: {
+              ta: 'ஐ, ஏ, ற, ள உள்ள தமிழ் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அறம் திறம் நிறம் இன்று நன்று கன்று பன்றி தாள் நாள் ஆள் கேள் தேள் பள்ளி கள்ளி பூனை யானை',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: R, T, U, Y சொற்களைப் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'அறம் திறம் இன்று நன்று கன்று தாள் நாள் ஆள் கேள் தேள் பள்ளி பூனை யானை ஏணி ஏடு கை பை',
+            },
           },
-        ],
+        }),
+      },
+      {
+        id: 'u2-l5',
+        unitId: 'unit-2',
+        order: 5,
+        titleTamil: 'மேல் வரிசை 5: [ (ச), ] (ஞ) & மேல் வரிசை மீள்பார்வை',
+        titleEnglish: 'Upper Row 5: [ (ச), ] (ஞ) & Upper Review',
+        descriptionTamil: 'வலது சுண்டுவிரல் மேல் வரிசை விசைகளான ச ([), ஞ (]) மற்றும் முழு மேல் வரிசையைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Complete the upper row with right-pinky reaches [ (ச) and ] (ஞ), followed by a full upper-row review.',
+        targetKeyLabels: ['[ (ச)', '] (ஞ)'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP'],
+        newlyIntroducedKeys: ['BracketLeft', 'BracketRight'],
+        supportingKeys: [],
+        fingerGroups: ['right-pinky'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u2-l5',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL],
+          baseWpm: 15,
+          rounds: {
+            recognition: {
+              ta: 'வலது சுண்டுவிரலால் ச ([) மற்றும் ஞ (]) விசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ச ச ச ஞ ஞ ஞ ச ஞ ச ஞ ச ச ஞ ஞ ச ஞ ச ஞ ச ச ஞ ஞ ச ஞ',
+            },
+            repetition: {
+              ta: 'சா சி சு செ சே சை மற்றும் ஞா ஞி ஞ்ச் அசைகளைப் பயிலுங்கள்.',
+              text: 'சா சி சு செ சே சை ஞா ஞி ஞு ச் ஞ் சா சி சு சை',
+            },
+            combinations: {
+              ta: 'ஞ்+ச = ஞ்ச (]+ [) தானியங்கிப் புள்ளி இணைப்பைப் பயிலுங்கள்.',
+              text: 'மஞ்சம் பஞ்சம் தஞ்சம் நெஞ்சம் கஞ்சி பஞ்சு இசை பசை ஆசை காசு',
+            },
+            words: {
+              ta: 'மேல் வரிசை அனைத்து எழுத்துக்களையும் கொண்டு சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'சட்டம் சந்தை அச்சம் பச்சை ஆசை பூசை இசை மஞ்சம் பஞ்சம் நெஞ்சு கஞ்சி மஞ்சள் அம்மா அப்பா தம்பி',
+            },
+            challenge: {
+              ta: 'மேல் வரிசை முழுத் தேர்வு: பிழையின்றி வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'சட்டம் அச்சம் பச்சை ஆசை இசை மஞ்சம் பஞ்சம் நெஞ்சு கஞ்சி ஆடு மாடு அன்பு இன்று நாள் தேள் பூனை',
+            },
+          },
+        }),
+      },
+      {
+        id: 'u2-l6',
+        unitId: 'unit-2',
+        order: 6,
+        titleTamil: 'கீழ் வரிசை 1: V (வ), B (ங), N (ல), M (ர)',
+        titleEnglish: 'Lower Row 1: V (வ), B (ங), N (ல), M (ர)',
+        descriptionTamil: 'இரு சுட்டுவிரல்களையும் கீழ் வரிசைக்கு நகர்த்தி வ (V), ங (B), ல (N), ர (M) தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Practise lower-row index-finger reaches for V (வ), B (ங), N (ல), and M (ர).',
+        targetKeyLabels: ['V (வ)', 'B (ங)', 'N (ல)', 'M (ர)'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL],
+        newlyIntroducedKeys: ['KeyV', 'KeyB', 'KeyN', 'KeyM'],
+        supportingKeys: [],
+        fingerGroups: ['left-index', 'right-index'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u2-l6',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, 'KeyV', 'KeyB', 'KeyN', 'KeyM'],
+          baseWpm: 15,
+          rounds: {
+            recognition: {
+              ta: 'சுட்டுவிரல்களால் வ (V), ங (B), ல (N), ர (M) தட்டச்சு செய்யுங்கள்.',
+              text: 'வ ங ல ர வ ங ல ர வ வ ங ங ல ல ர ர வ ங ல ர',
+            },
+            repetition: {
+              ta: 'வா வி வு ங்+க=ங்க லா லி ரா ரி அசைகளைப் பயிலுங்கள்.',
+              text: 'வா வி வு ங்க ங்கி லா லி லு ரா ரி ரு வா லா ரா ங்க',
+            },
+            combinations: {
+              ta: 'ங்+க = ங்க (B+H) மற்றும் வ, ல, ர இணைப்புகளைப் பயிலுங்கள்.',
+              text: 'அங்கம் தங்கம் சங்கம் சிங்கம் வரம் மரம் தரம் நலம் பலம் வலம்',
+            },
+            words: {
+              ta: 'வ, ங, ல, ர உள்ள சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம் மரம் கரம் தரம் நலம் பலம் வலம் கலை மலை தலை நிலா வால் பால் கால் சிங்கம் தங்கம்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: V, B, N, M சொற்களை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம் மரம் நலம் பலம் கலை மலை தலை நிலா பால் கால் சிங்கம் தங்கம் சங்கம் வரவு நிலம்',
+            },
+          },
+        }),
+      },
+      {
+        id: 'u2-l7',
+        unitId: 'unit-2',
+        order: 7,
+        titleTamil: 'கீழ் வரிசை 2: Z (ஔ), X (ஓ), C (ஒ), / (ழ)',
+        titleEnglish: 'Lower Row 2: Z (ஔ), X (ஓ), C (ஒ), / (ழ)',
+        descriptionTamil: 'இடது கை கீழ் வரிசை உயிர்கள் ஒ (C), ஓ (X), ஔ (Z) மற்றும் வலது சுண்டுவிரல் ழ (/) ஆகியவற்றைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Complete the lower row with C (ஒ), X (ஓ), Z (ஔ), and right pinky / (ழ).',
+        targetKeyLabels: ['C (ஒ)', 'X (ஓ)', 'Z (ஔ)', '/ (ழ)'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, 'KeyV', 'KeyB', 'KeyN', 'KeyM'],
+        newlyIntroducedKeys: ['KeyC', 'KeyX', 'KeyZ', 'Slash'],
+        supportingKeys: [],
+        fingerGroups: ['left-middle', 'left-ring', 'left-pinky', 'right-pinky'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u2-l7',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'KeyC', 'KeyX', 'KeyZ', 'Slash'],
+          baseWpm: 15,
+          rounds: {
+            recognition: {
+              ta: 'ஒ (C), ஓ (X), ஔ (Z), ழ (/) விசைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஒ ஓ ஔ ழ ஒ ஓ ஔ ழ ஒ ஒ ஓ ஓ ஔ ஔ ழ ழ ஒ ஓ ஔ ழ',
+            },
+            repetition: {
+              ta: 'கொ கோ கௌ பொ போ பௌ ழா ழி ழு ழ் அசைகளைப் பயிலுங்கள்.',
+              text: 'கொ கோ கௌ பொ போ பௌ ழா ழி ழு ழ் மொழி வழி குழல்',
+            },
+            combinations: {
+              ta: 'ஒ, ஓ, ஔ, ழ உள்ள இரு-மூன்று எழுத்து இணைப்புகளைப் பயிலுங்கள்.',
+              text: 'ஒரு ஓடு ஒளி ஓம் ஓலை கொடு தொடு பொன் சொல் கொள் மௌனம்',
+            },
+            words: {
+              ta: 'தமிழ், பழம், மழை, அழகு போன்ற கீழ் வரிசைச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ் பழம் குழல் வழி மொழி அழகு பழகு விழி மழை உழவு ஓடம் ஓலை சொல் பொன் மௌனம் ஒன்று',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: முழு கீழ் வரிசைச் சொற்களையும் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ் பழம் மொழி அழகு மழை உழவு ஓடம் ஓலை சொல் பொன் ஒன்று மௌனம் கொடு தொடு வாழ்க',
+            },
+          },
+        }),
+      },
+      {
+        id: 'u2-l8',
+        unitId: 'unit-2',
+        order: 8,
+        titleTamil: 'நிறுத்தற்குறி & Shift கிரந்த எழுத்துக்கள்',
+        titleEnglish: 'Punctuation & Shift Grantha Keys',
+        descriptionTamil: 'கமா (,), முற்றுப்புள்ளி (.) மற்றும் Shift + Q/W/E/R/T/Y/F (ஸ ஷ ஜ ஹ க்ஷ ஸ்ரீ ஃ) ஆகியவற்றைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Learn Comma (,), Period (.), and opposite-hand Shift combinations for Grantha letters and Aytham (ஃ).',
+        targetKeyLabels: [',', '.', 'ஸ', 'ஷ', 'ஜ', 'ஹ', 'க்ஷ', 'ஸ்ரீ', 'ஃ'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'KeyC', 'KeyX', 'KeyZ', 'Slash'],
+        newlyIntroducedKeys: ['Comma', 'Period'],
+        supportingKeys: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyF'],
+        fingerGroups: ['right-middle', 'right-ring', 'left-pinky', 'right-pinky'],
+        difficulty: 4,
+        stages: buildFiveRounds({
+          lessonId: 'u2-l8',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+          baseWpm: 15,
+          rounds: {
+            recognition: {
+              ta: 'Shift விசையைப் பிடித்து ஸ, ஷ, ஜ, ஹ, க்ஷ, ஸ்ரீ, ஃ தட்டச்சு செய்யுங்கள்.',
+              text: 'ஸ ஷ ஜ ஹ க்ஷ ஸ்ரீ ஃ ஸ ஷ ஜ ஹ க்ஷ ஸ்ரீ ஃ',
+            },
+            repetition: {
+              ta: 'கமா (,) மற்றும் முற்றுப்புள்ளி (.) உடன் கிரந்த எழுத்துக்களைப் பயிலுங்கள்.',
+              text: 'ஸ ஷ ஜ ஹ, க்ஷ ஸ்ரீ ஃ. ஸ ஜ ஹ, க்ஷ ஸ்ரீ ஃ.',
+            },
+            combinations: {
+              ta: 'அஃது, எஃகு, ஜலம், ஹரி, விஷம் இணைப்புகளைப் பயிலுங்கள்.',
+              text: 'அஃது, எஃகு, ஜலம், ஹரி, விஷம், ஜயம், ஸ்ரீ.',
+            },
+            words: {
+              ta: 'கிரந்த எழுத்துக்கள் மற்றும் நிறுத்தற்குறிகளுடன் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'விஷம், ஜலம், ஜயம், ஹரி, ஜனவரி, விசேஷம், ஸ்ரீநகர், அஃது, எஃகு.',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: நிறுத்தற்குறி மற்றும் Shift எழுத்துக்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ஹரி, ஜயம், ஜலம், விஷம், ஜனவரி, விசேஷம், ஸ்ரீநகர், அஃது, எஃகு, தமிழ் வாழ்க.',
+            },
+          },
+        }),
       },
     ],
   },
 
-  // ── Unit 3: Bottom Row ──
+  // ════════════════════════════════════════════════════════════════
+  // SECTION 3: TAMIL CHARACTER FORMATION
+  // ════════════════════════════════════════════════════════════════
   {
     id: 'unit-3',
     order: 3,
-    titleTamil: 'பிரிவு 3: கீழ் வரிசை (Bottom Row)',
-    titleEnglish: 'Unit 3: Bottom Row',
-    descriptionTamil: 'கீழ் வரிசை எழுத்துக்களைப் பயிலுங்கள்: ஔ, ஓ, ஒ, வ, ங, ல, ர, ழ.',
+    titleTamil: 'பிரிவு 3: தமிழ் எழுத்து உருவாக்கம்',
+    titleEnglish: 'Section 3: Tamil Character Formation',
+    descriptionTamil: 'உயிர், மெய், உயிர்மெய், குறில்-நெடில், புள்ளி, இரட்டிப்பு மற்றும் மெல்லின-வல்லின இணைப்புகளை முழுமையாகப் பயிலுங்கள்.',
+    descriptionEnglish: 'Master Tamil script formation: all 12 vowels, 18 consonants, Uyirmei matras, pulli, doubling, and nasal-stop pairs.',
     lessons: [
       {
         id: 'u3-l1',
         unitId: 'unit-3',
         order: 1,
-        titleTamil: 'கீழ் வரிசை எழுத்துக்கள்: ஔ ஓ ஒ வ ங ல ர ழ',
-        titleEnglish: 'Bottom Row: ஔ ஓ ஒ வ ங ல ர ழ',
-        descriptionTamil: 'இடது மற்றும் வலது கை கீழ் வரிசை விரல்களால் தட்டச்சு செய்யுங்கள்.',
-        targetKeyLabels: ['ஔ', 'ஓ', 'ஒ', 'வ', 'ங', 'ல', 'ர', 'ழ'],
-        stages: [
-          {
-            id: 'u3-l1-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'கீழ் வரிசை எழுத்துக்களைப் பயிற்சி செய்யுங்கள்.',
-            targetCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Slash'],
-            targetText: 'ஒ ஓ ஔ வ ங ல ர ழ ஒ ஓ ஔ',
-            minAccuracy: 85,
-            minWpm: 8,
+        titleTamil: 'உயிரெழுத்துக்கள் (12 Vowels)',
+        titleEnglish: 'All 12 Tamil Vowels',
+        descriptionTamil: 'குறில் மற்றும் நெடில் உயிரெழுத்துக்கள் அ முதல் ஔ வரை அனைத்தையும் பயிலுங்கள்.',
+        descriptionEnglish: 'Practise all 12 independent Tamil vowels (அ–ஔ) across home, upper, and lower rows.',
+        targetKeyLabels: ['அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-pinky', 'left-ring', 'left-middle', 'left-index', 'thumb'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u3-l1',
+          codes: ['KeyA', 'KeyQ', 'KeyS', 'KeyW', 'KeyD', 'KeyE', 'KeyG', 'KeyT', 'KeyR', 'KeyC', 'KeyX', 'KeyZ', 'Space'],
+          baseWpm: 16,
+          rounds: {
+            recognition: {
+              ta: '12 உயிரெழுத்துக்களையும் வரிசையாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ',
+            },
+            repetition: {
+              ta: 'குறில் - நெடில் இணைகளாக உயிரெழுத்துக்களைப் பயிலுங்கள்.',
+              text: 'அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ',
+            },
+            combinations: {
+              ta: 'உயிரெழுத்துக்களில் தொடங்கும் எளிய சொற்களைப் பயிலுங்கள்.',
+              text: 'அம்மா ஆடு இலை ஈ எலி ஏணி ஐந்து ஒன்று ஓடம் ஔவை',
+            },
+            words: {
+              ta: 'உயிரெழுத்துச் சொற்களைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'அன்பு ஆசை இனிமை ஈகை உலகம் ஊர் எளிமை ஏற்றம் ஐயம் ஒளி ஓசை ஔடதம்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: 12 உயிர் எழுத்துக்கள் மற்றும் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ அம்மா ஆடு இலை உலகம் ஊர் எலி ஏணி ஒன்று ஓடம் ஔவை',
+            },
           },
-          {
-            id: 'u3-l1-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'புள்ளியுடன் கீழ் வரிசை மெய்களைத் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyV', 'KeyB', 'KeyN', 'KeyM', 'Slash', 'KeyF'],
-            targetText: 'வ் ங் லீ ர் ழ் வ் ங் லீ ர் ழ்',
-            minAccuracy: 90,
-            minWpm: 12,
+        }),
+      },
+      {
+        id: 'u3-l2',
+        unitId: 'unit-3',
+        order: 2,
+        titleTamil: 'மெய்யெழுத்துக்கள் (18 Consonants)',
+        titleEnglish: 'All 18 Tamil Consonants',
+        descriptionTamil: 'வல்லினம் (க ச ட த ப ற), மெல்லினம் (ங ஞ ண ந ம ன), இடையினம் (ய ர ல வ ழ ள) ஆகியவற்றைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Practise all 18 consonants grouped by Vallinam, Mellinam, and Idaiyinam with Pulli (F).',
+        targetKeyLabels: ['க ச ட த ப ற', 'ங ஞ ண ந ம ன', 'ய ர ல வ ழ ள'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+        newlyIntroducedKeys: [],
+        supportingKeys: ['KeyF', 'Space'],
+        fingerGroups: ['right-index', 'right-middle', 'right-ring', 'right-pinky', 'left-index', 'thumb'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u3-l2',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+          baseWpm: 16,
+          rounds: {
+            recognition: {
+              ta: 'வல்லின, மெல்லின, இடையின மெய்களை வரிசையாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'க ச ட த ப ற ங ஞ ண ந ம ன ய ர ல வ ழ ள',
+            },
+            repetition: {
+              ta: 'அனைத்து 18 மெய்களுக்கும் F விசையால் புள்ளி இட்டுப் பயிலுங்கள்.',
+              text: 'க் ச் ட் த் ப் ற் ங் ஞ் ண் ந் ம் ன் ய் ர் ல் வ் ழ் ள்',
+            },
+            combinations: {
+              ta: 'வல்லினம், மெல்லினம், இடையினம் எனப் பிரித்துத் தட்டச்சு செய்யுங்கள்.',
+              text: 'கசடதபற ஙஞணநமன யரலவழள க் ச் ட் த் ப் ற் ங் ஞ் ண் ந் ம் ன்',
+            },
+            words: {
+              ta: 'மெய்யெழுத்துக்கள் நிறைந்த சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'கல் பல் நல் வில் செல் மண் கண் பண் பொன் அன்பர் தம்பி தமிழ் வாழ்க',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: 18 மெய்களையும் சொற்களையும் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'க் ங் ச் ஞ் ட் ண் த் ந் ப் ம் ய் ர் ல் வ் ழ் ள் ற் ன் கல் மண் பொன் தமிழ் வாழ்க',
+            },
           },
-          {
-            id: 'u3-l1-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'கீழ் வரிசை எழுத்துக்களை முழுமையாகத் தட்டச்சு செய்து தேர்ச்சி பெறுங்கள்.',
-            targetCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Slash'],
-            targetText: 'ஒ ஓ ஔ வ ங ல ர ழ வ் ங் லீ ர் ழ்',
-            minAccuracy: 92,
-            minWpm: 15,
+        }),
+      },
+      {
+        id: 'u3-l3',
+        unitId: 'unit-3',
+        order: 3,
+        titleTamil: 'உயிர்மெய் இணைப்பு (Consonant-Vowel)',
+        titleEnglish: 'Consonant-Vowel (Uyirmei)',
+        descriptionTamil: 'மெய் + உயிர் (க+ஆ=கா, த+இ=தி, ம+ஊ=மூ) என இரு விசைகளில் உயிர்மெய் உருவாக்குவதைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Master two-keystroke Uyirmei composition: consonant followed by vowel key.',
+        targetKeyLabels: ['க கா கி கீ கு கூ கெ கே கை கொ கோ கௌ'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-pinky', 'left-ring', 'left-middle', 'left-index', 'right-index', 'right-middle', 'right-ring', 'thumb'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u3-l3',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+          baseWpm: 16,
+          rounds: {
+            recognition: {
+              ta: 'க வரிசை உயிர்மெய் எழுத்துக்களை வரிசையாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'க கா கி கீ கு கூ கெ கே கை கொ கோ கௌ',
+            },
+            repetition: {
+              ta: 'த மற்றும் ப வரிசை உயிர்மெய் எழுத்துக்களைப் பயிலுங்கள்.',
+              text: 'த தா தி தீ து தூ தெ தே தை தொ தோ தௌ ப பா பி பீ பு பூ',
+            },
+            combinations: {
+              ta: 'ம மற்றும் வ வரிசை உயிர்மெய் எழுத்துக்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ம மா மி மீ மு மூ மெ மே மை மொ மோ மௌ வ வா வி வீ வு வூ',
+            },
+            words: {
+              ta: 'உயிர்மெய் எழுத்துக்கள் கொண்ட சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'காலை மாலை வேலை சோலை பூனை யானை கீரை கோழி தோழி மௌனம் தென்றல் மேகம்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: உயிர்மெய் வரிசைகளையும் சொற்களையும் தட்டச்சு செய்யுங்கள்.',
+              text: 'க கா கி கீ கு கூ கெ கே கை கொ கோ கௌ காலை மாலை சோலை பூனை கோழி மௌனம் மேகம்',
+            },
           },
-        ],
+        }),
+      },
+      {
+        id: 'u3-l4',
+        unitId: 'unit-3',
+        order: 4,
+        titleTamil: 'குறில் & நெடில் வேறுபாடு (Short & Long)',
+        titleEnglish: 'Short & Long Vowels',
+        descriptionTamil: 'குறில் மற்றும் நெடில் எழுத்துக்களின் துல்லியமான விசை வேறுபாட்டைச் சொற்கள் மூலம் பயிலுங்கள்.',
+        descriptionEnglish: 'Build accuracy distinguishing short (குறில்) and long (நெடில்) vowel pairs in Tamil words.',
+        targetKeyLabels: ['அ/ஆ', 'இ/ஈ', 'உ/ஊ', 'எ/ஏ', 'ஒ/ஓ'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-pinky', 'left-ring', 'left-middle', 'left-index', 'thumb'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u3-l4',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+          baseWpm: 16,
+          rounds: {
+            recognition: {
+              ta: 'குறில் - நெடில் இணைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'க கா கி கீ கு கூ கெ கே கொ கோ ப பா பி பீ பு பூ பெ பே பொ போ',
+            },
+            repetition: {
+              ta: 'பல்-பால், கல்-கால், விதி-வீதி இணைகளைப் பயிலுங்கள்.',
+              text: 'பல் பால் கல் கால் விதி வீதி மன் மான் குடம் கூடம்',
+            },
+            combinations: {
+              ta: 'எடு-ஏடு, கொடு-கோடு, தொடு-தோடு, மலை-மாலை இணைகளைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'எடு ஏடு கொடு கோடு தொடு தோடு மலை மாலை படு பாடு நடு நாடு',
+            },
+            words: {
+              ta: 'குறில் நெடில் பொருள் வேறுபடும் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'பல் பால் கல் கால் வில் வீடு குளம் கூடு எலி ஏணி கொடி கோழி மனம் மானம்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: குறில்-நெடில் இணைகளை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'பல் பால் கல் கால் விதி வீதி குடம் கூடம் எடு ஏடு கொடு கோடு மலை மாலை மனம் மானம்',
+            },
+          },
+        }),
+      },
+      {
+        id: 'u3-l5',
+        unitId: 'unit-3',
+        order: 5,
+        titleTamil: 'புள்ளி & மெய் இரட்டிப்பு (Pulli & Doubling)',
+        titleEnglish: 'Pulli & Consonant Doubling',
+        descriptionTamil: 'சொல்லின் இறுதியில் F (்) இடவும், இரட்டை மெய்களை (க்க, ப்ப, த்த) F இன்றித் தானியங்கிப் புள்ளியுடன் தட்டச்சு செய்யவும் பயிலுங்கள்.',
+        descriptionEnglish: 'Practise explicit Pulli (F) at word endings and Tamil99 Rule 4 automatic doubling (e.g. க+க = க்க).',
+        targetKeyLabels: ['F (்)', 'க்க', 'ப்ப', 'த்த', 'ச்ச', 'ட்ட', 'ற்ற'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+        newlyIntroducedKeys: [],
+        supportingKeys: ['KeyF', 'Space'],
+        fingerGroups: ['left-index', 'right-index', 'right-middle', 'right-ring', 'right-pinky'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u3-l5',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+          baseWpm: 17,
+          rounds: {
+            recognition: {
+              ta: 'ஒரே மெய் விசையை இருமுறை அழுத்தி இரட்டை மெய் உருவாக்குங்கள்.',
+              text: 'க்க ப்ப த்த ச்ச ட்ட ற்ற ம்ம ன்ன ல்ல ள்ள',
+            },
+            repetition: {
+              ta: 'அக்கா, அப்பா, அம்மா, அண்ணன் என இரட்டை மெய்களைப் பயிலுங்கள்.',
+              text: 'அக்கா அப்பா அம்மா அத்தை அண்ணன் தம்பி கப்பல் பட்டம்',
+            },
+            combinations: {
+              ta: 'சொல் இறுதி மெய்களுக்கு F விசையால் புள்ளி இட்டுப் பயிலுங்கள்.',
+              text: 'பல் கல் மண் பொன் தமிழ் கண் பள்ளி வெள்ளி புள்ளி கத்தி',
+            },
+            words: {
+              ta: 'புள்ளி மற்றும் இரட்டை மெய் உள்ள சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம் நன்றி பக்கம் சட்டம் பட்டம் வெற்றி முத்து புத்தி கப்பல் அண்ணன் தங்கை',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: இரட்டை மெய் மற்றும் புள்ளிச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'அம்மா அப்பா அக்கா அண்ணன் வணக்கம் வெற்றி பக்கம் சட்டம் முத்து கப்பல் தமிழ் நன்றி',
+            },
+          },
+        }),
+      },
+      {
+        id: 'u3-l6',
+        unitId: 'unit-3',
+        order: 6,
+        titleTamil: 'மெல்லின-வல்லின இணைகள் (Rule 5 Pairs)',
+        titleEnglish: 'Mellinam-Vallinam Pairs',
+        descriptionTamil: 'தமிழ்99 விதி 5: ங்க, ஞ்ச, ண்ட, ந்த, ம்ப, ன்ற இணைகளை F அழுத்தாமல் நேரடியாகத் தட்டச்சு செய்யப் பயிலுங்கள்.',
+        descriptionEnglish: 'Master Tamil99 Rule 5 automatic pulli pairs: ங்க, ஞ்ச, ண்ட, ந்த, ம்ப, ன்ற.',
+        targetKeyLabels: ['ங்க', 'ஞ்ச', 'ண்ட', 'ந்த', 'ம்ப', 'ன்ற'],
+        previouslyIntroducedKeys: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-index', 'right-index', 'right-middle', 'right-ring', 'right-pinky'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u3-l6',
+          codes: [...HOME_ROW_ALL, ...UPPER_ROW_ALL, ...LOWER_ROW_ALL],
+          baseWpm: 17,
+          rounds: {
+            recognition: {
+              ta: '6 மெல்லின-வல்லின இணைகளையும் நேரடியாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'ங்க ஞ்ச ண்ட ந்த ம்ப ன்ற ங்க ஞ்ச ண்ட ந்த ம்ப ன்ற',
+            },
+            repetition: {
+              ta: 'அங்கம் மஞ்சம் பண்டம் பந்தம் அம்பு கன்று எனப் பயிலுங்கள்.',
+              text: 'அங்கம் மஞ்சம் பண்டம் பந்தம் அம்பு கன்று அங்கம் மஞ்சம்',
+            },
+            combinations: {
+              ta: 'இணை எழுத்துக்களுடன் உயிர் சேர்த்து (ங்கி, ந்தி, ம்பா, ன்று) பயிலுங்கள்.',
+              text: 'தங்கை பஞ்சு வண்டி பந்தி தம்பி இன்று நன்று சிங்கம் தங்கம்',
+            },
+            words: {
+              ta: 'மெல்லின-வல்லின இணைச் சொற்களைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'அங்கம் சிங்கம் தங்கம் மஞ்சம் நெஞ்சம் வண்டி பண்டம் பந்தம் தந்தை தம்பி கும்பம் கன்று இன்று நன்றி',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: 6 இணைகளையும் வேகமாகவும் துல்லியமாகவும் தட்டச்சு செய்யுங்கள்.',
+              text: 'தங்கம் சிங்கம் தங்கை நெஞ்சம் பஞ்சு வண்டி பண்டம் தந்தை தம்பி அம்பு இன்று நன்று கன்று',
+            },
+          },
+        }),
       },
     ],
   },
 
-  // ── Unit 4: Shift Layer (Grantha & Aytham) ──
+  // ════════════════════════════════════════════════════════════════
+  // SECTION 4: WORD BUILDING
+  // ════════════════════════════════════════════════════════════════
   {
     id: 'unit-4',
     order: 4,
-    titleTamil: 'பிரிவு 4: ஷிப்ட் மற்றும் கிரந்த எழுத்துக்கள் (Shift Layer)',
-    titleEnglish: 'Unit 4: Shift Layer & Grantha',
-    descriptionTamil: 'Shift விசையைப் பிடித்து ஸ, ஷ, ஜ, ஹ, க்ஷ, ஸ்ரீ, ஃ தட்டச்சு செய்யுங்கள்.',
+    titleTamil: 'பிரிவு 4: சொல் உருவாக்கம் (Word Building)',
+    titleEnglish: 'Section 4: Word Building',
+    descriptionTamil: 'எளிய இரு-எழுத்துச் சொற்கள் முதல் அன்றாடத் தமிழ் சொற்கள் மற்றும் கூட்டுச் சொற்கள் வரை தட்டச்சு செய்யப் பயிலுங்கள்.',
+    descriptionEnglish: 'Build speed and fluency with meaningful Tamil words from short 2-letter words to common everyday and compound vocabulary.',
     lessons: [
       {
         id: 'u4-l1',
         unitId: 'unit-4',
         order: 1,
-        titleTamil: 'கிரந்த எழுத்துக்கள் & ஆய்த எழுத்து',
-        titleEnglish: 'Grantha: Q(ஸ), W(ஷ), E(ஜ), R(ஹ), T(க்ஷ), Y(ஸ்ரீ), F(ஃ)',
-        descriptionTamil: 'Shift பிடித்து கிரந்த எழுத்துக்களைத் தட்டச்சு செய்யுங்கள்.',
-        targetKeyLabels: ['ஸ', 'ஷ', 'ஜ', 'ஹ', 'க்ஷ', 'ஸ்ரீ', 'ஃ'],
-        stages: [
-          {
-            id: 'u4-l1-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'Shift பிடித்து ஸ, ஷ, ஜ, ஹ, க்ஷ, ஸ்ரீ, ஃ தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyF'],
-            targetText: 'ஸ ஷ ஜ ஹ க்ஷ ஸ்ரீ ஃ ஸ ஷ ஜ',
-            minAccuracy: 85,
-            minWpm: 8,
+        titleTamil: 'சிறு சொற்கள் (Short Words)',
+        titleEnglish: 'Short Tamil Words',
+        descriptionTamil: 'இரு மற்றும் மூன்று எழுத்துக்களில் அமையும் எளிய தமிழ் சொற்களைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Practise crisp 2- and 3-character Tamil words for rhythm and accuracy.',
+        targetKeyLabels: ['கல்', 'மண்', 'பூ', 'தீ', 'நீர்', 'வாய்', 'கை'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-index', 'right-index', 'left-middle', 'right-middle', 'thumb'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u4-l1',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 18,
+          rounds: {
+            recognition: {
+              ta: 'ஓரெழுத்து மற்றும் ஈரெழுத்துச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தீ பூ ஈ வா போ கை மை தை பை கல் பல் மண் கண் பொன்',
+            },
+            repetition: {
+              ta: 'மூவெழுத்துச் சொற்களைத் தாளத்துடன் தட்டச்சு செய்யுங்கள்.',
+              text: 'மரம் நலம் பலம் நிலா மலை கலை வால் பால் கால் நீர் ஊர் தேர்',
+            },
+            combinations: {
+              ta: 'இயற்கை மற்றும் உடல் உறுப்புச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'கண் காது மூக்கு வாய் கை கால் தலை மழை வெயில் காற்று வானம் நிலம்',
+            },
+            words: {
+              ta: 'சிறு சொற்களின் தொகுப்பைப் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'அன்பு பண்பு கல்வி செல்வம் வீரம் ஈகை உண்மை நன்மை இன்பம் அறம் மறம் திறம் ஒளி வழி',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: சிறு தமிழ் சொற்களை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'கல் மண் பொன் நீர் பூ மரம் மலை நிலா வானம் காற்று அன்பு பண்பு கல்வி உண்மை நன்மை ஒளி',
+            },
           },
-          {
-            id: 'u4-l1-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'கிரந்த எழுத்துக்களை சொற்களில் பயிற்சி செய்யுங்கள்.',
-            targetCodes: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY'],
-            targetText: 'ஸ்ரீ ஜா ஷா ஸா ஹா க்ஷா ஸ்ரீ',
-            minAccuracy: 88,
-            minWpm: 10,
+        }),
+      },
+      {
+        id: 'u4-l2',
+        unitId: 'unit-4',
+        order: 2,
+        titleTamil: 'அன்றாடப் பொதுச் சொற்கள் (Common Words)',
+        titleEnglish: 'Common Everyday Vocabulary',
+        descriptionTamil: 'தினசரி வாழ்வில் அதிகம் பயன்படுத்தப்படும் தமிழ் சொற்களை வேகமாகத் தட்டச்சு செய்யப் பயிலுங்கள்.',
+        descriptionEnglish: 'Build muscle memory on high-frequency everyday Tamil nouns, verbs, and adjectives.',
+        targetKeyLabels: ['வணக்கம்', 'நன்றி', 'காலை', 'பள்ளி', 'வீடு'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-index', 'right-index', 'left-ring', 'right-ring', 'thumb'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u4-l2',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 19,
+          rounds: {
+            recognition: {
+              ta: 'வாழ்த்து மற்றும் மரியாதைச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம் நன்றி நலம் வாழ்க வருக மகிழ்ச்சி அன்பு துணை',
+            },
+            repetition: {
+              ta: 'நேரம் மற்றும் இடப் பெயர்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'காலை மதியம் மாலை இரவு இன்று நேற்று நாளை வீடு பள்ளி ஊர் நகரம்',
+            },
+            combinations: {
+              ta: 'உறவுகள் மற்றும் உணவுச் சொற்களைப் பயிலுங்கள்.',
+              text: 'அம்மா அப்பா அக்கா அண்ணன் தம்பி தங்கை தாத்தா பாட்டி சோறு பால் பழம் நீர்',
+            },
+            words: {
+              ta: 'பொதுவான தமிழ் வினைச்சொற்களையும் பெயர்ச்சொற்களையும் தட்டச்சு செய்யுங்கள்.',
+              text: 'படிக்க எழுத பேச கேட்க நடக்க ஓட பாட ஆட சிரிக்க நினைக்க உதவ கற்க வெல்ல',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: அன்றாடச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம் நன்றி காலை மாலை இன்று நாளை வீடு பள்ளி அம்மா அப்பா தம்பி பழம் படிக்க எழுத மகிழ்ச்சி',
+            },
           },
-          {
-            id: 'u4-l1-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'ஆய்த எழுத்தும் கிரந்த எழுத்துக்களும் கலந்த தேர்வு.',
-            targetCodes: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyF'],
-            targetText: 'அஃது இஃது ஸ்ரீராம் ஜனா ஷண்முகம்',
-            minAccuracy: 90,
-            minWpm: 12,
+        }),
+      },
+      {
+        id: 'u4-l3',
+        unitId: 'unit-4',
+        order: 3,
+        titleTamil: 'நீண்ட மற்றும் கூட்டுச் சொற்கள் (Longer Words)',
+        titleEnglish: 'Compound & Longer Words',
+        descriptionTamil: 'பல அசைகள் கொண்ட நீண்ட தமிழ் சொற்களையும் கூட்டுச் சொற்களையும் தட்டச்சு செய்யப் பயிலுங்கள்.',
+        descriptionEnglish: 'Practise multi-syllable and compound Tamil words requiring smooth finger transitions.',
+        targetKeyLabels: ['தமிழ்நாடு', 'பல்கலைக்கழகம்', 'திருவள்ளுவர்'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-pinky', 'left-index', 'right-index', 'right-pinky', 'thumb'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u4-l3',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 20,
+          rounds: {
+            recognition: {
+              ta: 'நான்கு முதல் ஆறு எழுத்துச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'செந்தமிழ் திருக்குறள் தமிழ்நாடு பொங்கல் தீபாவளி கணிப்பொறி',
+            },
+            repetition: {
+              ta: 'கல்வி மற்றும் தொழில்நுட்பச் சொற்களைப் பயிலுங்கள்.',
+              text: 'விசைப்பலகை தட்டச்சு மின்னஞ்சல் இணையதளம் பல்கலைக்கழகம் நூலகம்',
+            },
+            combinations: {
+              ta: 'இலக்கியம் மற்றும் பண்பாட்டுச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'திருவள்ளுவர் பாரதியார் இலக்கியம் பண்பாடு நாகரிகம் தன்னம்பிக்கை',
+            },
+            words: {
+              ta: 'நீண்ட கூட்டுச் சொற்களைத் தடுமாற்றமின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'தாய்மொழி செம்மொழி அறிவியல் இயற்கை சுற்றுச்சூழல் ஒற்றுமை பெருமை உயர்வு',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: நீண்ட தமிழ் சொற்களை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ்நாடு திருக்குறள் விசைப்பலகை தட்டச்சு இணையதளம் திருவள்ளுவர் தன்னம்பிக்கை தாய்மொழி அறிவியல்',
+            },
           },
-        ],
+        }),
+      },
+      {
+        id: 'u4-l4',
+        unitId: 'unit-4',
+        order: 4,
+        titleTamil: 'சொல் வளம் & கிரந்தச் சொற்கள்',
+        titleEnglish: 'Vocabulary & Grantha Words',
+        descriptionTamil: 'தமிழ் மற்றும் கிரந்த எழுத்துக்கள் கலந்த நவீனப் பயன்பாட்டுச் சொற்களைப் பயிலுங்கள்.',
+        descriptionEnglish: 'Combine Tamil99 base keys with Shift Grantha characters in modern vocabulary.',
+        targetKeyLabels: ['விஞ்ஞானம்', 'சரித்திரம்', 'புத்தகம்'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['left-pinky', 'right-pinky', 'left-index', 'right-index'],
+        difficulty: 4,
+        stages: buildFiveRounds({
+          lessonId: 'u4-l4',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 20,
+          rounds: {
+            recognition: {
+              ta: 'Shift கிரந்த எழுத்துக்கள் கொண்ட சொற்களை அடையாளம் கண்டு தட்டச்சு செய்யுங்கள்.',
+              text: 'ஜனவரி ஜலம் ஹரி ஸ்ரீநகர் விசேஷம் நமஸ்காரம்',
+            },
+            repetition: {
+              ta: 'புத்தகம், சரித்திரம், விஞ்ஞானம் போன்ற சொற்களைப் பயிலுங்கள்.',
+              text: 'புத்தகம் சரித்திரம் விஞ்ஞானம் சிந்தனை திட்டம் முயற்சி',
+            },
+            combinations: {
+              ta: 'நவீனத் தமிழ் மற்றும் அறிவியல் சொற்களைப் பயிலுங்கள்.',
+              text: 'பயிற்சி தேர்வு வெற்றி வேகம் துல்லியம் சாதனை',
+            },
+            words: {
+              ta: 'பல்துறை தமிழ் சொற்களைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'விஞ்ஞானம் கணிதம் வரலாறு பூகோளம் இலக்கணம் கவிதை கட்டுரை நாடகம் இசை ஓவியம்',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: சொல் வளத் தொகுப்பை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'புத்தகம் விஞ்ஞானம் சரித்திரம் விசேஷம் பயிற்சி வெற்றி துல்லியம் கணிதம் வரலாறு இலக்கணம்',
+            },
+          },
+        }),
       },
     ],
   },
 
-  // ── Unit 5: Uyirmei Composition (Rule 1 & Rule 2) ──
+  // ════════════════════════════════════════════════════════════════
+  // SECTION 5: SENTENCE PRACTICE
+  // ════════════════════════════════════════════════════════════════
   {
     id: 'unit-5',
     order: 5,
-    titleTamil: 'பிரிவு 5: உயிர்மெய் புணர்ச்சி (Uyirmei Composition)',
-    titleEnglish: 'Unit 5: Uyirmei Composition (Rules 1 & 2)',
-    descriptionTamil: 'மெய்யெழுத்தைத் தட்டச்சு செய்த பின் உயிர் விசையை அழுத்தினால் உயிர்மெய் உருவாகும்.',
+    titleTamil: 'பிரிவு 5: வாக்கியப் பயிற்சி (Sentence Practice)',
+    titleEnglish: 'Section 5: Sentence Practice',
+    descriptionTamil: 'இருசொல் தொடர்கள் முதல் முழுமையான அன்றாட மற்றும் நீண்ட வாக்கியங்களை நிறுத்தற்குறிகளுடன் தட்டச்சு செய்யுங்கள்.',
+    descriptionEnglish: 'Progress from two-word phrases to short, everyday, and punctuated multi-clause Tamil sentences.',
     lessons: [
       {
         id: 'u5-l1',
         unitId: 'unit-5',
         order: 1,
-        titleTamil: 'மெய் + உயிர் இணைவு (Rule 1: k+g->மெ, h+s->கி)',
-        titleEnglish: 'Consonant + Vowel Key -> Matra',
-        descriptionTamil: 'ம(k) + எ(g) = மெ; க(h) + இ(s) = கி; த(l) + ஆ(q) = தா; ப(j) + ஈ(w) = பீ.',
-        targetKeyLabels: ['மெ', 'கி', 'தா', 'பீ', 'டு', 'சை', 'கோ', 'கௌ'],
-        stages: [
-          {
-            id: 'u5-l1-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'மெய்யை அடித்தவுடன் உயிர் விசையை அழுத்தவும் (எ.கா. k + g = மெ).',
-            targetCodes: ['KeyK', 'KeyG', 'KeyH', 'KeyS', 'KeyL', 'KeyQ', 'KeyJ', 'KeyW'],
-            targetText: 'மெ கி தா பீ டு சை கோ கௌ',
-            minAccuracy: 88,
-            minWpm: 10,
+        titleTamil: 'இருசொல் தொடர்கள் (Two-Word Phrases)',
+        titleEnglish: 'Two-Word Combinations',
+        descriptionTamil: 'இரண்டு சொற்களை இடைவெளியுடன் இணைத்துத் தாளத்துடன் தட்டச்சு செய்யப் பயிலுங்கள்.',
+        descriptionEnglish: 'Develop smooth Space-bar rhythm between paired Tamil words.',
+        targetKeyLabels: ['இனிய காலை', 'நல்ல மனம்', 'தமிழ் வாழ்க'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space'],
+        fingerGroups: ['thumb', 'left-index', 'right-index'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u5-l1',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 20,
+          rounds: {
+            recognition: {
+              ta: 'இருசொல் வாழ்த்துத் தொடர்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'இனிய காலை இனிய மாலை நல்ல நாள் தமிழ் வாழ்க',
+            },
+            repetition: {
+              ta: 'பண்புத் தொடர்களைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'நல்ல மனம் தூய அன்பு இனிய சொல் உயர்ந்த எண்ணம்',
+            },
+            combinations: {
+              ta: 'இயற்கை மற்றும் கல்வித் தொடர்களைப் பயிலுங்கள்.',
+              text: 'பசுமை வனம் தென்றல் காற்று குளிர்ந்த நீர் புதிய கல்வி',
+            },
+            words: {
+              ta: 'பல இருசொல் தொடர்களைப் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'தாய் மொழி தமிழ் நாடு திருக் குறள் இனிய பாடல் நல்ல நண்பன் தினசரி பயிற்சி',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: இருசொல் தொடர்களை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'இனிய காலை நல்ல மனம் தூய அன்பு தமிழ் வாழ்க புதிய கல்வி தினசரி பயிற்சி',
+            },
           },
-          {
-            id: 'u5-l1-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'பல்வேறு உயிர்மெய் எழுத்துக்களைத் தட்டச்சு செய்து பழகவும்.',
-            targetCodes: ['KeyH', 'KeyK', 'KeyL', 'KeyJ'],
-            targetText: 'க கா கி கீ கு கூ கெ கே கை கொ கோ கௌ',
-            minAccuracy: 90,
-            minWpm: 12,
+        }),
+      },
+      {
+        id: 'u5-l2',
+        unitId: 'unit-5',
+        order: 2,
+        titleTamil: 'குறு வாக்கியங்கள் (Short Sentences)',
+        titleEnglish: 'Short Sentences',
+        descriptionTamil: 'எளிய மூன்று முதல் நான்கு சொற்கள் கொண்ட குறு வாக்கியங்களைத் தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Type concise 3- to 4-word Tamil sentences with periods.',
+        targetKeyLabels: ['தமிழ் என் தாய்மொழி.', 'தினம் பாடம் படி.'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space', 'Period'],
+        fingerGroups: ['thumb', 'right-ring', 'left-index', 'right-index'],
+        difficulty: 2,
+        stages: buildFiveRounds({
+          lessonId: 'u5-l2',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 21,
+          rounds: {
+            recognition: {
+              ta: 'எளிய குறு வாக்கியங்களை முற்றுப்புள்ளியுடன் (.) தட்டச்சு செய்யுங்கள்.',
+              text: 'நான் தமிழ் கற்கிறேன். தமிழ் இனிய மொழி.',
+            },
+            repetition: {
+              ta: 'நல்ல பழக்கங்களைக் கூறும் குறு வாக்கியங்களைப் பயிலுங்கள்.',
+              text: 'தினம் பாடம் படி. உண்மை எப்போதும் வெல்லும்.',
+            },
+            combinations: {
+              ta: 'இயற்கை சார்ந்த குறு வாக்கியங்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'காலை வெயில் இதமானது. மழை நன்றாகப் பெய்தது. பூக்கள் மலர்ந்தன.',
+            },
+            words: {
+              ta: 'குறு வாக்கியத் தொகுப்பைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ் என் தாய்மொழி. கல்வி கரையில. முயற்சி திருவினையாக்கும். அன்பே சிவம்.',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: குறு வாக்கியங்களைப் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'நான் தமிழ் கற்கிறேன். தமிழ் இனிய மொழி. தினம் பாடம் படி. முயற்சி திருவினையாக்கும்.',
+            },
           },
-          {
-            id: 'u5-l1-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'உயிர்மெய் எழுத்துக்கள் அடங்கிய சொற்களை தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyH', 'KeyK', 'KeyL', 'KeyJ'],
-            targetText: 'பள்ளி புத்தகம் ஆசிரியர் கல்வி வெற்றி',
-            minAccuracy: 92,
-            minWpm: 15,
+        }),
+      },
+      {
+        id: 'u5-l3',
+        unitId: 'unit-5',
+        order: 3,
+        titleTamil: 'அன்றாட வாக்கியங்கள் (Everyday Sentences)',
+        titleEnglish: 'Everyday Sentences',
+        descriptionTamil: 'அன்றாட உரையாடல் மற்றும் பழமொழி வாக்கியங்களைச் சரளமாகத் தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Build rhythm on natural everyday Tamil sentences and classic proverbs.',
+        targetKeyLabels: ['அறிவே ஆற்றல்.', 'ஒற்றுமையே வலிமை.'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space', 'Period', 'Comma'],
+        fingerGroups: ['thumb', 'right-middle', 'right-ring'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u5-l3',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 22,
+          rounds: {
+            recognition: {
+              ta: 'அன்றாட வாழ்த்து மற்றும் நலன் விசாரிப்பு வாக்கியங்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம், நீங்கள் நலமாக இருக்கிறீர்களா? நான் நலமாக இருக்கிறேன்.',
+            },
+            repetition: {
+              ta: 'பழமொழி மற்றும் நீதி வாக்கியங்களைப் பயிலுங்கள்.',
+              text: 'அறிவே ஆற்றல். ஒற்றுமையே வலிமை. காலமே பொன் போன்றது.',
+            },
+            combinations: {
+              ta: 'பள்ளி மற்றும் பயிற்சி தொடர்பான வாக்கியங்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தினமும் பத்து நிமிடம் தமிழ் தட்டச்சுப் பயிற்சி செய்யுங்கள்.',
+            },
+            words: {
+              ta: 'பல அன்றாட வாக்கியங்களைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'இன்று வானம் தெளிவாக உள்ளது. பறவைகள் வானில் பறக்கின்றன. நண்பர்களுடன் சேர்ந்து படிப்போம்.',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: அன்றாட வாக்கியங்களை வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம், நீங்கள் நலமாக இருக்கிறீர்களா? அறிவே ஆற்றல். தினமும் தமிழ் தட்டச்சுப் பயிற்சி செய்யுங்கள்.',
+            },
           },
-        ],
+        }),
+      },
+      {
+        id: 'u5-l4',
+        unitId: 'unit-5',
+        order: 4,
+        titleTamil: 'நீண்ட வாக்கியங்கள் & நிறுத்தற்குறிகள்',
+        titleEnglish: 'Longer Sentences & Punctuation',
+        descriptionTamil: 'கமா (,), கேள்விக்குறி (?), முற்றுப்புள்ளி (.) ஆகியவற்றுடன் நீண்ட வாக்கியங்களைத் தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Master multi-clause sentences with commas, question marks, exclamation marks, and periods.',
+        targetKeyLabels: [',', '.', '?', '!'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space', 'Period', 'Comma', 'Slash', 'Digit1'],
+        fingerGroups: ['right-middle', 'right-ring', 'right-pinky', 'left-pinky', 'thumb'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u5-l4',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 22,
+          rounds: {
+            recognition: {
+              ta: 'நிறுத்தற்குறிகள் (.,?!) உள்ள வாக்கியங்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம்! இன்று என்ன நாள்? இன்று திங்கள், நாளை செவ்வாய்.',
+            },
+            repetition: {
+              ta: 'இரு பகுதிகள் கொண்ட வாக்கியங்களைக் கமாவுடன் பயிலுங்கள்.',
+              text: 'முயற்சி செய்தால், வெற்றி நிச்சயம். தமிழ் கற்றால், சிந்தனை வளரும்.',
+            },
+            combinations: {
+              ta: 'தமிழ்99 சிறப்பை விளக்கும் வாக்கியங்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ்99 விசைப்பலகையில் விரல்களைச் சரியாக வைத்தால், விரைவாகத் தட்டச்சு செய்யலாம்!',
+            },
+            words: {
+              ta: 'நீண்ட பத்தி வாக்கியங்களைப் பிழையின்றித் தட்டச்சு செய்யுங்கள்.',
+              text: 'கணினியில் நம் தாய்மொழியான தமிழை நேரடியாகவும் பிழையின்றியும் தட்டச்சு செய்வது மிகவும் எளிமையான கலை.',
+            },
+            challenge: {
+              ta: 'வேகத் தேர்வு: நீண்ட வாக்கியங்களை நிறுத்தற்குறிகளுடன் தட்டச்சு செய்யுங்கள்.',
+              text: 'வணக்கம்! முயற்சி செய்தால், வெற்றி நிச்சயம். தமிழ்99 விசைப்பலகையில் விரல்களைச் சரியாக வைத்தால், விரைவாகத் தட்டச்சு செய்யலாம்!',
+            },
+          },
+        }),
       },
     ],
   },
 
-  // ── Unit 6: Double Consonants & Mellinam-Vallinam Pairs (Rules 4, 5, 7, 8) ──
+  // ════════════════════════════════════════════════════════════════
+  // SECTION 6: FLUENCY & ASSESSMENT
+  // ════════════════════════════════════════════════════════════════
   {
     id: 'unit-6',
     order: 6,
-    titleTamil: 'பிரிவு 6: இரட்டை மெய் மற்றும் இனவெழுத்துக்கள் (Auto-Pulli)',
-    titleEnglish: 'Unit 6: Double Consonants & Pairs (Rules 4, 5, 7)',
-    descriptionTamil: 'ஒரே மெய்யை இருமுறை தட்டச்சு செய்தால் தானாகப் புள்ளி சேரும். மெல்லினத்தை அடுத்து வல்லினம் அடித்தால் புள்ளி ஏறும்.',
+    titleTamil: 'பிரிவு 6: சரளத் தன்மை & மதிப்பீடு (Fluency)',
+    titleEnglish: 'Section 6: Fluency & Assessment',
+    descriptionTamil: 'நேரக் கட்டுப்பாடு, வேக மேம்பாடு, துல்லியப் பயிற்சி மற்றும் தொடக்க நிலை இறுதித் தேர்வு மூலம் உங்கள் திறனை உறுதிப்படுத்துங்கள்.',
+    descriptionEnglish: 'Consolidate speed, accuracy, mixed-key fluency, and complete the Beginner Tamil99 Assessment.',
     lessons: [
       {
         id: 'u6-l1',
         unitId: 'unit-6',
         order: 1,
-        titleTamil: 'ஒரே மெய் இரட்டித்தல் (Rule 4: க+க->க்க)',
-        titleEnglish: 'Double Consonants: க+க->க்க, த+த->த்த, ப+ப->ப்ப',
-        descriptionTamil: 'க வை இருமுறை அழுத்தினால் "க்க", த வை இருமுறை அழுத்தினால் "த்த" உருவாகும்.',
-        targetKeyLabels: ['க்க', 'த்த', 'ப்ப', 'ட்ட', 'ச்ச'],
-        stages: [
-          {
-            id: 'u6-l1-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'ஒரே மெய்யை இருமுறை தட்டச்சு செய்து புள்ளி தோன்றுவதைப் பாருங்கள்.',
-            targetCodes: ['KeyH', 'KeyL', 'KeyJ', 'KeyO', 'BracketLeft'],
-            targetText: 'க்க த்த ப்ப ட்ட ச்ச க்க த்த',
-            minAccuracy: 88,
-            minWpm: 10,
+        titleTamil: 'நேரப் பயிற்சி (Timed Exercise)',
+        titleEnglish: 'Timed Fluency Drill',
+        descriptionTamil: '60 வினாடிகளுக்குள் முழுப் பத்தியையும் சீரான வேகத்தில் தட்டச்சு செய்து முடிக்கவும்.',
+        descriptionEnglish: 'Complete a multi-line Tamil passage within the 60-second timer.',
+        targetKeyLabels: ['⏱ 60s'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space', 'Period', 'Comma'],
+        fingerGroups: ['left-pinky', 'left-ring', 'left-middle', 'left-index', 'thumb', 'right-index', 'right-middle', 'right-ring', 'right-pinky'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u6-l1',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 22,
+          rounds: {
+            recognition: {
+              ta: 'முதல் 30 வினாடிகளுக்கான அடிப்படைச் சரளப் பயிற்சி.',
+              text: 'அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு.',
+            },
+            repetition: {
+              ta: 'நடைமுறைச் சொற்றொடர்களைத் தொடர்ந்து தட்டச்சு செய்யுங்கள்.',
+              text: 'கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக.',
+            },
+            combinations: {
+              ta: 'வேகமும் துல்லியமும் இணையும் தொடர் பயிற்சி.',
+              text: 'இனிய உளவாக இன்னாத கூறல் கனியிருப்பக் காய்கவர்ந் தற்று.',
+            },
+            words: {
+              ta: 'முழுப் பத்தியைத் தாளத்துடன் தட்டச்சு செய்யுங்கள்.',
+              text: 'தொட்டனைத் தூறும் மணற்கேணி மாந்தர்க்குக் கற்றனைத் தூறும் அறிவு. எப்பொருள் யார்யார்வாய்க் கேட்பினும் அப்பொருள் மெய்ப்பொருள் காண்ப தறிவு.',
+            },
+            challenge: {
+              ta: '60 வினாடி நேரப் பயிற்சி: 27+ WPM வேகத்தில் முடிக்கவும்.',
+              text: 'அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு. கற்க கசடறக் கற்பவை கற்றபின் நிற்க அதற்குத் தக. ஒழுக்கம் விழுப்பம் தரலான் ஒழுக்கம் உயிரினும் ஓம்பப் படும்.',
+              timeLimitSeconds: 60,
+            },
           },
-          {
-            id: 'u6-l1-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'இரட்டை மெய்க்குப் பின் உயிர் சேர்த்து தட்டச்சு செய்யுங்கள் (Rule 7: h+h+q->க்கா).',
-            targetCodes: ['KeyH', 'KeyQ', 'KeyL', 'KeyS', 'KeyJ', 'KeyW'],
-            targetText: 'அக்கா பத்தா தப்பி அட்டை பச்சை',
-            minAccuracy: 90,
-            minWpm: 12,
-          },
-          {
-            id: 'u6-l1-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'இரட்டை மெய் அமைந்த சொற்களைத் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyH', 'KeyL', 'KeyJ', 'KeyO'],
-            targetText: 'அம்மா அப்பா அக்கா பாட்டி தம்பி வெற்றி',
-            minAccuracy: 92,
-            minWpm: 15,
-          },
-        ],
+        }),
       },
       {
         id: 'u6-l2',
         unitId: 'unit-6',
         order: 2,
-        titleTamil: 'மெல்லின-வல்லின இணைப்புகள் (Rule 5: ங+க->ங்க, ந+த->ந்த)',
-        titleEnglish: 'Mellinam-Vallinam Auto-Pulli: ங-க, ஞ-ச, ண-ட, ந-த, ம-ப, ன-ற',
-        descriptionTamil: 'ங அடுத்து க அழுத்தினால் "ங்க"; ந அடுத்து த அழுத்தினால் "ந்த".',
-        targetKeyLabels: ['ங்க', 'ஞ்ச', 'ண்ட', 'ந்த', 'ம்ப', 'ன்ற'],
-        stages: [
-          {
-            id: 'u6-l1-s1',
-            stageType: 'learn',
-            title: 'அறிமுகம் (Learn)',
-            instructionTamil: 'மெல்லினத்தைத் தொடர்ந்து வல்லினம் தட்டச்சு செய்தால் தானாகப் புள்ளி சேர்வதைப் பாருங்கள்.',
-            targetCodes: ['KeyB', 'KeyH', 'BracketRight', 'BracketLeft', 'KeyP', 'KeyO', 'Semicolon', 'KeyL', 'KeyK', 'KeyJ', 'KeyI', 'KeyU'],
-            targetText: 'ங்க ஞ்ச ண்ட ந்த ம்ப ன்ற ங்க ந்த',
-            minAccuracy: 88,
-            minWpm: 10,
+        titleTamil: 'வேக மேம்பாடு (Speed Improvement)',
+        titleEnglish: 'Speed Improvement',
+        descriptionTamil: 'அதிகம் பயன்படும் தமிழ் சொற்களை விரைவாகத் தட்டச்சு செய்து உங்கள் WPM வேகத்தை உயர்த்துங்கள்.',
+        descriptionEnglish: 'Push your typing speed using high-frequency rhythmic Tamil passages.',
+        targetKeyLabels: ['25+ WPM'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space', 'Period'],
+        fingerGroups: ['left-index', 'right-index', 'left-middle', 'right-middle', 'thumb'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u6-l2',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 24,
+          rounds: {
+            recognition: {
+              ta: 'விரைவுச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ் மனம் அன்பு பண்பு கல்வி செல்வம் வெற்றி முயற்சி',
+            },
+            repetition: {
+              ta: 'முகப்பு மற்றும் மேல் வரிசை விரைவு வாக்கியங்கள்.',
+              text: 'நாம் தினமும் தமிழ் படிக்கிறோம். தமிழ் மிகவும் இனிமையான மொழி.',
+            },
+            combinations: {
+              ta: 'தொடர் விசை நகர்வுப் பயிற்சி.',
+              text: 'காலை எழுந்தவுடன் படிப்பு பின்பு கனிவு கொடுக்கும் நல்ல பாட்டு.',
+            },
+            words: {
+              ta: 'சீரான வேகத்துடன் முழுப் பத்தியைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'யாதும் ஊரே யாவரும் கேளிர் தீதும் நன்றும் பிறர் தர வாரா. நோதலும் தணிதலும் அவற்றோர் அன்ன.',
+            },
+            challenge: {
+              ta: 'வேகச் சவால்: 29+ WPM இலக்கை அடையுங்கள்.',
+              text: 'யாதும் ஊரே யாவரும் கேளிர் தீதும் நன்றும் பிறர் தர வாரா. நன்மை கடைப்பிடி. அன்புடைமை ஆன்ற குடிப்பிறத்தல் இவ்விரண்டும் பண்புடைமை என்னும் வழக்கு.',
+            },
           },
-          {
-            id: 'u6-l1-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி (Practice)',
-            instructionTamil: 'இனவெழுத்துக்கள் இணைந்த சொற்களைத் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyB', 'KeyH', 'KeyP', 'KeyO', 'Semicolon', 'KeyL', 'KeyK', 'KeyJ'],
-            targetText: 'அங்கம் மஞ்சம் வண்டு பந்தம் அம்பு கன்று',
-            minAccuracy: 90,
-            minWpm: 12,
-          },
-          {
-            id: 'u6-l1-s3',
-            stageType: 'test',
-            title: 'தேர்வு (Test)',
-            instructionTamil: 'இனவெழுத்துச் சொற்களைப் பிழையின்றி தட்டச்சு செய்யுங்கள்.',
-            targetCodes: ['KeyB', 'KeyH', 'Semicolon', 'KeyL', 'KeyK', 'KeyJ'],
-            targetText: 'அங்கம் சங்கம் தங்கம் பந்தம் சொந்தம் அம்பு கன்று',
-            minAccuracy: 92,
-            minWpm: 15,
-          },
-        ],
+        }),
       },
-    ],
-  },
-
-  // ── Unit 7: Sentences and Speed Practice ──
-  {
-    id: 'unit-7',
-    order: 7,
-    titleTamil: 'பிரிவு 7: தொடர் வாக்கியங்கள் (Sentences & Fluency)',
-    titleEnglish: 'Unit 7: Full Sentences & Fluency',
-    descriptionTamil: 'தமிழ்99 தட்டச்சு முறையின் முழுமையான வாக்கியப் பயிற்சிகள்.',
-    lessons: [
       {
-        id: 'u7-l1',
-        unitId: 'unit-7',
-        order: 1,
-        titleTamil: 'பொன்மொழிகள் மற்றும் நல்லெண்ணங்கள்',
-        titleEnglish: 'Proverbs & Golden Sayings',
-        descriptionTamil: 'அனைத்து தமிழ்99 விதிகளும் அடங்கிய எளிய வாக்கியங்கள்.',
-        targetKeyLabels: ['அனைத்து விசைகள்'],
-        stages: [
-          {
-            id: 'u7-l1-s1',
-            stageType: 'practice',
-            title: 'பயிற்சி 1',
-            instructionTamil: 'வாக்கியத்தை நிதானமாகவும் பிழையின்றியும் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: [],
-            targetText: 'தமிழ் ஒரு பழமையான செம்மொழி ஆகும்.',
-            minAccuracy: 90,
-            minWpm: 15,
+        id: 'u6-l3',
+        unitId: 'unit-6',
+        order: 3,
+        titleTamil: 'துல்லிய மேம்பாடு (Accuracy Improvement)',
+        titleEnglish: 'Accuracy Improvement',
+        descriptionTamil: 'ழ, ள, ல, ண, ன, ந, ர, ற போன்ற நுட்பமான மெய்யெழுத்துக்களைப் பிழையின்றித் தட்டச்சு செய்யப் பயிலுங்கள்.',
+        descriptionEnglish: 'Sharpen accuracy on commonly confused Tamil consonants (ழ/ள/ல, ண/ன/ந, ர/ற).',
+        targetKeyLabels: ['ழ/ள/ல', 'ண/ன/ந', 'ர/ற'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space', 'Period', 'Comma'],
+        fingerGroups: ['right-pinky', 'right-index', 'right-middle', 'right-ring'],
+        difficulty: 3,
+        stages: buildFiveRounds({
+          lessonId: 'u6-l3',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 22,
+          rounds: {
+            recognition: {
+              ta: 'ல, ள, ழ வேறுபாட்டுச் சொற்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'கலை களை கழை வலி வளி வழி பால் பாள் பாழ்',
+            },
+            repetition: {
+              ta: 'ண, ன, ந மற்றும் ர, ற வேறுபாட்டுச் சொற்களைப் பயிலுங்கள்.',
+              text: 'மணம் மனம் மரம் மறம் கரி கறி பனி பணி',
+            },
+            combinations: {
+              ta: 'மயங்கொலிச் சொற்களைத் தொடர்களில் தட்டச்சு செய்யுங்கள்.',
+              text: 'வழியில் மழை பொழிந்தது. பள்ளியில் தமிழ் மொழி கற்றோம்.',
+            },
+            words: {
+              ta: 'பிழையின்றிப் பத்தியைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ் மொழியில் லகர, ளகர, ழகர வேறுபாடும், ரகர, றகர வேறுபாடும், ணகர, னகர, நகர வேறுபாடும் மிக முக்கியம்.',
+            },
+            challenge: {
+              ta: 'துல்லியத் தேர்வு: குறைந்தது 92% துல்லியத்துடன் முடிக்கவும்.',
+              text: 'வழியில் மழை பொழிந்தது. பள்ளியில் தமிழ் மொழி கற்றோம். மணம் மனம் மரம் மறம் கலை களை கழை.',
+            },
           },
-          {
-            id: 'u7-l1-s2',
-            stageType: 'practice',
-            title: 'பயிற்சி 2',
-            instructionTamil: 'இரண்டாவது வாக்கியப் பயிற்சி.',
-            targetCodes: [],
-            targetText: 'உழைப்பே உயர்வு தரும் என்பதை நாம் உணர வேண்டும்.',
-            minAccuracy: 92,
-            minWpm: 18,
+        }),
+      },
+      {
+        id: 'u6-l4',
+        unitId: 'unit-6',
+        order: 4,
+        titleTamil: 'கலப்பு விசைத் தேர்ச்சி (Mixed-Key Mastery)',
+        titleEnglish: 'Mixed-Key Exercises',
+        descriptionTamil: 'உயிர், மெய், உயிர்மெய், கிரந்தம், நிறுத்தற்குறி என அனைத்து விசைகளையும் கலந்து தட்டச்சு செய்யுங்கள்.',
+        descriptionEnglish: 'Practise mixed-key passages combining all rows, Grantha Shift keys, and punctuation.',
+        targetKeyLabels: ['அ–ஔ', 'க–ன', 'ஸ–ஃ', '.,?!'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space', 'Period', 'Comma', 'Slash', 'Digit1'],
+        fingerGroups: ['left-pinky', 'left-ring', 'left-middle', 'left-index', 'thumb', 'right-index', 'right-middle', 'right-ring', 'right-pinky'],
+        difficulty: 4,
+        stages: buildFiveRounds({
+          lessonId: 'u6-l4',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 23,
+          rounds: {
+            recognition: {
+              ta: 'எல்லா வரிசைகளும் கலந்த சொற்றொடரைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ்நாடு, இந்தியா, விஞ்ஞானம், ஜனவரி, ஹரி, நன்றி!',
+            },
+            repetition: {
+              ta: 'கேள்வி மற்றும் உணர்ச்சி வாக்கியங்களைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'உங்கள் தாய்மொழி எது? என் தாய்மொழி தமிழ்! எவ்வளவு அழகான மொழி!',
+            },
+            combinations: {
+              ta: 'அறிவியல் மற்றும் இலக்கியக் கலப்பு வாக்கியம்.',
+              text: 'இன்றைய நவீன யுகத்தில் தமிழ்99 விசைப்பலகை மிகவும் பயனுள்ளதாக உள்ளது.',
+            },
+            words: {
+              ta: 'பல வரி கலப்புப் பத்தியைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'பாரதியார், திருவள்ளுவர், ஔவையார் போன்ற புலவர்கள் தமிழுக்குப் பெருமை சேர்த்தனர். நாமும் தினமும் தமிழில் எழுதுவோம்.',
+            },
+            challenge: {
+              ta: 'கலப்பு விசைச் சவால்: பிழையின்றி வேகமாகத் தட்டச்சு செய்யுங்கள்.',
+              text: 'உங்கள் தாய்மொழி எது? என் தாய்மொழி தமிழ்! தமிழ்99 விசைப்பலகையில் விரல்களைச் சரியாக வைத்தால் விரைவாகத் தட்டச்சு செய்யலாம்.',
+            },
           },
-          {
-            id: 'u7-l1-s3',
-            stageType: 'test',
-            title: 'வேகத் தேர்வு (Speed Test)',
-            instructionTamil: '20 WPM வேகத்தில் முழு வாக்கியத்தையும் தட்டச்சு செய்யுங்கள்.',
-            targetCodes: [],
-            targetText: 'கல்வி மனிதனின் வாழ்க்கையில் மிக முக்கியமான செல்வமாகும்.',
-            minAccuracy: 95,
-            minWpm: 20,
+        }),
+      },
+      {
+        id: 'u6-l5',
+        unitId: 'unit-6',
+        order: 5,
+        titleTamil: 'தொடக்க நிலை இறுதித் தேர்வு (Beginner Assessment)',
+        titleEnglish: 'Beginner Assessment',
+        descriptionTamil: 'தமிழ்99 தொடக்க நிலைப் பாடத்திட்டத்தின் இறுதி மதிப்பீட்டுத் தேர்வு. 120 வினாடிகளுக்குள் முடிக்கவும்.',
+        descriptionEnglish: 'Final Beginner Tamil99 Assessment combining posture, accuracy, and speed across a 120-second passage.',
+        targetKeyLabels: ['🏆 Assessment'],
+        previouslyIntroducedKeys: ALL_BASE_KEYS,
+        newlyIntroducedKeys: [],
+        supportingKeys: ['Space', 'Period', 'Comma'],
+        fingerGroups: ['left-pinky', 'left-ring', 'left-middle', 'left-index', 'thumb', 'right-index', 'right-middle', 'right-ring', 'right-pinky'],
+        difficulty: 4,
+        stages: buildFiveRounds({
+          lessonId: 'u6-l5',
+          codes: ALL_BASE_KEYS,
+          baseWpm: 24,
+          rounds: {
+            recognition: {
+              ta: 'இறுதித் தேர்வு முன்னோட்டம்: கைகளை முகப்பு வரிசையில் வைத்துத் தொடங்குங்கள்.',
+              text: 'தாய்மொழி தமிழ் நம் அடையாளம். முறையான பயிற்சி வெற்றியைத் தரும்.',
+            },
+            repetition: {
+              ta: 'வேகமும் துல்லியமும் சமநிலையில் இருக்கட்டும்.',
+              text: 'எண்ணெழுத்து இகழேல். கற்றது கைம்மண் அளவு, கல்லாதது உலகளவு.',
+            },
+            combinations: {
+              ta: 'நீண்ட சொற்றொடர்களில் தாளத்தைத் தக்கவைத்துக் கொள்ளுங்கள்.',
+              text: 'உழைப்பே உயர்வு தரும். முயற்சியுடையார் இகழ்ச்சியடையார்.',
+            },
+            words: {
+              ta: 'இறுதித் தேர்வுப் பயிற்சிப் பத்தியைத் தட்டச்சு செய்யுங்கள்.',
+              text: 'தமிழ் மிகவும் தொன்மையான செம்மொழி. கணினி மற்றும் இணையத்தில் தமிழை எளிதாகப் பயன்படுத்த தமிழ்99 விசைப்பலகை உதவுகிறது.',
+            },
+            challenge: {
+              ta: 'இறுதி மதிப்பீடு (120 வினாடிகள்): 29+ WPM மற்றும் 92%+ துல்லியத்துடன் தேர்ச்சி பெறுங்கள்.',
+              text: 'தமிழ் மிகவும் தொன்மையான செம்மொழி. கணினி மற்றும் இணையத்தில் தமிழை எளிதாகப் பயன்படுத்த தமிழ்99 விசைப்பலகை உதவுகிறது. விரல்களை முகப்பு வரிசையில் வைத்துப் பயிற்சி செய்தால், விரைவாகவும் பிழையின்றியும் தட்டச்சு செய்யலாம். முயற்சி திருவினையாக்கும்.',
+              timeLimitSeconds: 120,
+            },
           },
-        ],
+        }),
       },
     ],
   },

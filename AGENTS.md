@@ -28,6 +28,7 @@ Take the first option that fully works:
 - **Shortcuts:** A shortcut with a known limit gets a code comment: `shortcut: <the limit>, <when to upgrade>`.
 
 ### Non-Negotiables (Never Cut)
+- **Keyboard Component & CSS Lock:** NEVER modify, rewrite, or alter the CSS, styles, colors, keycap markup, overlay structure, or z-indexes of `Tamil99SvgKeyboard.tsx` or `VirtualKeyboard.tsx`. The keyboard styling, keycaps, rainbow coloring, hand overlay layers, prompt banner, and guidance beam are strictly locked and finalized. Only responsive outer container sizing (width/scaling) can be adjusted when needed, absolutely nothing else.
 - Validation at trust boundaries and Supabase RLS security policies.
 - Error handling that prevents data loss (offline `localStorage` dual-layer fallback).
 - Script & Unicode integrity: UTF-8, NFC normalization, grapheme-cluster-aware calculations (never `string.length`).
