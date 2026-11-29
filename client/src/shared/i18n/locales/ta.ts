@@ -167,7 +167,7 @@ export const ta: TranslationDictionary = {
     minCriteria: 'குறைந்தபட்ச வேகம்: {minWpm} WPM • துல்லியம்: {minAccuracy}%',
     minSpeedLabel: 'குறைந்தபட்ச வேகம்: {minWpm} WPM',
     minAccuracyLabel: 'துல்லியம்: {minAccuracy}%',
-    typoAlert: 'பிழை! தொடர Backspace விசையை அழுத்தி பிழையை நீக்கவும்.',
+    typoAlert: 'தவறான விசை! தொடர சரியான விசையை அழுத்தவும்.',
     backspaceKey: '⌫ Backspace',
     keyboardReady: '● விசைப்பலகை தயாராக உள்ளது - தட்டச்சு செய்க',
     clickToFocus: '👆 தட்டச்சு செய்ய இங்கு கிளிக் செய்யவும்',

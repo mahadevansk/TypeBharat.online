@@ -361,16 +361,13 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         </div>
       </div>
 
-      {/* Typo Alert Banner when stopOnError prevents advance */}
+      {/* Typo Alert Banner when stopOnError rejects a wrong key */}
       {!isPrefixValid && (
         <div className="flex items-center justify-between p-2 bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-800 rounded-xl text-rose-800 dark:text-rose-200 animate-pulse text-xs font-bold">
           <div className="flex items-center gap-2">
             <AlertTriangle size={15} className="text-rose-600 dark:text-rose-400 shrink-0" />
             <span className={isTamil ? 'font-tamil' : ''}>{t('lessonPlayer.typoAlert')}</span>
           </div>
-          <span className="px-2 py-0.5 bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-800 rounded text-rose-700 dark:text-rose-300">
-            {t('lessonPlayer.backspaceKey')}
-          </span>
         </div>
       )}
 

@@ -165,7 +165,7 @@ export const en = {
     minCriteria: 'Min Speed: {minWpm} WPM • Accuracy: {minAccuracy}%',
     minSpeedLabel: 'Min Speed: {minWpm} WPM',
     minAccuracyLabel: 'Accuracy: {minAccuracy}%',
-    typoAlert: 'Error! Press Backspace to correct and continue.',
+    typoAlert: 'Wrong key! Press the highlighted key to continue.',
     backspaceKey: '⌫ Backspace',
     keyboardReady: '● Keyboard ready - start typing',
     clickToFocus: '👆 Click here to focus',

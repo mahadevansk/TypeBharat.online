@@ -15,6 +15,8 @@ import {
 } from './tamil99Constants';
 import { getNextTamil99Keystroke } from './tamil99KeyGuide';
 import { splitGraphemes, getClusterProgress } from '../utils/scriptUtils';
+import { InputEngine } from '../engine/InputEngine';
+import { tamil99Layout } from '../../../languages/tamil/tamilKeyboard';
 
 describe('Tamil99Engine Golden Tests', () => {
   let engine: Tamil99Engine;
@@ -578,6 +580,42 @@ describe('Tamil99Engine Golden Tests', () => {
       expect(s5.completedCount).toBe(3);
       expect(s5.inProgressIndex).toBeNull();
       expect(s5.activeClusterIndex).toBe(3);
+    });
+  });
+
+  describe('14. Stop-on-error recovery without Backspace (revertLastKeystroke)', () => {
+    it('reverts a wrong keystroke and preserves compound composition state for the next correct key', () => {
+      const inputEngine = new InputEngine(tamil99Layout);
+      const target = 'அம்மா';
+      const changes: string[] = [];
+
+      inputEngine.onTextChange = (text) => {
+        if (!Tamil99Engine.isPrefixMatch(text, target)) {
+          inputEngine.revertLastKeystroke();
+          return;
+        }
+        changes.push(text);
+      };
+
+      const press = (code: string, key: string) =>
+        inputEngine.handleKeyDown({
+          code,
+          key,
+          shiftKey: false,
+          ctrlKey: false,
+          metaKey: false,
+          altKey: false,
+          preventDefault: () => {},
+        } as unknown as KeyboardEvent);
+
+      press('KeyA', 'a'); // அ
+      press('KeyK', 'k'); // ம (in-progress for ம்)
+      press('KeyH', 'h'); // wrong key (க) -> reverted silently, composition state stays on ம
+      expect(inputEngine.text).toBe('அம');
+
+      press('KeyF', 'f'); // correct pulli (்) -> completes ம் without needing Backspace!
+      expect(inputEngine.text).toBe('அம்');
+      expect(changes).toEqual(['அ', 'அம', 'அம்']);
     });
   });
 });

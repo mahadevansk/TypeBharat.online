@@ -130,9 +130,15 @@ export function useInputEngine({
   useEffect(() => {
     const engine = engineRef.current!;
     engine.onTextChange = (text: string) => {
-      setTypedText(text);
-
       const isValidPrefix = Tamil99Engine.isPrefixMatch(text, targetText);
+      if (stopOnError && !isValidPrefix) {
+        // Keep typedText at the last valid prefix so the user can type the right key without pressing Backspace
+        engine.revertLastKeystroke();
+        setIsPrefixValid(false);
+        return;
+      }
+
+      setTypedText(text);
       setIsPrefixValid(isValidPrefix);
 
       const newStats = computeStats(text, engine.physicalKeystrokes);
@@ -146,7 +152,7 @@ export function useInputEngine({
         setIsComplete(false);
       }
     };
-  }, [computeStats, onChange, onComplete, isComplete, targetText]);
+  }, [computeStats, onChange, onComplete, isComplete, stopOnError, targetText]);
 
   const start = useCallback(() => {
     startTimeRef.current = Date.now();
@@ -180,10 +186,11 @@ export function useInputEngine({
       startTimeRef.current = Date.now();
     }
 
-    // Stop-on-error guard: if current text is already erroneous and key is not Backspace, block advance
-    if (stopOnError && !isPrefixValid && e.key !== 'Backspace') {
+    // If user presses Backspace while showing an error, clear the error state without deleting valid text
+    if (stopOnError && !isPrefixValid && e.key === 'Backspace') {
       e.preventDefault();
       if (enableSound) keyboardSoundService.playKeyForEvent(e);
+      setIsPrefixValid(true);
       return;
     }
 

@@ -62,6 +62,18 @@ export class InputEngine {
     this.onTextChange?.('');
   }
 
+  /** Silently revert the last keystroke without firing onTextChange. */
+  revertLastKeystroke(): void {
+    if (this.isTamil99) {
+      this.tamil99Engine.handleBackspace();
+    } else {
+      this._genericText = removeLastGrapheme(this._genericText);
+      if (this._genericKeystrokes > 0) {
+        this._genericKeystrokes -= 1;
+      }
+    }
+  }
+
   /** Programmatically set the text */
   setText(text: string): void {
     this.reset();
