@@ -59,7 +59,7 @@ export const en = {
   footer: {
     tagline: 'Type in Official Indian Languages with Computer Standard Keyboards',
     subtitle: 'Learn official computer keyboard standards for Indian languages without English transliteration.',
-    copyright: '© {year} TypeBharat. Built with care for Indian language learners.',
+    copyright: "© {year} TypeBharat. Built with care for India's languages ❤️",
     vision: 'Vision & Tamil 99',
     tutorial: 'Tutorial',
     kids: 'Kids Learning',
@@ -142,7 +142,7 @@ export const en = {
     start: 'Start',
     kidsPromptText: 'Looking for kindergarten practice (ages 4–6)? Try our playful Kids Learning Mode!',
     kidsPromptBtn: 'Kids Learning Mode',
-    lessonsAvailabilityNotice: 'Structured 6-section typing lessons are currently available for Tamil (Tamil 99). Lessons for other languages are in development.',
+    lessonsAvailabilityNotice: 'Structured 3-stage typing lessons (Learn, Practice, Test) are currently available for Tamil (Tamil 99). Lessons for other languages are in development.',
     switchToTamilBtn: 'Switch to Tamil (Tamil 99)',
     masteryLessons: 'Lessons Mastered',
     masteryExercises: 'Exercises Done',

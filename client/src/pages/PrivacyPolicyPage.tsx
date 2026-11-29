@@ -128,7 +128,10 @@ export default function PrivacyPolicyPage() {
               <strong>Clear Local Data:</strong> You can clear all locally stored sessions, progress, and preferences at any time via your browser&apos;s site data settings for <code>typebharat.online</code>.
             </li>
             <li>
-              <strong>Account &amp; Cloud Data Removal:</strong> If you signed in with email or Google and want your Firebase account or Firestore session records deleted, please reach out via the project repository or site contact channels.
+              <strong>Account &amp; Cloud Data Removal:</strong> If you are signed in, you can permanently delete your account and all associated data from your{' '}
+              <Link to="/profile" className="font-medium hover:underline" style={{ color: 'var(--brand-primary)' }}>Profile</Link> page.
+              For any other data requests, contact us via the{' '}
+              <a href="https://github.com/mahadevansk/TypeBharat.online" target="_blank" rel="noopener noreferrer" className="font-medium hover:underline" style={{ color: 'var(--brand-primary)' }}>project repository</a>.
             </li>
           </ul>
         </section>

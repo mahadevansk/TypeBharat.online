@@ -47,11 +47,18 @@ function useTheme() {
 
 function TypeBharatLogo({ className = '' }: { className?: string }) {
   return (
-    <img
-      src="/logo.png"
-      alt="TypeBharat"
-      className={`object-contain dark:bg-white/95 dark:px-1.5 dark:py-0.5 dark:rounded-md ${className}`}
-    />
+    <>
+      <img
+        src="/logo.png"
+        alt="TypeBharat"
+        className={`object-contain dark:hidden ${className}`}
+      />
+      <img
+        src="/logo-dark.png"
+        alt="TypeBharat"
+        className={`object-contain hidden dark:block ${className}`}
+      />
+    </>
   );
 }
 
@@ -260,16 +267,7 @@ function Shell() {
               {t('footer.subtitle')}
             </p>
             <p className="mt-1">
-              {t('footer.copyright', { year: new Date().getFullYear() })} · Logo by{' '}
-              <a
-                href="https://github.com/Chandrusankar"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Chandrusankar
-              </a>
+              {t('footer.copyright', { year: new Date().getFullYear() })}
             </p>
           </div>
         </div>

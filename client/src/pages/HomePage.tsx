@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Zap, Monitor, ArrowRight, Shield, Sparkles, Target, Layers, Quote, Keyboard } from 'lucide-react';
 import { TAMIL99_CURRICULUM } from '../features/curriculum/curriculumData';
 import { getUnitProgress } from '../features/curriculum/curriculumProgress';
+import { getUnitDescription } from '../features/curriculum/curriculumData';
 import { useTranslation, useDocumentMetadata } from '@shared/i18n';
 
 export default function HomePage() {
@@ -45,93 +46,145 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-16 py-4 px-2">
-      {/* Desktop Physical Keyboard Advisory Banner */}
+    <div className="max-w-6xl mx-auto space-y-12 py-2 px-2">
+      {/* Desktop Physical Keyboard Advisory Ticker Tape */}
       <div
-        className="flex items-center gap-3 p-4 rounded-xl text-xs sm:text-sm"
+        role="note"
+        className="flex items-center gap-2 py-1.5 px-3 rounded-lg text-xs overflow-hidden"
         style={{
           backgroundColor: 'var(--status-warning-light)',
           border: '1px solid var(--status-warning-border)',
           color: 'var(--text-primary)',
         }}
       >
-        <Monitor className="shrink-0" size={18} style={{ color: 'var(--status-warning)' }} />
-        <div>
-          <span className="font-semibold">{t('home.advisoryPrefix')}</span>
-          <span style={{ color: 'var(--text-secondary)' }}>
-            {t('home.advisoryText')}
-          </span>
-        </div>
-      </div>
-
-      {/* Hero Section */}
-      <div className="text-center space-y-6 max-w-3xl mx-auto">
-        <div
-          className="badge badge-brand inline-flex items-center gap-2 text-xs font-semibold px-4 py-1.5"
-        >
-          <Shield size={14} />
-          {t('home.badgeInfitt')}
-        </div>
-
-        <h1
-          className={`text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight font-script`}
-          style={{ color: 'var(--text-primary)' }}
-        >
-          {t('home.heroTitlePart1')}
-          <br />
-          <span style={{ color: 'var(--brand-primary)' }}>
-            {t('home.heroTitlePart2')}
-          </span>
-        </h1>
-
-        <p
-          className={`text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-script`}
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          {t('home.heroSubtitle')}
-        </p>
-
-        <p
-          className={`text-sm max-w-xl mx-auto font-script`}
-          style={{ color: 'var(--text-muted)' }}
-        >
-          {t('home.heroTanglishNote')}
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <Link
-            to="/tutorial"
-            id="hero-start-tutorial"
-            className="btn-primary w-full sm:w-auto px-8 py-3.5 text-base font-semibold"
-          >
-            <BookOpen size={19} />
-            <span className={isTamil ? 'font-tamil' : ''}>{t('home.startLearning')}</span>
-            <ArrowRight size={17} />
-          </Link>
-          <Link
-            to="/speed-test"
-            id="hero-try-speedtest"
-            className="btn-secondary w-full sm:w-auto px-8 py-3.5 text-base font-semibold"
-          >
-            <Zap size={19} style={{ color: 'var(--brand-primary)' }} />
-            <span className={isTamil ? 'font-tamil' : ''}>{t('home.speedTest')}</span>
-          </Link>
-        </div>
-
-        {/* Highlights */}
-        <div className="flex flex-wrap justify-center gap-2 pt-3 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-          {highlights.map((label) => (
-            <span
-              key={label}
-              className={`px-3 py-1.5 rounded-full font-script`}
-              style={{ backgroundColor: 'var(--bg-surface-secondary)', border: '1px solid var(--border-default)' }}
-            >
-              {label}
+        <Monitor className="shrink-0" size={14} style={{ color: 'var(--status-warning)' }} aria-hidden="true" />
+        <div className="flex-1 overflow-hidden">
+          <div className="animate-ticker whitespace-nowrap">
+            <span className="pr-12">
+              <strong className="font-semibold">{t('home.advisoryPrefix')}</strong>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('home.advisoryText')}</span>
             </span>
-          ))}
+            <span className="pr-12" aria-hidden="true">
+              <strong className="font-semibold">{t('home.advisoryPrefix')}</strong>
+              <span style={{ color: 'var(--text-secondary)' }}>{t('home.advisoryText')}</span>
+            </span>
+          </div>
         </div>
       </div>
+
+      {/* Hero Section (Two-Column Horizontal) */}
+      <section
+        aria-labelledby="hero-heading"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-4 sm:py-8"
+      >
+        {/* Left Column: Copy, CTAs & Highlights */}
+        <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+          <div
+            className="badge badge-brand inline-flex items-center gap-2 text-xs font-semibold px-4 py-1.5"
+          >
+            <Shield size={14} aria-hidden="true" />
+            <span>{t('home.badgeInfitt')}</span>
+          </div>
+
+          <h1
+            id="hero-heading"
+            className="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight leading-tight font-script"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {t('home.heroTitlePart1')}
+            <br />
+            <span style={{ color: 'var(--brand-primary)' }}>
+              {t('home.heroTitlePart2')}
+            </span>
+          </h1>
+
+          <p
+            className="text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed font-script"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            {t('home.heroSubtitle')}
+          </p>
+
+          <p
+            className="text-sm max-w-xl mx-auto lg:mx-0 font-script"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {t('home.heroTanglishNote')}
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
+            <Link
+              to="/tutorial"
+              id="hero-start-tutorial"
+              aria-label="Start Guided Lessons — Interactive Tamil 99 and InScript typing curriculum"
+              className="btn-primary w-full sm:w-auto px-7 py-3.5 text-base font-semibold"
+            >
+              <BookOpen size={19} aria-hidden="true" />
+              <span className={isTamil ? 'font-tamil' : ''}>{t('home.startLearning')}</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <Link
+              to="/speed-test"
+              id="hero-try-speedtest"
+              aria-label="Test Typing Speed — Measure your WPM and accuracy in Indian scripts"
+              className="btn-secondary w-full sm:w-auto px-7 py-3.5 text-base font-semibold"
+            >
+              <Zap size={19} style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
+              <span className={isTamil ? 'font-tamil' : ''}>{t('home.speedTest')}</span>
+            </Link>
+          </div>
+
+          {/* Highlights */}
+          <ul
+            aria-label="Key platform highlights"
+            className="flex flex-wrap justify-center lg:justify-start gap-2 pt-2 text-xs font-medium list-none p-0 m-0"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {highlights.map((label) => (
+              <li
+                key={label}
+                className="px-3 py-1.5 rounded-full font-script"
+                style={{ backgroundColor: 'var(--bg-surface-secondary)', border: '1px solid var(--border-default)' }}
+              >
+                {label}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Right Column: Theme-Aware Brand Logo */}
+        <div className="lg:col-span-5 flex justify-center lg:justify-end">
+          <div
+            className="w-full max-w-md rounded-3xl p-6 sm:p-8 flex items-center justify-center"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-default)',
+            }}
+          >
+            <img
+              src="/logo.png"
+              alt="TypeBharat — Official Indian Language Touch Typing Platform"
+              width={480}
+              height={160}
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              className="w-full h-auto max-h-44 object-contain dark:hidden"
+            />
+            <img
+              src="/logo-dark.png"
+              alt="TypeBharat — Official Indian Language Touch Typing Platform"
+              width={480}
+              height={160}
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              className="w-full h-auto max-h-44 object-contain hidden dark:block"
+            />
+          </div>
+        </div>
+      </section>
 
 
       {/* ── What is a Computer Standard Keyboard? Explainer ── */}
@@ -397,7 +450,7 @@ export default function HomePage() {
                     {mainTitle}
                   </h3>
                   <p className="text-xs mt-1 line-clamp-2 font-tamil" style={{ color: 'var(--text-muted)' }}>
-                    {unit.descriptionTamil}
+                    {getUnitDescription(unit, language)}
                   </p>
                 </div>
 
@@ -473,9 +526,11 @@ export default function HomePage() {
               <h3 className={`text-sm font-bold font-script`} style={{ color: 'var(--text-primary)' }}>
                 {feature.title}
               </h3>
-              <p className="text-xs font-tamil" style={{ color: 'var(--text-muted)' }}>
-                {feature.titleSub}
-              </p>
+              {feature.title !== feature.titleSub && (
+                <p className="text-xs font-tamil" style={{ color: 'var(--text-muted)' }}>
+                  {feature.titleSub}
+                </p>
+              )}
               <p className={`text-xs leading-relaxed font-script`} style={{ color: 'var(--text-secondary)' }}>
                 {feature.desc}
               </p>
