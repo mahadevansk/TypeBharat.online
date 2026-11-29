@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { NavLink, Outlet, createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { NavLink, Outlet, createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Home, Moon, Sun, Menu, X, Quote, Sparkles } from 'lucide-react';
 import { Providers } from './providers';
 import { appRouteChildren } from './routes';
@@ -62,9 +62,23 @@ function TypeBharatLogo({ className = '' }: { className?: string }) {
 function Shell() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
   const { isDark, toggle: toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
   const { t } = useTranslation();
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `nav-link ${isActive ? 'nav-link-active' : ''}`;
@@ -88,10 +102,10 @@ function Shell() {
           borderColor: 'var(--border-default)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
+        <div className="w-full px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 h-14">
             {/* Logo */}
-            <NavLink to="/" className="flex items-center gap-2.5 no-underline shrink-0">
+            <NavLink to="/" className="flex items-center gap-2 no-underline shrink-0">
               <TypeBharatLogo className="w-7 h-7" />
               <div className="flex items-baseline gap-0.5">
                 <span className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
@@ -104,7 +118,7 @@ function Shell() {
             </NavLink>
 
             {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden xl:flex items-center gap-1 min-w-0 overflow-x-auto">
               {navItems.map((item) => (
                 <NavLink
                   key={item.to}
@@ -120,7 +134,7 @@ function Shell() {
             </nav>
 
             {/* Right controls */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Typing Language Selector */}
               <TypingLanguageSelector />
 
@@ -145,7 +159,7 @@ function Shell() {
                 <button
                   id="btn-signout"
                   onClick={() => signOut()}
-                  className="hidden sm:flex btn-ghost text-sm"
+                  className="hidden sm:flex btn-ghost text-sm whitespace-nowrap"
                 >
                   <LogOut size={16} />
                   <span>{t('nav.signOut')}</span>
@@ -154,18 +168,19 @@ function Shell() {
                 <button
                   id="btn-login"
                   onClick={() => setShowAuthModal(true)}
-                  className="btn-primary text-sm py-2 px-4"
+                  className="btn-primary text-sm py-2 px-3 sm:px-4 whitespace-nowrap"
                 >
                   <LogIn size={16} />
                   <span className="hidden sm:inline">{t('nav.signIn')}</span>
                 </button>
               )}
 
-              {/* Mobile menu toggle */}
+              {/* Mobile / Tablet menu toggle */}
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden btn-ghost p-2"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                className="xl:hidden btn-ghost p-2"
+                aria-expanded={mobileMenuOpen}
                 aria-label={t('nav.menuToggle')}
               >
                 {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -173,9 +188,9 @@ function Shell() {
             </div>
           </div>
 
-          {/* Mobile Nav */}
+          {/* Mobile / Tablet Nav */}
           {mobileMenuOpen && (
-            <nav className="md:hidden py-3 border-t flex flex-col gap-1" style={{ borderColor: 'var(--border-default)' }}>
+            <nav className="xl:hidden py-3 border-t flex flex-col gap-1 max-h-[calc(100vh-3.5rem)] overflow-y-auto" style={{ borderColor: 'var(--border-default)' }}>
               <div className="px-2 py-2 flex flex-col sm:flex-row gap-2 border-b mb-1" style={{ borderColor: 'var(--border-default)' }}>
                 <TypingLanguageSelector isMobile />
                 <SiteLanguageSelector isMobile />
