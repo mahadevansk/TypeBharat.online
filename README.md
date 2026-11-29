@@ -1,6 +1,10 @@
-# TypeBharat — Tamil99 Touch Typing Platform
+<p align="center">
+  <img src="client/public/logo.png" alt="TypeBharat Logo" width="320" />
+</p>
 
-**Target Domain:** [https://typebharat.online](https://typebharat.online)
+# TypeBharat - Tamil99 Touch Typing Platform
+
+**Live Site:** [https://typebharat.online](https://typebharat.online) *(initial setup live)*
 
 A production-ready, browser-based typing education platform for native Indian script typing, focusing on the official **Tamil99 keyboard layout** (INFITT & Tamil Nadu Government G.O. Ms. No. 17 standard).
 
@@ -71,6 +75,12 @@ npm run build
 - **[Tamil99 Engine Specification](docs/TAMIL99-ENGINE.md)**: Verified key mapping tables, composition rules 1–8, history stack, and scoring formula.
 - **[Cloud Deployment Guide](docs/DEPLOYMENT.md)**: Azure Static Web Apps, Vercel, AWS S3/CloudFront, and Nginx container deployment.
 - **[Technical Audit Report](docs/AUDIT.md)**: Complete findings traceability matrix and remediation records.
+
+---
+
+## 🙏 Credits
+
+- **Logo Design:** Created by [@Chandrusankar](https://github.com/Chandrusankar)
 
 ---
 

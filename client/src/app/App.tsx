@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { NavLink, Outlet, createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
-import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Home, Moon, Sun, Menu, X, Quote, Sparkles } from 'lucide-react';
+import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Moon, Sun, Menu, X, Quote, Sparkles, User } from 'lucide-react';
 import { Providers } from './providers';
 import { appRouteChildren } from './routes';
 import { RouteErrorBoundary } from '@shared/components/RouteErrorBoundary';
 import AuthModal from '@features/auth/components/AuthModal';
+import { UserMenu } from '@features/auth/components/UserMenu';
 import { useAuth } from '@features/auth/hooks/useAuth';
 import { useTranslation } from '@shared/i18n';
 import { TypingLanguageSelector } from '@features/keyboard/components/TypingLanguageSelector';
@@ -46,12 +47,11 @@ function useTheme() {
 
 function TypeBharatLogo({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-      <rect x="2" y="4" width="28" height="24" rx="5" fill="currentColor" className="text-slate-800 dark:text-slate-200" />
-      <rect x="3.5" y="5.5" width="25" height="21" rx="4" fill="currentColor" className="text-slate-700 dark:text-slate-300" />
-      <rect x="7" y="8" width="18" height="16" rx="3" className="fill-white dark:fill-slate-800" />
-      <text x="16" y="21" textAnchor="middle" fontFamily="Noto Sans Tamil, sans-serif" fontWeight="700" fontSize="12" className="fill-brand">அ</text>
-    </svg>
+    <img
+      src="/logo.png"
+      alt="TypeBharat"
+      className={`object-contain dark:bg-white/95 dark:px-1.5 dark:py-0.5 dark:rounded-md ${className}`}
+    />
   );
 }
 
@@ -84,7 +84,6 @@ function Shell() {
     `nav-link ${isActive ? 'nav-link-active' : ''}`;
 
   const navItems = [
-    { to: '/', label: t('nav.home'), icon: <Home size={17} />, end: true, key: 'home' },
     { to: '/vision', label: t('nav.vision'), icon: <Quote size={17} />, key: 'vision' },
     { to: '/tutorial', label: t('nav.tutorial'), icon: <BookOpen size={17} />, key: 'tutorial' },
     { to: '/kids', label: t('nav.kids'), icon: <Sparkles size={17} />, key: 'kids' },
@@ -105,16 +104,8 @@ function Shell() {
         <div className="w-full px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-2 sm:gap-4 h-14">
             {/* Logo */}
-            <NavLink to="/" className="flex items-center gap-2 no-underline shrink-0">
-              <TypeBharatLogo className="w-7 h-7" />
-              <div className="flex items-baseline gap-0.5">
-                <span className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Type
-                </span>
-                <span className="text-lg font-bold" style={{ color: 'var(--brand-primary)' }}>
-                  Bharat
-                </span>
-              </div>
+            <NavLink to="/" className="flex items-center gap-2 no-underline shrink-0" aria-label="TypeBharat Home">
+              <TypeBharatLogo className="h-10 w-auto" />
             </NavLink>
 
             {/* Desktop Nav */}
@@ -124,7 +115,6 @@ function Shell() {
                   key={item.to}
                   id={`nav-${item.key}`}
                   to={item.to}
-                  end={item.end}
                   className={navLinkClass}
                 >
                   {item.icon}
@@ -154,16 +144,9 @@ function Shell() {
                 {isDark ? <Sun size={17} /> : <Moon size={17} />}
               </button>
 
-              {/* Auth button */}
+              {/* Auth button / User avatar dropdown */}
               {user ? (
-                <button
-                  id="btn-signout"
-                  onClick={() => signOut()}
-                  className="hidden sm:flex btn-ghost text-sm whitespace-nowrap"
-                >
-                  <LogOut size={16} />
-                  <span>{t('nav.signOut')}</span>
-                </button>
+                <UserMenu />
               ) : (
                 <button
                   id="btn-login"
@@ -199,7 +182,6 @@ function Shell() {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.end}
                   className={navLinkClass}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -208,13 +190,23 @@ function Shell() {
                 </NavLink>
               ))}
               {user && (
-                <button
-                  onClick={() => { signOut(); setMobileMenuOpen(false); }}
-                  className="nav-link text-left"
-                >
-                  <LogOut size={17} />
-                  <span>{t('nav.signOut')}</span>
-                </button>
+                <>
+                  <NavLink
+                    to="/profile"
+                    className={navLinkClass}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <User size={17} />
+                    <span>Profile</span>
+                  </NavLink>
+                  <button
+                    onClick={() => { signOut(); setMobileMenuOpen(false); }}
+                    className="nav-link text-left"
+                  >
+                    <LogOut size={17} />
+                    <span>{t('nav.signOut')}</span>
+                  </button>
+                </>
               )}
             </nav>
           )}
@@ -237,15 +229,10 @@ function Shell() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <TypeBharatLogo className="w-5 h-5" />
-              <div>
-                <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  TypeBharat
-                </span>
-                <span className="text-xs ml-2 font-script" style={{ color: 'var(--text-muted)' }}>
-                  {t('footer.tagline')}
-                </span>
-              </div>
+              <TypeBharatLogo className="h-8 w-auto" />
+              <span className="text-xs font-script" style={{ color: 'var(--text-muted)' }}>
+                {t('footer.tagline')}
+              </span>
             </div>
             <div className="flex flex-wrap items-center gap-6 text-xs" style={{ color: 'var(--text-muted)' }}>
               <NavLink to="/vision" className="hover:underline" style={{ color: 'var(--text-muted)' }}>
@@ -273,7 +260,16 @@ function Shell() {
               {t('footer.subtitle')}
             </p>
             <p className="mt-1">
-              {t('footer.copyright', { year: new Date().getFullYear() })}
+              {t('footer.copyright', { year: new Date().getFullYear() })} · Logo by{' '}
+              <a
+                href="https://github.com/Chandrusankar"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Chandrusankar
+              </a>
             </p>
           </div>
         </div>

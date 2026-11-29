@@ -6,9 +6,11 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged,
   updateProfile,
+  deleteUser,
+  reauthenticateWithPopup,
   type User,
 } from 'firebase/auth';
-import { auth, createUserProfile } from '@shared/lib/firebase';
+import { auth, createUserProfile, deleteUserAccountData } from '@shared/lib/firebase';
 
 export type AuthUser = User;
 export type SsoProvider = 'google';
@@ -52,6 +54,40 @@ export async function signInWithProvider(_providerName: SsoProvider): Promise<Au
 export async function signOut(): Promise<void> {
   if (!auth) return;
   await firebaseSignOut(auth);
+}
+
+/** Permanently deletes the signed-in user's data and Firebase Auth account. */
+export async function deleteAccount(): Promise<void> {
+  const currentUser = requireAuth().currentUser;
+  if (!currentUser) {
+    throw new Error('No signed-in user found.');
+  }
+
+  const isGoogleUser = currentUser.providerData.some((p) => p.providerId === 'google.com');
+  const lastSignInMs = currentUser.metadata.lastSignInTime
+    ? Date.parse(currentUser.metadata.lastSignInTime)
+    : 0;
+  // Reauthenticate proactively if session is older than 4 minutes to avoid deleting data before auth fails
+  if (isGoogleUser && Date.now() - lastSignInMs > 4 * 60 * 1000) {
+    await reauthenticateWithPopup(currentUser, new GoogleAuthProvider());
+  }
+
+  await deleteUserAccountData(currentUser.uid);
+
+  try {
+    await deleteUser(currentUser);
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code;
+    if (code === 'auth/requires-recent-login') {
+      if (isGoogleUser) {
+        await reauthenticateWithPopup(currentUser, new GoogleAuthProvider());
+        await deleteUser(currentUser);
+        return;
+      }
+      throw new Error('Please sign out and sign back in before deleting your account.');
+    }
+    throw err;
+  }
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {

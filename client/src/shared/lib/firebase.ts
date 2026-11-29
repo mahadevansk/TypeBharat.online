@@ -12,6 +12,8 @@ import {
   doc,
   getDoc,
   setDoc,
+  deleteDoc,
+  writeBatch,
   type Firestore,
 } from 'firebase/firestore';
 import { readWithFallback } from './localStorageMigration';
@@ -201,4 +203,23 @@ export const createUserProfile = async (
 
   await setDoc(profileRef, profile);
   return profile;
+};
+
+/** Deletes the user's Firestore profile, typing sessions, and local session cache. */
+export const deleteUserAccountData = async (userId: string): Promise<void> => {
+  if (db) {
+    const sessionsSnap = await getDocs(
+      query(collection(db, 'typing_sessions'), where('user_id', '==', userId))
+    );
+    // Firestore batches allow up to 500 operations
+    for (let i = 0; i < sessionsSnap.docs.length; i += 450) {
+      const batch = writeBatch(db);
+      sessionsSnap.docs.slice(i, i + 450).forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+    }
+    await deleteDoc(doc(db, 'user_profiles', userId));
+  }
+
+  localStorage.removeItem('typebharat_local_sessions');
+  localStorage.removeItem('typeindia_local_sessions');
 };

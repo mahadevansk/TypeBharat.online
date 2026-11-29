@@ -17,6 +17,7 @@ export interface AuthContextType {
   signUp: (email: string, password: string, displayName?: string) => Promise<void>;
   signInWithProvider: (provider: SsoProvider) => Promise<void>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
@@ -94,6 +95,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    setError(null);
+    try {
+      await authService.deleteAccount();
+      setUser(null);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Account deletion failed';
+      setError(message);
+      throw err;
+    }
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -105,6 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signUp,
         signInWithProvider,
         signOut,
+        deleteAccount,
       }}
     >
       {children}
