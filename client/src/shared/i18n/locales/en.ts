@@ -65,6 +65,7 @@ export const en = {
     kids: 'Kids Learning',
     speedTest: 'Speed Test',
     dashboard: 'Dashboard',
+    privacy: 'Privacy Policy',
   },
   home: {
     advisoryPrefix: 'Desktop Notice: ',
@@ -474,6 +475,8 @@ export const en = {
     speedTestDesc: 'Test your Tamil typing speed with classic and modern literature passages.',
     dashboardTitle: 'TypeBharat — Your Progress',
     dashboardDesc: 'Track your typing sessions, speed, and accuracy across languages.',
+    privacyTitle: 'TypeBharat — Privacy Policy',
+    privacyDesc: 'Learn what data TypeBharat collects, how it is stored in Firebase and browser localStorage, and your privacy choices.',
     metaDescription: 'Learn to type official Indian languages on computer standard keyboards (like Tamil 99 for Tamil) without transliteration. Structured lessons, speed tests, and finger guidance.',
   },
 } as const;

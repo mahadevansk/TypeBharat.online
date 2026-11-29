@@ -263,6 +263,9 @@ function Shell() {
               <NavLink to="/dashboard" className="hover:underline" style={{ color: 'var(--text-muted)' }}>
                 {t('footer.dashboard')}
               </NavLink>
+              <NavLink to="/privacy" className="hover:underline" style={{ color: 'var(--text-muted)' }}>
+                {t('footer.privacy')}
+              </NavLink>
             </div>
           </div>
           <div className="mt-4 pt-4 border-t text-center text-xs" style={{ borderColor: 'var(--border-default)', color: 'var(--text-muted)' }}>
