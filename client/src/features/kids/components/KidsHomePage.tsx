@@ -78,7 +78,7 @@ export const KidsHomePage: React.FC<KidsHomePageProps> = ({ onSelectLesson }) =>
             {progress.introducedLetters.length > 0 && (
               <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 shadow-sm">
                 <span>🔤</span>
-                <span className="font-tamil">{progress.introducedLetters.length} எழுத்துகள்</span>
+                <span className="font-tamil">{progress.introducedLetters.length} {t('kids.lettersLearned')}</span>
               </div>
             )}
 
