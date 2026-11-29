@@ -293,6 +293,8 @@ export const ta: TranslationDictionary = {
     signInBtn: 'உள்நுழைக',
     signUpBtn: 'கணக்கை உருவாக்குக',
     loadingBtn: 'காத்திருக்கவும்…',
+    orContinueWith: 'அல்லது இதன் மூலம் தொடரவும்',
+    continueWithGoogle: 'Google மூலம் தொடரவும்',
     haveAccount: 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையவும்',
     needAccount: 'புதிய பயனரா? கணக்கை உருவாக்குக',
     errorInvalidCredentials: 'தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்',

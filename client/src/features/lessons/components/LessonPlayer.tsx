@@ -10,7 +10,7 @@ import { useInputEngine } from '../../typing-engine/hooks/useInputEngine';
 import { splitGraphemes, getClusterProgress } from '../../typing-engine/utils/scriptUtils';
 import { VirtualKeyboard } from '../../keyboard/components/VirtualKeyboard';
 import { LessonResultsModal } from './LessonResultsModal';
-import { saveTypingSession } from '../../../shared/lib/supabase';
+import { saveTypingSession } from '../../../shared/lib/firebase';
 import { tamil99Layout } from '../../../languages/tamil/tamilKeyboard';
 import { getNextTamil99Keystroke } from '../../typing-engine/tamil99/tamil99KeyGuide';
 import { useTranslation } from '@shared/i18n';

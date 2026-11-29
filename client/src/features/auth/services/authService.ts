@@ -1,13 +1,28 @@
-import { supabase } from '@shared/lib/supabase';
-import type { User } from '@supabase/supabase-js';
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  signOut as firebaseSignOut,
+  onAuthStateChanged,
+  updateProfile,
+  type User,
+} from 'firebase/auth';
+import { auth, createUserProfile } from '@shared/lib/firebase';
 
 export type AuthUser = User;
+export type SsoProvider = 'google';
+
+function requireAuth() {
+  if (!auth) {
+    throw new Error('Firebase Auth is not configured. Add VITE_FIREBASE_* environment variables.');
+  }
+  return auth;
+}
 
 export async function signIn(email: string, password: string): Promise<AuthUser> {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-  if (!data.user) throw new Error('Sign in succeeded but no user returned');
-  return data.user;
+  const credential = await signInWithEmailAndPassword(requireAuth(), email, password);
+  return credential.user;
 }
 
 export async function signUp(
@@ -15,31 +30,42 @@ export async function signUp(
   password: string,
   displayName?: string
 ): Promise<AuthUser> {
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: displayName ? { data: { display_name: displayName } } : undefined,
+  const credential = await createUserWithEmailAndPassword(requireAuth(), email, password);
+  if (displayName) {
+    await updateProfile(credential.user, { displayName });
+  }
+  await createUserProfile(credential.user.uid, displayName).catch((err) => {
+    console.warn('Failed to create user profile document', err);
   });
-  if (error) throw error;
-  if (!data.user) throw new Error('Sign up succeeded but no user returned');
-  return data.user;
+  return credential.user;
+}
+
+export async function signInWithProvider(_providerName: SsoProvider): Promise<AuthUser> {
+  const provider = new GoogleAuthProvider();
+  const credential = await signInWithPopup(requireAuth(), provider);
+  await createUserProfile(credential.user.uid, credential.user.displayName ?? undefined).catch((err) => {
+    console.warn('Failed to create user profile document', err);
+  });
+  return credential.user;
 }
 
 export async function signOut(): Promise<void> {
-  const { error } = await supabase.auth.signOut();
-  if (error) throw error;
+  if (!auth) return;
+  await firebaseSignOut(auth);
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const { data } = await supabase.auth.getUser();
-  return data.user;
+  if (!auth) return null;
+  await auth.authStateReady();
+  return auth.currentUser;
 }
 
 export function onAuthStateChange(
   callback: (user: AuthUser | null) => void
 ): { unsubscribe: () => void } {
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-    callback(session?.user ?? null);
-  });
-  return { unsubscribe: () => data.subscription.unsubscribe() };
+  if (!auth) {
+    return { unsubscribe: () => {} };
+  }
+  const unsubscribe = onAuthStateChanged(auth, callback);
+  return { unsubscribe };
 }

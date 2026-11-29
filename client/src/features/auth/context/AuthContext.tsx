@@ -1,6 +1,6 @@
 import React, { createContext, useEffect, useState, useCallback } from 'react';
 import * as authService from '../services/authService';
-import type { AuthUser } from '../services/authService';
+import type { AuthUser, SsoProvider } from '../services/authService';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -9,12 +9,13 @@ export interface AuthContextType {
   user: AuthUser | null;
   /** True when user === null — no separate guest context needed. */
   isGuest: boolean;
-  /** True while the initial auth state is being resolved from Supabase. */
+  /** True while the initial auth state is being resolved from Firebase. */
   isLoading: boolean;
   /** The last auth error, if any. Cleared on the next successful operation. */
   error: string | null;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, displayName?: string) => Promise<void>;
+  signInWithProvider: (provider: SsoProvider) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -69,6 +70,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const signInWithProvider = useCallback(async (provider: SsoProvider) => {
+    setError(null);
+    try {
+      const u = await authService.signInWithProvider(provider);
+      setUser(u);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'SSO sign in failed';
+      setError(message);
+      throw err;
+    }
+  }, []);
+
   const signOut = useCallback(async () => {
     setError(null);
     try {
@@ -90,6 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error,
         signIn,
         signUp,
+        signInWithProvider,
         signOut,
       }}
     >

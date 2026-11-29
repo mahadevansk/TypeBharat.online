@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { TrendingUp, Target, Award, Clock, RefreshCw, Globe } from 'lucide-react';
-import { getUserSessions, getUserProfile, TypingSession, UserProfile } from '@shared/lib/supabase';
+import { getUserSessions, getUserProfile, TypingSession, UserProfile } from '@shared/lib/firebase';
 import { useAuth } from '@features/auth/hooks/useAuth';
 import { useTranslation, useDocumentMetadata, getLanguageMeta } from '@shared/i18n';
 

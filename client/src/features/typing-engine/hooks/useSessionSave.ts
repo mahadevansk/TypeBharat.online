@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
-import { saveTypingSession } from '@shared/lib/supabase';
-import type { TypingSession } from '@shared/lib/supabase';
+import { saveTypingSession } from '@shared/lib/firebase';
+import type { TypingSession } from '@shared/lib/firebase';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 

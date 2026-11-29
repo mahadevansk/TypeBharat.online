@@ -291,6 +291,8 @@ export const en = {
     signInBtn: 'Sign In',
     signUpBtn: 'Sign Up',
     loadingBtn: 'Please wait...',
+    orContinueWith: 'or continue with',
+    continueWithGoogle: 'Continue with Google',
     haveAccount: 'Already have an account? Sign in',
     needAccount: "Don't have an account? Sign up",
     errorInvalidCredentials: 'Invalid login credentials',
