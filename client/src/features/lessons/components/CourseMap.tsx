@@ -27,7 +27,7 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
   const mastery = getMasterySummary();
 
   return (
-    <div className="max-w-5xl mx-auto space-y-10 select-none">
+    <div className="w-full space-y-8 sm:space-y-10 select-none">
       {/* Course Banner */}
       <div className="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 rounded-3xl p-8 text-white shadow-xl shadow-orange-500/10">
         <div className="max-w-2xl">

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Quote,
-  Heart,
   BookOpen,
   Keyboard,
   ArrowRight,
@@ -15,9 +14,6 @@ import {
   Apple,
   Terminal,
   Info,
-  Code2,
-  Globe,
-  Rocket,
 } from 'lucide-react';
 import { useTranslation, useDocumentMetadata } from '@shared/i18n';
 import Tamil99StructureDiagram from '@features/keyboard/components/Tamil99StructureDiagram';
@@ -74,217 +70,156 @@ export default function VisionPage() {
   const isTamil = language === 'ta';
 
   return (
-    <div className="max-w-5xl mx-auto space-y-12 sm:space-y-16 py-4 sm:py-6 px-2 sm:px-4">
+    <div className="w-full space-y-10 sm:space-y-12 py-2 sm:py-4">
       {/* ── Page Header / Hero ── */}
-      <section className="text-center space-y-4 max-w-3xl mx-auto pt-4">
+      <section className="text-center space-y-3 sm:space-y-4 max-w-4xl mx-auto pt-2">
         <div className="badge badge-brand inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1">
           <Quote size={13} />
           <span>{content.header.badge}</span>
         </div>
         <h1
-          className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight font-script"
+          className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight font-script"
           style={{ color: 'var(--text-primary)' }}
         >
           {content.header.title}
         </h1>
         <p
-          className="text-base sm:text-lg leading-relaxed font-script max-w-2xl mx-auto"
+          className="text-sm sm:text-lg leading-relaxed font-script max-w-3xl mx-auto"
           style={{ color: 'var(--text-secondary)' }}
         >
           {content.header.subtitle}
         </p>
       </section>
 
-      {/* ── Section 1: Founder's Story & Vision (Single Data-Driven JSX Architecture) ── */}
-      <section
-        className="rounded-3xl p-6 sm:p-10 md:p-12 shadow-xl border relative overflow-hidden"
+      {/* ── Section 1: Founder's Letter ── */}
+      <article
+        className="w-full rounded-2xl px-4 py-6 sm:px-10 sm:py-10 lg:px-14 border shadow-sm"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-default)',
         }}
       >
-        <div className="relative z-10 space-y-8">
-          <div className="flex flex-col items-center text-center pb-6 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
-            <div
-              className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-sm"
-              style={{
-                backgroundColor: 'var(--brand-primary-light)',
-                color: 'var(--brand-primary)',
-              }}
-            >
-              <Quote size={32} fill="currentColor" />
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold font-script" style={{ color: 'var(--text-primary)' }}>
-              {content.founderLetter.title}
-            </h2>
-            <span className="text-sm font-semibold tracking-wider uppercase mt-1 font-script" style={{ color: 'var(--text-muted)' }}>
-              {content.founderLetter.byline}
-            </span>
+        <header className="pb-5 mb-6 sm:pb-6 sm:mb-8 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+          <h2 className="text-xl sm:text-3xl font-bold font-script" style={{ color: 'var(--text-primary)' }}>
+            {content.founderLetter.title}
+          </h2>
+          <p className="text-xs sm:text-sm mt-1.5 font-script" style={{ color: 'var(--text-muted)' }}>
+            {content.founderLetter.byline}
+          </p>
+        </header>
+
+        {/* Letter Body */}
+        <div
+          className="text-[15px] sm:text-[17px] leading-[1.75] sm:leading-[1.8] space-y-5 font-script"
+          style={{ color: 'var(--text-primary)' }}
+        >
+          <p className="text-lg sm:text-xl font-semibold font-script" style={{ color: 'var(--text-primary)' }}>
+            {content.founderLetter.introGreeting}
+          </p>
+
+          <p className="font-script">
+            {renderFormattedText(content.founderLetter.introLead)}
+          </p>
+
+          {/* Paragraphs Before Keyboard Diagram */}
+          {content.founderLetter.paragraphsBeforeDiagram.map((paragraph, index) => (
+            <p key={index} className="font-script">
+              {renderFormattedText(paragraph)}
+            </p>
+          ))}
+
+          {/* Understanding the Tamil 99 Keyboard Layout Diagram */}
+          <div className="my-8">
+            <Tamil99StructureDiagram isTamil={isTamil} />
           </div>
 
-          {/* Founder's Letter Content */}
-          <div
-            className="text-base md:text-lg leading-relaxed space-y-6 text-justify font-script"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            {/* Intro Callout Card */}
-            <div
-              className="p-5 sm:p-6 rounded-2xl font-medium border space-y-2 shadow-sm"
-              style={{
-                backgroundColor: 'var(--bg-surface-secondary)',
-                borderColor: 'var(--border-subtle)',
-              }}
-            >
-              <p className="text-xl font-bold font-script" style={{ color: 'var(--brand-primary)' }}>
-                {content.founderLetter.introGreeting}
-              </p>
-              <p className="leading-relaxed font-script">
-                {renderFormattedText(content.founderLetter.introLead)}
-              </p>
-            </div>
+          {/* Paragraph Below Diagram */}
+          <p className="font-script">
+            {renderFormattedText(
+              content.founderLetter.paragraphBelowDiagram ||
+              content.founderLetter.paragraphsAfterDiagram[0]
+            )}
+          </p>
 
-            {/* Paragraphs Before Keyboard Diagram */}
-            {content.founderLetter.paragraphsBeforeDiagram.map((paragraph, index) => (
-              <p key={index} className="font-script leading-relaxed">
-                {renderFormattedText(paragraph)}
+          {/* The Journey of Building TypeBharat */}
+          <div className="pt-6 space-y-4">
+            <h3
+              className="text-lg sm:text-xl font-bold font-script"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {content.founderLetter.journeySection?.title ||
+                (isTamil ? 'டைப்பாரத் உருவான பயணம்' : 'The Journey of Building TypeBharat')}
+            </h3>
+
+            {(content.founderLetter.journeySection?.paragraphs ||
+              content.founderLetter.paragraphsAfterDiagram.slice(1)
+            ).map((p, idx) => (
+              <p key={idx} className="font-script">
+                {renderFormattedText(p)}
               </p>
             ))}
-
-            {/* Section 4: Understanding the Tamil 99 Keyboard Layout Diagram */}
-            <div className="my-8">
-              <Tamil99StructureDiagram isTamil={isTamil} />
-            </div>
-
-            {/* Paragraph Below Diagram */}
-            <p className="font-script leading-relaxed">
-              {renderFormattedText(
-                content.founderLetter.paragraphBelowDiagram ||
-                content.founderLetter.paragraphsAfterDiagram[0]
-              )}
-            </p>
-
-            {/* Section 5: The Journey of Building TypeBharat */}
-            <div className="pt-8 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-              <div className="flex items-center gap-3 mb-5">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
-                  style={{
-                    backgroundColor: 'var(--brand-primary-light)',
-                    color: 'var(--brand-primary)',
-                  }}
-                >
-                  <Rocket size={22} />
-                </div>
-                <h3
-                  className="text-2xl md:text-3xl font-extrabold tracking-tight font-script"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {content.founderLetter.journeySection?.title ||
-                    (isTamil ? 'டைப்பாரத் உருவான பயணம்' : 'The Journey of Building TypeBharat')}
-                </h3>
-              </div>
-
-              <div className="space-y-4">
-                {(content.founderLetter.journeySection?.paragraphs ||
-                  content.founderLetter.paragraphsAfterDiagram.slice(1)
-                ).map((p, idx) => (
-                  <p key={idx} className="font-script leading-relaxed">
-                    {renderFormattedText(p)}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {/* Section 6: My Dream */}
-            <div className="pt-8 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-              <div className="flex items-center gap-3 mb-5">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
-                  style={{
-                    backgroundColor: 'var(--brand-primary-light)',
-                    color: 'var(--brand-primary)',
-                  }}
-                >
-                  <Globe size={22} />
-                </div>
-                <h3
-                  className="text-2xl md:text-3xl font-extrabold tracking-tight font-script"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {content.founderLetter.dreamSection.title}
-                </h3>
-              </div>
-
-              <div className="space-y-4">
-                {content.founderLetter.dreamSection.paragraphs.map((p, idx) => (
-                  <p key={idx} className="font-script leading-relaxed">
-                    {renderFormattedText(p)}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {/* Section 7: AI & Open Source */}
-            <div className="pt-8 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-              <div className="flex items-center gap-3 mb-5">
-                <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
-                  style={{
-                    backgroundColor: 'var(--accent-guidance-light)',
-                    color: 'var(--accent-guidance-dark)',
-                  }}
-                >
-                  <Code2 size={22} />
-                </div>
-                <h3
-                  className="text-2xl md:text-3xl font-extrabold tracking-tight font-script"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {content.founderLetter.aiOpenSourceSection.title}
-                </h3>
-              </div>
-
-              <div className="space-y-4">
-                {content.founderLetter.aiOpenSourceSection.paragraphs.map((p, idx) => (
-                  <p key={idx} className="font-script leading-relaxed">
-                    {renderFormattedText(p)}
-                  </p>
-                ))}
-              </div>
-            </div>
-
-            {/* Highlight Callout Quote */}
-            <div
-              className="p-6 rounded-2xl border flex items-start gap-4 shadow-sm"
-              style={{
-                backgroundColor: 'var(--status-success-light)',
-                borderColor: 'var(--status-success-border)',
-              }}
-            >
-              <Heart className="w-7 h-7 shrink-0 mt-1" style={{ color: 'var(--status-success)' }} fill="currentColor" />
-              <p className="font-semibold text-lg md:text-xl leading-relaxed font-script" style={{ color: 'var(--text-primary)' }}>
-                {content.founderLetter.highlightQuote}
-              </p>
-            </div>
-
-            {/* Sign-off */}
-            <div className="pt-6 border-t flex flex-col items-end text-right space-y-1" style={{ borderColor: 'var(--border-default)' }}>
-              <span className="text-xl font-bold font-script" style={{ color: 'var(--brand-primary)' }}>
-                {content.founderLetter.signoff.salutation}
-              </span>
-              <span className="text-2xl font-extrabold font-script" style={{ color: 'var(--text-primary)' }}>
-                {content.founderLetter.signoff.author}
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 italic font-script">
-                {content.founderLetter.signoff.authorNote}
-              </span>
-              <span className="text-xs font-semibold tracking-wider uppercase pt-1" style={{ color: 'var(--text-muted)' }}>
-                {content.founderLetter.signoff.initiative}
-              </span>
-            </div>
           </div>
+
+          {/* My Dream */}
+          <div className="pt-6 space-y-4">
+            <h3
+              className="text-lg sm:text-xl font-bold font-script"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {content.founderLetter.dreamSection.title}
+            </h3>
+
+            {content.founderLetter.dreamSection.paragraphs.map((p, idx) => (
+              <p key={idx} className="font-script">
+                {renderFormattedText(p)}
+              </p>
+            ))}
+          </div>
+
+          {/* AI & Open Source */}
+          <div className="pt-6 space-y-4">
+            <h3
+              className="text-lg sm:text-xl font-bold font-script"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {content.founderLetter.aiOpenSourceSection.title}
+            </h3>
+
+            {content.founderLetter.aiOpenSourceSection.paragraphs.map((p, idx) => (
+              <p key={idx} className="font-script">
+                {renderFormattedText(p)}
+              </p>
+            ))}
+          </div>
+
+          {/* Closing Note */}
+          <blockquote
+            className="mt-8 pl-4 border-l-2 italic text-base sm:text-lg font-script"
+            style={{
+              borderColor: 'var(--brand-primary)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            {content.founderLetter.highlightQuote}
+          </blockquote>
+
+          {/* Sign-off */}
+          <footer className="pt-8 mt-8 border-t flex flex-col items-end text-right space-y-1" style={{ borderColor: 'var(--border-subtle)' }}>
+            <span className="text-base sm:text-lg font-semibold font-script" style={{ color: 'var(--brand-primary)' }}>
+              {content.founderLetter.signoff.salutation}
+            </span>
+            <span className="text-lg sm:text-xl font-bold font-script" style={{ color: 'var(--text-primary)' }}>
+              {content.founderLetter.signoff.author}
+            </span>
+            <span className="text-xs italic font-script" style={{ color: 'var(--text-muted)' }}>
+              {content.founderLetter.signoff.authorNote}
+            </span>
+            <span className="text-xs tracking-wide pt-1 font-script" style={{ color: 'var(--text-muted)' }}>
+              {content.founderLetter.signoff.initiative}
+            </span>
+          </footer>
         </div>
-      </section>
+      </article>
 
       {/* ── Section 2: What is Tamil 99 & Why it was Designed ── */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
@@ -444,7 +379,7 @@ export default function VisionPage() {
 
       {/* ── Section 3: OS Configuration Guide (Language-Agnostic Schema) ── */}
       <section
-        className="rounded-3xl p-6 sm:p-10 md:p-12 shadow-2xl relative overflow-hidden"
+        className="rounded-3xl p-4 sm:p-10 md:p-12 shadow-2xl relative overflow-hidden"
         style={{
           backgroundColor: 'var(--bg-surface)',
           border: '1px solid var(--border-default)',
@@ -515,7 +450,7 @@ export default function VisionPage() {
 
           {/* Active OS Steps Card */}
           <div
-            className="max-w-3xl mx-auto rounded-2xl p-6 sm:p-8 border shadow-inner"
+            className="max-w-4xl mx-auto rounded-2xl p-4 sm:p-8 border shadow-inner"
             style={{
               backgroundColor: 'var(--bg-surface-secondary)',
               borderColor: 'var(--border-default)',
@@ -606,7 +541,7 @@ export default function VisionPage() {
 
       {/* ── Section 4: Call to Action Banner ── */}
       <section
-        className="rounded-3xl p-8 sm:p-12 text-center space-y-6 relative overflow-hidden"
+        className="rounded-3xl p-6 sm:p-12 text-center space-y-6 relative overflow-hidden"
         style={{
           backgroundColor: 'var(--bg-surface)',
           border: '1px solid var(--border-default)',

@@ -370,7 +370,7 @@ export default function SpeedTestPage() {
   }, [selectedCategory]);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-7 select-none" onClick={() => passageBoxRef.current?.focus()}>
+    <div className="w-full space-y-6 sm:space-y-7 select-none" onClick={() => passageBoxRef.current?.focus()}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -379,7 +379,7 @@ export default function SpeedTestPage() {
               <Sparkles size={12} /> {t('speedTest.badge')}
             </span>
           </div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight font-script">
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight font-script">
             {t('speedTest.title')}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
@@ -640,8 +640,8 @@ export default function SpeedTestPage() {
       </div>
 
       {/* ── 5. Spacious Interactive Typing Arena ── */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 p-4 sm:p-8 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               <span className={`w-2 h-2 rounded-full ${isStarted && !isFinished ? 'bg-orange-500 animate-ping' : 'bg-slate-400'}`} />
@@ -668,13 +668,13 @@ export default function SpeedTestPage() {
           onKeyDown={!isFinished ? handleKeyDownWrapper : undefined}
           onKeyUp={handleKeyUp}
           className={`
-            w-full min-h-[300px] sm:min-h-[360px] max-h-[400px] sm:max-h-[460px]
-            overflow-y-auto p-6 sm:p-8 rounded-2xl border-2 outline-none cursor-text font-tamil
+            w-full min-h-[220px] sm:min-h-[340px] max-h-[340px] sm:max-h-[460px]
+            overflow-y-auto p-4 sm:p-8 rounded-2xl border-2 outline-none cursor-text font-tamil
             transition-all scroll-smooth select-none relative
-            text-2xl sm:text-[28px] md:text-3xl leading-[3.6rem] sm:leading-[4.2rem]
+            text-xl sm:text-[28px] md:text-3xl leading-[2.8rem] sm:leading-[4.2rem]
             bg-[linear-gradient(to_bottom,transparent_96%,rgba(226,232,240,0.5)_96%)]
             dark:bg-[linear-gradient(to_bottom,transparent_96%,rgba(51,65,85,0.4)_96%)]
-            bg-[length:100%_4.2rem]
+            bg-[length:100%_2.8rem] sm:bg-[length:100%_4.2rem]
             ${isStarted && !isFinished
               ? 'border-orange-500 ring-4 ring-orange-500/20 bg-white dark:bg-slate-900 shadow-lg shadow-orange-500/5'
               : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/30 hover:border-orange-300 dark:hover:border-slate-600'
@@ -778,15 +778,17 @@ export default function SpeedTestPage() {
 
       {/* ── 6. Virtual Keyboard & Hand Visualizer with Next Expected Key Glow ── */}
       {showKeyboard && isTamil && (
-        <div className="transition-all duration-300">
-          <VirtualKeyboard
-            highlightKey={nextGuidance ? nextGuidance.code : activeKey}
-            activeKeys={activeCode ? [activeCode] : []}
-            activeFinger={nextGuidance?.finger}
-            requiresShift={nextGuidance?.requiresShift}
-            showShift={isShiftActive || Boolean(nextGuidance?.requiresShift)}
-            showHands={true}
-          />
+        <div className="w-full overflow-x-auto md:overflow-visible pb-2 md:pb-0 transition-all duration-300">
+          <div className="min-w-[700px] md:min-w-0">
+            <VirtualKeyboard
+              highlightKey={nextGuidance ? nextGuidance.code : activeKey}
+              activeKeys={activeCode ? [activeCode] : []}
+              activeFinger={nextGuidance?.finger}
+              requiresShift={nextGuidance?.requiresShift}
+              showShift={isShiftActive || Boolean(nextGuidance?.requiresShift)}
+              showHands={true}
+            />
+          </div>
         </div>
       )}
 

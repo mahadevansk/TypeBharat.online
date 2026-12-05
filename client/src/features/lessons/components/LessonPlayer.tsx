@@ -240,7 +240,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   }, [stageIndex, lesson.stages.length, reset, onLessonComplete, onBackToCourse]);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-3 select-none" onClick={handleCardClick}>
+    <div className="w-full max-w-6xl mx-auto space-y-3 select-none" onClick={handleCardClick}>
       {/* ── Top Navigation & Screen HUD ── */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2 sm:gap-3">
@@ -566,14 +566,18 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       </div>
 
       {/* ── 5-Row Visual Keyboard with Next Key Glowing, Light Beam, and Overlaid Hands ── */}
-      <VirtualKeyboard
-        highlightKey={nextGuidance ? nextGuidance.code : activeKey}
-        activeKeys={activeCode ? [activeCode] : []}
-        activeFinger={nextGuidance?.finger}
-        requiresShift={nextGuidance?.requiresShift}
-        showShift={isShiftActive || Boolean(nextGuidance?.requiresShift)}
-        showHands={true}
-      />
+      <div className="w-full overflow-x-auto md:overflow-visible pb-2 md:pb-0">
+        <div className="min-w-[700px] md:min-w-0">
+          <VirtualKeyboard
+            highlightKey={nextGuidance ? nextGuidance.code : activeKey}
+            activeKeys={activeCode ? [activeCode] : []}
+            activeFinger={nextGuidance?.finger}
+            requiresShift={nextGuidance?.requiresShift}
+            showShift={isShiftActive || Boolean(nextGuidance?.requiresShift)}
+            showHands={true}
+          />
+        </div>
+      </div>
 
       {/* Results Modal */}
       {showResultsModal && (

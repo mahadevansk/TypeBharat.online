@@ -46,7 +46,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-12 py-2 px-2">
+    <div className="w-full space-y-10 sm:space-y-12 py-2">
       {/* Desktop Physical Keyboard Advisory Ticker Tape */}
       <div
         role="note"

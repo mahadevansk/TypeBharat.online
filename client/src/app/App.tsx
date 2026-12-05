@@ -112,7 +112,7 @@ function Shell() {
           <div className="flex items-center justify-between gap-2 sm:gap-4 h-14">
             {/* Logo */}
             <NavLink to="/" className="flex items-center gap-2 no-underline shrink-0" aria-label="TypeBharat Home">
-              <TypeBharatLogo className="h-10 w-auto" />
+              <TypeBharatLogo className="h-8 sm:h-10 w-auto" />
             </NavLink>
 
             {/* Desktop Nav */}
@@ -132,11 +132,11 @@ function Shell() {
 
             {/* Right controls */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Typing Language Selector */}
-              <TypingLanguageSelector />
-
-              {/* Site Interface Language Selector */}
-              <SiteLanguageSelector />
+              {/* Language selectors (moved inside mobile menu on <sm to prevent header overflow) */}
+              <div className="hidden sm:flex items-center gap-1.5 sm:gap-2">
+                <TypingLanguageSelector />
+                <SiteLanguageSelector />
+              </div>
 
               {/* Keyboard Sound Settings Control */}
               <SoundSettingsControl />
@@ -221,7 +221,7 @@ function Shell() {
       </header>
 
       {/* ── Main ── */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <Outlet />
       </main>
 
@@ -233,7 +233,7 @@ function Shell() {
           backgroundColor: 'var(--bg-surface-secondary)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <TypeBharatLogo className="h-8 w-auto" />

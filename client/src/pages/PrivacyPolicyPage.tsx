@@ -7,7 +7,7 @@ export default function PrivacyPolicyPage() {
   useDocumentMetadata(t('meta.privacyTitle'), t('meta.privacyDesc'));
 
   return (
-    <div className="max-w-4xl mx-auto py-4 sm:py-8 space-y-6">
+    <div className="w-full max-w-5xl mx-auto py-4 sm:py-8 space-y-6">
       <div className="card p-6 sm:p-10 space-y-8">
         <header className="space-y-3 border-b pb-6" style={{ borderColor: 'var(--border-default)' }}>
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--brand-primary)' }}>
