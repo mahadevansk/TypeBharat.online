@@ -66,6 +66,7 @@ export const en = {
     speedTest: 'Speed Test',
     dashboard: 'Dashboard',
     privacy: 'Privacy Policy',
+    github: 'GitHub',
   },
   home: {
     advisoryPrefix: 'Desktop Notice: ',

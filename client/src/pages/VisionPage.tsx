@@ -14,6 +14,8 @@ import {
   Apple,
   Terminal,
   Info,
+  Github,
+  ExternalLink,
 } from 'lucide-react';
 import { useTranslation, useDocumentMetadata } from '@shared/i18n';
 import Tamil99StructureDiagram from '@features/keyboard/components/Tamil99StructureDiagram';
@@ -217,6 +219,21 @@ export default function VisionPage() {
             <span className="text-xs tracking-wide pt-1 font-script" style={{ color: 'var(--text-muted)' }}>
               {content.founderLetter.signoff.initiative}
             </span>
+            <a
+              href="https://github.com/mahadevansk/TypeBharat.online"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium hover:underline pt-1 font-script"
+              style={{ color: 'var(--brand-primary)' }}
+            >
+              <Github size={13} aria-hidden="true" />
+              <span>
+                {isTamil
+                  ? 'GitHub-ல் திறந்த மூல நிரல் (mahadevansk/TypeBharat.online)'
+                  : 'Open Source on GitHub (mahadevansk/TypeBharat.online)'}
+              </span>
+              <ExternalLink size={11} aria-hidden="true" />
+            </a>
           </footer>
         </div>
       </article>

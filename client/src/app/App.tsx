@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { NavLink, Outlet, createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
-import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Moon, Sun, Menu, X, Quote, Sparkles, User } from 'lucide-react';
+import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Moon, Sun, Menu, X, Quote, Sparkles, User, Github } from 'lucide-react';
 import { Providers } from './providers';
 import { appRouteChildren } from './routes';
 import { RouteErrorBoundary } from '@shared/components/RouteErrorBoundary';
@@ -11,6 +11,8 @@ import { useTranslation } from '@shared/i18n';
 import { TypingLanguageSelector } from '@features/keyboard/components/TypingLanguageSelector';
 import { SiteLanguageSelector } from '@shared/components/SiteLanguageSelector';
 import { SoundSettingsControl } from '@shared/components/SoundSettingsControl';
+
+const GITHUB_REPO_URL = 'https://github.com/mahadevansk/TypeBharat.online';
 
 // ─── Theme Management ────────────────────────────────────────────────────────
 
@@ -141,6 +143,18 @@ function Shell() {
               {/* Keyboard Sound Settings Control */}
               <SoundSettingsControl />
 
+              {/* GitHub Repository Link */}
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex btn-ghost p-2"
+                aria-label="TypeBharat on GitHub"
+                title="GitHub"
+              >
+                <Github size={17} />
+              </a>
+
               {/* Theme toggle */}
               <button
                 type="button"
@@ -260,6 +274,16 @@ function Shell() {
               <NavLink to="/privacy" className="hover:underline" style={{ color: 'var(--text-muted)' }}>
                 {t('footer.privacy')}
               </NavLink>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:underline"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                <Github size={14} aria-hidden="true" />
+                <span>{t('footer.github')}</span>
+              </a>
             </div>
           </div>
           <div className="mt-4 pt-4 border-t text-center text-xs" style={{ borderColor: 'var(--border-default)', color: 'var(--text-muted)' }}>

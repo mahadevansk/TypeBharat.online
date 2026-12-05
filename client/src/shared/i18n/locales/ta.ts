@@ -68,6 +68,7 @@ export const ta: TranslationDictionary = {
     speedTest: 'வேகப் பரிசோதனை',
     dashboard: 'முன்னேற்றம்',
     privacy: 'தனியுரிமைக் கொள்கை',
+    github: 'GitHub',
   },
   home: {
     advisoryPrefix: 'கணினிப் பரிந்துரை: ',
