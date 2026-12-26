@@ -1,7 +1,7 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 import type { KeyboardLayout } from '@languages/types';
 import { InputEngine } from '../engine/InputEngine';
-import { Tamil99Engine } from '../tamil99/Tamil99Engine';
+import { Tamil99Engine, type EngineInternalState } from '../tamil99/Tamil99Engine';
 import { splitGraphemes, calculateAccuracy } from '../utils/scriptUtils';
 import { keyboardSoundService } from '@shared/audio';
 
@@ -44,6 +44,8 @@ export interface UseInputEngineReturn {
   isShiftActive: boolean;
   /** Whether the current input is a valid in-progress prefix of the target text */
   isPrefixValid: boolean;
+  /** Current Tamil99 composition phase/state for accurate next-key guidance */
+  tamil99State?: EngineInternalState;
   /** Attach to onKeyDown of the typing area */
   handleKeyDown: (e: React.KeyboardEvent) => void;
   /** Attach to onKeyUp of the typing area */
@@ -73,6 +75,7 @@ export function useInputEngine({
   const [isShiftActive, setIsShiftActive] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [isPrefixValid, setIsPrefixValid] = useState(true);
+  const [tamil99State, setTamil99State] = useState<EngineInternalState | undefined>(undefined);
   const startTimeRef = useRef<number | null>(null);
   const activeKeyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -139,6 +142,7 @@ export function useInputEngine({
       }
 
       setTypedText(text);
+      setTamil99State(engine.tamil99State);
       setIsPrefixValid(isValidPrefix);
 
       const newStats = computeStats(text, engine.physicalKeystrokes);
@@ -166,6 +170,7 @@ export function useInputEngine({
     setIsShiftActive(false);
     setIsComplete(false);
     setIsPrefixValid(true);
+    setTamil99State(engineRef.current?.tamil99State);
     setStats({
       wpm: 0,
       accuracy: 100,
@@ -228,6 +233,7 @@ export function useInputEngine({
     activeKey,
     isShiftActive,
     isPrefixValid,
+    tamil99State,
     handleKeyDown,
     handleKeyUp,
     reset,

@@ -1,24 +1,39 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { playStarChime } from './KidsSound';
 import { useTranslation } from '@shared/i18n';
 import { RotateCcw, ArrowRight } from 'lucide-react';
+
+const NEXT_LESSON_DELAY_MS = 2500;
 
 interface CelebrationBadgeProps {
   stars?: number;
   onContinue: () => void;
   onRetry: () => void;
+  onNextLesson?: () => void;
 }
 
 export const CelebrationBadge: React.FC<CelebrationBadgeProps> = ({
   stars = 3,
   onContinue,
   onRetry,
+  onNextLesson,
 }) => {
   const { t } = useTranslation();
+  const hasNextLesson = Boolean(onNextLesson);
+  const onNextLessonRef = useRef(onNextLesson);
+  onNextLessonRef.current = onNextLesson;
 
   useEffect(() => {
     playStarChime();
   }, []);
+
+  useEffect(() => {
+    if (!hasNextLesson) return;
+    const timer = setTimeout(() => {
+      onNextLessonRef.current?.();
+    }, NEXT_LESSON_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [hasNextLesson]);
 
   return (
     <div
@@ -64,6 +79,21 @@ export const CelebrationBadge: React.FC<CelebrationBadgeProps> = ({
               {t('kids.lessonFinishedSubtitle')}
             </p>
           </div>
+
+          {/* Auto-advance indicator when next lesson exists */}
+          {hasNextLesson && (
+            <div className="space-y-1.5 pt-1">
+              <p className="text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-300">
+                {t('kids.autoNextLesson')}
+              </p>
+              <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full bg-amber-400 rounded-full"
+                  style={{ animation: `kids-progress-fill ${NEXT_LESSON_DELAY_MS}ms linear forwards` }}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">

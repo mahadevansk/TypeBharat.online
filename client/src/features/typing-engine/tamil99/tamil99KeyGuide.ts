@@ -22,7 +22,9 @@ import {
   TAMIL99_VOWEL_KEYS,
   TAMIL99_SHIFT_KEYS,
   TAMIL99_MATRA_MAP,
+  MELLINAM_VALLINAM_PAIRS,
 } from './tamil99Constants';
+import type { EngineInternalState } from './Tamil99Engine';
 import { splitGraphemes } from '../utils/scriptUtils';
 
 export interface NextKeyGuidance {
@@ -65,7 +67,8 @@ for (const [code, char] of Object.entries(TAMIL99_SHIFT_KEYS)) {
  */
 export function getNextTamil99Keystroke(
   targetText: string,
-  typedText: string
+  typedText: string,
+  engineState?: Pick<EngineInternalState, 'phase' | 'lastConsonantCode'>
 ): NextKeyGuidance | null {
   if (typedText === targetText || !targetText) {
     return null;
@@ -97,6 +100,75 @@ export function getNextTamil99Keystroke(
   }
 
   const activeTargetCluster = targetClusters[activeClusterIdx];
+  const guidance = resolveClusterKeystroke(
+    activeTargetCluster,
+    targetClusters[activeClusterIdx + 1],
+    needsNextCluster,
+    lastTypedCluster
+  );
+
+  // Prevent unintended Rule 4 (repeated consonant) or Rule 5 (Mellinam+Vallinam) auto-pulli
+  // when starting a new cluster immediately after a bare consonant.
+  if (
+    guidance &&
+    needsNextCluster &&
+    !guidance.requiresShift &&
+    engineState?.phase === 'BARE_CONSONANT' &&
+    engineState.lastConsonantCode
+  ) {
+    const prevCode = engineState.lastConsonantCode;
+    const triggersAutoPulli =
+      guidance.code === prevCode ||
+      MELLINAM_VALLINAM_PAIRS[prevCode]?.vallinamCode === guidance.code;
+
+    if (triggersAutoPulli) {
+      const defA = TAMIL99_KEY_DEFINITIONS.find((k) => k.code === 'KeyA');
+      return {
+        code: 'KeyA',
+        charKey: defA?.charKey ?? 'a',
+        displayGlyph: 'அ',
+        finger: defA?.finger ?? 'left-pinky',
+        requiresShift: false,
+        isInProgressCluster: false,
+        expectedCluster: activeTargetCluster,
+      };
+    }
+  }
+
+  return guidance;
+}
+
+function resolveClusterKeystroke(
+  activeTargetCluster: string,
+  nextTargetCluster: string | undefined,
+  needsNextCluster: boolean,
+  lastTypedCluster: string
+): NextKeyGuidance | null {
+  // 0. Multi-cluster Shift ligatures: ஸ்ரீ (ஸ் + ரீ) and க்ஷ (க் + ஷ)
+  if (activeTargetCluster === '\u0BB8\u0BCD' && nextTargetCluster === '\u0BB0\u0BC0') {
+    const def = TAMIL99_KEY_DEFINITIONS.find((k) => k.code === 'KeyY');
+    return {
+      code: 'KeyY',
+      charKey: def?.charKey ?? 'y',
+      displayGlyph: 'ஸ்ரீ',
+      finger: def?.finger ?? 'right-index',
+      requiresShift: true,
+      isInProgressCluster: false,
+      expectedCluster: 'ஸ்ரீ',
+    };
+  }
+  if (activeTargetCluster === '\u0B95\u0BCD' && nextTargetCluster?.startsWith('\u0BB7')) {
+    const def = TAMIL99_KEY_DEFINITIONS.find((k) => k.code === 'KeyT');
+    return {
+      code: 'KeyT',
+      charKey: def?.charKey ?? 't',
+      displayGlyph: 'க்ஷ',
+      finger: def?.finger ?? 'left-index',
+      requiresShift: true,
+      isInProgressCluster: false,
+      expectedCluster: 'க்ஷ',
+    };
+  }
 
   // 1. Check for Space
   if (activeTargetCluster === ' ') {
@@ -196,16 +268,18 @@ export function getNextTamil99Keystroke(
       };
     }
   } else {
-    // Step 1: User needs to type the base consonant first!
+    // Step 1: User needs to type the base consonant (or Shift Grantha consonant) first!
     const consonantCode = CONSONANT_TO_CODE[baseConsonant];
-    if (consonantCode) {
-      const def = TAMIL99_KEY_DEFINITIONS.find((k) => k.code === consonantCode);
+    const granthaCode = consonantCode ? undefined : SHIFT_CHAR_TO_CODE[baseConsonant];
+    const code = consonantCode ?? granthaCode;
+    if (code) {
+      const def = TAMIL99_KEY_DEFINITIONS.find((k) => k.code === code);
       return {
-        code: consonantCode,
+        code,
         charKey: def?.charKey ?? '',
         displayGlyph: baseConsonant,
         finger: def?.finger ?? 'right-index',
-        requiresShift: false,
+        requiresShift: Boolean(granthaCode),
         isInProgressCluster: false,
         expectedCluster: activeTargetCluster,
       };

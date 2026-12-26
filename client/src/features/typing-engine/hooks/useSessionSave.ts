@@ -18,7 +18,7 @@ export interface UseSessionSaveReturn {
  *
  * Usage:
  *   const { save, saveStatus } = useSessionSave();
- *   await save({ wpm, accuracy, text_typed, duration_seconds, mode, language });
+ *   await save({ wpm, accuracy, duration_seconds, mode, language });
  */
 export function useSessionSave(): UseSessionSaveReturn {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');

@@ -29,7 +29,7 @@ export const KidsHomePage: React.FC<KidsHomePageProps> = ({ onSelectLesson }) =>
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-10 py-4 px-2 select-none">
+    <div className="w-full space-y-8 sm:space-y-10 py-2 sm:py-4 select-none">
       {/* ── Cheerful Hero Header ── */}
       <div className="relative rounded-3xl p-6 sm:p-10 text-center overflow-hidden border-2 border-amber-200 dark:border-amber-800/80 shadow-md bg-gradient-to-b from-amber-50 to-orange-50/40 dark:from-amber-950/20 dark:to-slate-900">
         {/* Floating Playful Decors */}

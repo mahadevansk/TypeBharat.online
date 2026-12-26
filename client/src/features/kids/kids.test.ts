@@ -3,6 +3,7 @@ import {
   KIDS_CURRICULUM,
   KID_LETTERS,
   getKidLessonById,
+  getNextKidLesson,
   getAllKidLetters,
 } from './kidsCurriculum';
 import {
@@ -99,6 +100,15 @@ describe('Kids Learning Mode — Curriculum & Mapping Integrity', () => {
     const lesson = getKidLessonById('kids-vowels-1');
     expect(lesson).toBeDefined();
     expect(lesson?.targetLetters).toEqual(['அ', 'ஆ']);
+  });
+
+  it('returns the next sequential lesson and undefined after the final lesson', () => {
+    const second = getNextKidLesson(KIDS_CURRICULUM[0].id);
+    expect(second?.id).toBe(KIDS_CURRICULUM[1].id);
+
+    const last = KIDS_CURRICULUM[KIDS_CURRICULUM.length - 1];
+    expect(getNextKidLesson(last.id)).toBeUndefined();
+    expect(getNextKidLesson('non-existent-lesson')).toBeUndefined();
   });
 });
 
@@ -268,6 +278,12 @@ describe('Kids Learning Mode — i18n Localization Parity', () => {
 
     expect(en.kids.tryAgain).toBeDefined();
     expect(ta.kids.tryAgain).toBeDefined();
+
+    expect(en.kids.autoNextStep).toBeDefined();
+    expect(ta.kids.autoNextStep).toBeDefined();
+
+    expect(en.kids.autoNextLesson).toBeDefined();
+    expect(ta.kids.autoNextLesson).toBeDefined();
   });
 
   it('verifies all 10 activity titles and subtitles are localized in both English and Tamil', () => {

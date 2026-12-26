@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getKidLessonById, type KidLesson } from '../features/kids/kidsCurriculum';
+import { getKidLessonById, getNextKidLesson, type KidLesson } from '../features/kids/kidsCurriculum';
 import { KidsHomePage } from '../features/kids/components/KidsHomePage';
 import { KidsLessonPlayer } from '../features/kids/components/KidsLessonPlayer';
 import { useTranslation, useDocumentMetadata } from '@shared/i18n';
@@ -52,13 +52,17 @@ export default function KidsPage() {
     // Optionally move to next activity or return to map
   };
 
+  const nextLesson = activeLesson ? getNextKidLesson(activeLesson.id) : undefined;
+
   return (
     <div className="py-2">
       {activeLesson ? (
         <KidsLessonPlayer
+          key={activeLesson.id}
           lesson={activeLesson}
           onExit={handleExitLesson}
           onLessonComplete={handleLessonComplete}
+          onNextLesson={nextLesson ? () => handleSelectLesson(nextLesson.id) : undefined}
         />
       ) : (
         <KidsHomePage onSelectLesson={handleSelectLesson} />

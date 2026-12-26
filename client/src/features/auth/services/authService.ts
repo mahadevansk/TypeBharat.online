@@ -56,7 +56,13 @@ export async function signOut(): Promise<void> {
   await firebaseSignOut(auth);
 }
 
-/** Permanently deletes the signed-in user's data and Firebase Auth account. */
+/**
+ * Permanently deletes the signed-in user's data and Firebase Auth account.
+ *
+ * Spark client-only limitation: Firestore rules require an authenticated user to
+ * delete their own documents, so Firestore cleanup must run before deleteUser().
+ * An atomic rollback across Firestore + Auth requires a server-side Cloud Function.
+ */
 export async function deleteAccount(): Promise<void> {
   const currentUser = requireAuth().currentUser;
   if (!currentUser) {
@@ -67,9 +73,16 @@ export async function deleteAccount(): Promise<void> {
   const lastSignInMs = currentUser.metadata.lastSignInTime
     ? Date.parse(currentUser.metadata.lastSignInTime)
     : 0;
-  // Reauthenticate proactively if session is older than 4 minutes to avoid deleting data before auth fails
-  if (isGoogleUser && Date.now() - lastSignInMs > 4 * 60 * 1000) {
-    await reauthenticateWithPopup(currentUser, new GoogleAuthProvider());
+  const needsRecentLogin =
+    !lastSignInMs || Number.isNaN(lastSignInMs) || Date.now() - lastSignInMs > 4 * 60 * 1000;
+
+  // Verify recent login / reauthenticate before deleting stored data so Auth deletion can succeed
+  if (needsRecentLogin) {
+    if (isGoogleUser) {
+      await reauthenticateWithPopup(currentUser, new GoogleAuthProvider());
+    } else {
+      throw new Error('Please sign out and sign back in before deleting your account.');
+    }
   }
 
   await deleteUserAccountData(currentUser.uid);

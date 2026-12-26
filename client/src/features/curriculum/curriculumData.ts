@@ -351,13 +351,13 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
               title: 'Screen 1: Key J (ப)',
               stageType: 'recognition',
               ta: 'வலது சுட்டுவிரலால் ப (J) அழுத்திப் பழகுங்கள்.',
-              text: 'பப்ப பப்ப பப்ப பப்ப',
+              text: 'ப ப ப ப ப ப ப ப',
             },
             {
               title: 'Screen 2: Key ; (ந)',
               stageType: 'recognition',
               ta: 'வலது சுண்டுவிரலால் ந (;) அழுத்திப் பழகுங்கள்.',
-              text: 'நந் நந் நந் நந்',
+              text: 'ந ந ந ந ந ந ந ந',
             },
             {
               title: 'Screen 3: Key Rhythm',
@@ -439,7 +439,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
               title: 'Screen 2: Key L (த)',
               stageType: 'recognition',
               ta: 'வலது மோதிரவிரலால் த (L) அழுத்திப் பழகுங்கள்.',
-              text: 'ததத ததத ததத ததத',
+              text: 'த த த த த த த த',
             },
             {
               title: 'Screen 3: Syllable தி (L+S)',
@@ -597,7 +597,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
               title: 'Screen 1: Key H (க)',
               stageType: 'recognition',
               ta: 'வலது சுட்டுவிரலை இடதுபுறம் நகர்த்தி க (H) அழுத்துங்கள்.',
-              text: 'ககக ககக ககக ககக',
+              text: 'க க க க க க க க',
             },
             {
               title: 'Screen 2: Key G (எ)',
@@ -609,7 +609,7 @@ export const TAMIL99_CURRICULUM: CurriculumUnit[] = [
               title: 'Screen 3: Key Quote (ய)',
               stageType: 'recognition',
               ta: 'வலது சுண்டுவிரலால் ய (\') அழுத்துங்கள்.',
-              text: 'யயய யயய யயய யயய',
+              text: 'ய ய ய ய ய ய ய ய',
             },
             {
               title: 'Screen 4: Syllable கா (H+Q)',

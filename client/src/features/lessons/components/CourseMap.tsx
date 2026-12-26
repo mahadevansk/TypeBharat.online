@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle, Lock, Star, ChevronRight, Award } from 'lucide-react';
+import { SkipConfirmModal } from './SkipConfirmModal';
 import {
   TAMIL99_CURRICULUM,
   type CurriculumUnit,
@@ -25,9 +26,10 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
   const { t, language } = useTranslation();
   const isTamil = language === 'ta';
   const mastery = getMasterySummary();
+  const [pendingLesson, setPendingLesson] = useState<CurriculumLesson | null>(null);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-10 select-none">
+    <div className="w-full space-y-8 sm:space-y-10 select-none">
       {/* Course Banner */}
       <div className="bg-gradient-to-r from-orange-600 via-amber-600 to-orange-500 rounded-3xl p-8 text-white shadow-xl shadow-orange-500/10">
         <div className="max-w-2xl">
@@ -213,21 +215,25 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
 
                         <button
                           id={`btn-start-${lesson.id}`}
-                          onClick={() => onSelectLesson(lesson)}
-                          disabled={!isUnlocked}
+                          onClick={() => (isUnlocked ? onSelectLesson(lesson) : setPendingLesson(lesson))}
                           className={`
                             flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition
                             ${
                               !isUnlocked
-                                ? 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'
+                                ? 'bg-slate-200 dark:bg-slate-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700'
                                 : isCompleted
                                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
                                 : 'bg-orange-600 hover:bg-orange-700 text-white shadow-md shadow-orange-500/20'
                             }
                           `}
                         >
+                          {!isUnlocked && <Lock size={12} />}
                           <span className={isTamil ? 'font-tamil' : ''}>
-                            {isCompleted ? t('tutorial.practiceAgain') : t('tutorial.start')}
+                            {isCompleted
+                              ? t('tutorial.practiceAgain')
+                              : !isUnlocked
+                              ? t('tutorial.startLocked')
+                              : t('tutorial.start')}
                           </span>
                           <ChevronRight size={14} />
                         </button>
@@ -240,6 +246,20 @@ export const CourseMap: React.FC<CourseMapProps> = ({ onSelectLesson }) => {
           );
         })}
       </div>
+
+      {pendingLesson && (
+        <SkipConfirmModal
+          title={t('tutorial.skipConfirmTitle')}
+          message={t('tutorial.skipConfirmBody', { title: getLessonTitle(pendingLesson, language) })}
+          confirmLabel={t('tutorial.skipConfirmOpenLesson')}
+          onCancel={() => setPendingLesson(null)}
+          onConfirm={() => {
+            const target = pendingLesson;
+            setPendingLesson(null);
+            onSelectLesson(target);
+          }}
+        />
+      )}
     </div>
   );
 };

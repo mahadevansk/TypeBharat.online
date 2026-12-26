@@ -8,18 +8,22 @@ import { completeKidLesson } from '../kidsProgress';
 import { Tamil99Engine } from '../../typing-engine/tamil99/Tamil99Engine';
 import { keyboardSoundService } from '@shared/audio';
 import { useTranslation } from '@shared/i18n';
-import { ArrowLeft, ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+
+const MEET_AUTO_ADVANCE_MS = 2500;
 
 interface KidsLessonPlayerProps {
   lesson: KidLesson;
   onExit: () => void;
   onLessonComplete?: () => void;
+  onNextLesson?: () => void;
 }
 
 export const KidsLessonPlayer: React.FC<KidsLessonPlayerProps> = ({
   lesson,
   onExit,
   onLessonComplete,
+  onNextLesson,
 }) => {
   const { t } = useTranslation();
   const [stepIndex, setStepIndex] = useState(0);
@@ -77,6 +81,15 @@ export const KidsLessonPlayer: React.FC<KidsLessonPlayerProps> = ({
       onLessonComplete?.();
     }
   }, [stepIndex, totalSteps, lesson.id, lesson.targetLetters, onLessonComplete]);
+
+  // Auto-advance the "meet" stage so kids don't have to press Next repeatedly
+  useEffect(() => {
+    if (currentStep.stageType !== 'meet' || isCompleted) return;
+    const timer = setTimeout(() => {
+      advanceStep();
+    }, MEET_AUTO_ADVANCE_MS);
+    return () => clearTimeout(timer);
+  }, [currentStep.stageType, isCompleted, advanceStep]);
 
   // Key matching logic for physical or virtual keyboard
   const handleKeyInput = useCallback(
@@ -229,23 +242,21 @@ export const KidsLessonPlayer: React.FC<KidsLessonPlayerProps> = ({
         </div>
       )}
 
-      {/* ── Bottom Controls ── */}
-      <div className="flex items-center justify-center pt-2">
-        <button
-          type="button"
-          onClick={advanceStep}
-          className={`px-8 py-3.5 rounded-2xl font-extrabold text-base sm:text-lg flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 ${
-            isStepSuccess || currentStep.stageType === 'meet'
-              ? 'bg-amber-400 hover:bg-amber-500 text-amber-950 ring-4 ring-amber-200 dark:ring-amber-800'
-              : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
-          }`}
-        >
-          <span>
-            {stepIndex === totalSteps - 1 ? t('kids.finishActivity') : t('kids.nextLetter')}
-          </span>
-          <ArrowRight size={20} />
-        </button>
-      </div>
+      {/* ── Auto-advance Indicator for Meet Stage ── */}
+      {currentStep.stageType === 'meet' && !isCompleted && (
+        <div className="w-full max-w-xs mx-auto pt-2 text-center space-y-2">
+          <p className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+            {t('kids.autoNextStep')}
+          </p>
+          <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div
+              key={`${lesson.id}-${stepIndex}`}
+              className="h-full bg-amber-400 rounded-full"
+              style={{ animation: `kids-progress-fill ${MEET_AUTO_ADVANCE_MS}ms linear forwards` }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* ── Celebration Modal when Activity Complete ── */}
       {isCompleted && (
@@ -253,6 +264,7 @@ export const KidsLessonPlayer: React.FC<KidsLessonPlayerProps> = ({
           stars={3}
           onContinue={onExit}
           onRetry={handleRestart}
+          onNextLesson={onNextLesson}
         />
       )}
     </div>

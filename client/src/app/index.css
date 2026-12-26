@@ -400,6 +400,10 @@
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
+@keyframes kids-progress-fill {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
 
 .animate-fade-in {
   animation: fade-in 0.25s ease-out;

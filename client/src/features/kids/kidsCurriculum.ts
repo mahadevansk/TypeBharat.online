@@ -440,6 +440,12 @@ export function getKidLessonById(id: string): KidLesson | undefined {
   return KIDS_CURRICULUM.find((l) => l.id === id);
 }
 
+export function getNextKidLesson(currentId: string): KidLesson | undefined {
+  const idx = KIDS_CURRICULUM.findIndex((l) => l.id === currentId);
+  if (idx === -1 || idx >= KIDS_CURRICULUM.length - 1) return undefined;
+  return KIDS_CURRICULUM[idx + 1];
+}
+
 export function getAllKidLetters(): KidLetterInfo[] {
   return Object.values(KID_LETTERS);
 }

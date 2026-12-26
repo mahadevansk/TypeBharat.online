@@ -1,6 +1,6 @@
 import type { KeyboardLayout } from '@languages/types';
 import { normalizeNFC, removeLastGrapheme } from '../utils/scriptUtils';
-import { Tamil99Engine } from '../tamil99/Tamil99Engine';
+import { Tamil99Engine, type EngineInternalState } from '../tamil99/Tamil99Engine';
 
 /**
  * InputEngine — the core in-browser IME for TypeBharat.
@@ -43,6 +43,10 @@ export class InputEngine {
       return this.tamil99Engine.physicalKeystrokes;
     }
     return this._genericKeystrokes;
+  }
+
+  get tamil99State(): EngineInternalState | undefined {
+    return this.isTamil99 ? this.tamil99Engine.state : undefined;
   }
 
   private get isTamil99(): boolean {

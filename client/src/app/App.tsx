@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { NavLink, Outlet, createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
-import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Moon, Sun, Menu, X, Quote, Sparkles, User } from 'lucide-react';
+import { BookOpen, Keyboard, BarChart3, LogIn, LogOut, Moon, Sun, Menu, X, Quote, Sparkles, User, Github, Coffee } from 'lucide-react';
 import { Providers } from './providers';
 import { appRouteChildren } from './routes';
 import { RouteErrorBoundary } from '@shared/components/RouteErrorBoundary';
@@ -11,6 +11,9 @@ import { useTranslation } from '@shared/i18n';
 import { TypingLanguageSelector } from '@features/keyboard/components/TypingLanguageSelector';
 import { SiteLanguageSelector } from '@shared/components/SiteLanguageSelector';
 import { SoundSettingsControl } from '@shared/components/SoundSettingsControl';
+
+const GITHUB_REPO_URL = 'https://github.com/mahadevansk/TypeBharat.online';
+const BUY_ME_A_CHAI_URL = 'https://buymeachai.in/maduraimahadevan';
 
 // ─── Theme Management ────────────────────────────────────────────────────────
 
@@ -112,7 +115,7 @@ function Shell() {
           <div className="flex items-center justify-between gap-2 sm:gap-4 h-14">
             {/* Logo */}
             <NavLink to="/" className="flex items-center gap-2 no-underline shrink-0" aria-label="TypeBharat Home">
-              <TypeBharatLogo className="h-10 w-auto" />
+              <TypeBharatLogo className="h-8 sm:h-10 w-auto" />
             </NavLink>
 
             {/* Desktop Nav */}
@@ -132,14 +135,26 @@ function Shell() {
 
             {/* Right controls */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              {/* Typing Language Selector */}
-              <TypingLanguageSelector />
-
-              {/* Site Interface Language Selector */}
-              <SiteLanguageSelector />
+              {/* Language selectors (moved inside mobile menu on <sm to prevent header overflow) */}
+              <div className="hidden sm:flex items-center gap-1.5 sm:gap-2">
+                <TypingLanguageSelector />
+                <SiteLanguageSelector />
+              </div>
 
               {/* Keyboard Sound Settings Control */}
               <SoundSettingsControl />
+
+              {/* GitHub Repository Link */}
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex btn-ghost p-2"
+                aria-label="TypeBharat on GitHub"
+                title="GitHub"
+              >
+                <Github size={17} />
+              </a>
 
               {/* Theme toggle */}
               <button
@@ -221,7 +236,7 @@ function Shell() {
       </header>
 
       {/* ── Main ── */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
         <Outlet />
       </main>
 
@@ -233,7 +248,7 @@ function Shell() {
           backgroundColor: 'var(--bg-surface-secondary)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <TypeBharatLogo className="h-8 w-auto" />
@@ -260,6 +275,30 @@ function Shell() {
               <NavLink to="/privacy" className="hover:underline" style={{ color: 'var(--text-muted)' }}>
                 {t('footer.privacy')}
               </NavLink>
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:underline"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                <Github size={14} aria-hidden="true" />
+                <span>{t('footer.github')}</span>
+              </a>
+              <a
+                href={BUY_ME_A_CHAI_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium transition-opacity hover:opacity-85"
+                style={{
+                  borderColor: 'var(--border-default)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <Coffee size={13} style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
+                <span className="font-script">{t('footer.buyMeAChai')}</span>
+              </a>
             </div>
           </div>
           <div className="mt-4 pt-4 border-t text-center text-xs" style={{ borderColor: 'var(--border-default)', color: 'var(--text-muted)' }}>

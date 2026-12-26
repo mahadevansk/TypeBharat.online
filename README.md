@@ -75,6 +75,7 @@ npm run build
 - **[Tamil99 Engine Specification](docs/TAMIL99-ENGINE.md)**: Verified key mapping tables, composition rules 1–8, history stack, and scoring formula.
 - **[Cloud Deployment Guide](docs/DEPLOYMENT.md)**: Azure Static Web Apps, Vercel, AWS S3/CloudFront, and Nginx container deployment.
 - **[Technical Audit Report](docs/AUDIT.md)**: Complete findings traceability matrix and remediation records.
+- **[Contributing Guide](CONTRIBUTING.md)**: How to set up locally and contribute code, translations, or new languages.
 
 ---
 

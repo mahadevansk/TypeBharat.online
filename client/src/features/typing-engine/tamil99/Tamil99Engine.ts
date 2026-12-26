@@ -72,6 +72,10 @@ export class Tamil99Engine {
     return this._history;
   }
 
+  public get state(): Readonly<EngineInternalState> {
+    return { ...this._state };
+  }
+
   /**
    * Process a physical key down event using event.code + shiftKey.
    * Completely independent of OS keyboard layout or Caps Lock.

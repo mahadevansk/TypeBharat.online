@@ -1,23 +1,23 @@
 {
   "meta": {
-    "title": "Founder's Vision & Tamil 99 Guide — TypeBharat",
-    "description": "Why I Built TypeBharat — From Tamil 99 Touch Typing to Standardized Computer Keyboard Layouts for All Indian Languages."
+    "title": "Founder's Vision & Tamil 99 Guide - TypeBharat",
+    "description": "Why I Built TypeBharat - From Tamil 99 Touch Typing to Standardized Computer Keyboard Layouts for All Indian Languages."
   },
   "header": {
     "badge": "Founder's Vision & Tamil 99 Guide",
     "title": "The Vision Behind TypeBharat",
-    "subtitle": "Why I Built TypeBharat — From Tamil 99 Touch Typing to Standardized Computer Keyboard Layouts for All Indian Languages."
+    "subtitle": "Why I Built TypeBharat - From Tamil 99 Touch Typing to Standardized Computer Keyboard Layouts for All Indian Languages."
   },
   "founderLetter": {
     "title": "Founder's Vision",
     "byline": "TypeBharat 1.0 · Madurai Mahadevan",
     "introGreeting": "Vanakkam!",
-    "introLead": "The purpose of **TypeBharat (TypeBharat.online)** is to help people learn to type directly in Tamil on their computers using the **Tamil 99 Keyboard Layout**, instead of relying on Tanglish (typing Tamil using English transliteration).",
+    "introLead": "The purpose of **TypeBharat (TypeBharat.online)** is to help people learn to type directly in Indian languages on their computers using their **standardized keyboard layouts** (for example, **Tamil 99** for Tamil and **InScript** for Hindi), instead of relying on English transliteration (such as Tanglish or Hinglish).",
     "paragraphsBeforeDiagram": [
-      "Just as English has the QWERTY keyboard, Tamil has its own dedicated keyboard layout called Tamil 99.",
-      "However, I didn't want to limit this initiative to just a Tamil 99 typing practice website. Last year, I came up with the idea of expanding it into a common platform that would also help people learn standardized keyboard layouts for other Indian languages. That is why I named this platform TypeBharat.",
-      "This idea of TypeBharat came when I started writing articles in Tamil. I explored different ways to type Tamil quickly on a computer. That was when I came to know about the Tamil 99 keyboard layout and its history. I learned how several scholars and experts came together to design this keyboard layout. I also learned that the Tamil Nadu Government officially announced Tamil 99 as the standard keyboard layout for typing Tamil on computers in 1999.",
-      "I then installed the Tamil 99 keyboard layout on my computer and started learning to type using it. I practised for one hour every day for three days. Within those three days, I was able to type in Tamil at a basic speed using the layout.",
+      "Just as English has the QWERTY keyboard, Indian languages have their own dedicated standardized keyboard layouts - such as Tamil 99 for Tamil and InScript for Hindi.",
+      "This idea began when I started writing articles in Tamil and explored different ways to type Tamil quickly on a computer. That was when I came to know about the **Tamil 99** keyboard layout and its history. I learned how several scholars and experts came together to design this layout, and how the Tamil Nadu Government officially announced Tamil 99 as the standard computer keyboard layout for Tamil in 1999.",
+      "Initially, I thought of building a typing practice website only for the Tamil 99 keyboard. However, I didn't want to limit this initiative to just Tamil. Last year, I decided to expand it into a common platform that helps people learn standardized keyboard layouts for all other Indian languages as well - and that is why I named this platform **TypeBharat**.",
+      "When I installed the Tamil 99 keyboard layout on my computer and started learning to type using it, I practised for one hour every day for three days. Within those three days, I was able to type in Tamil at a basic speed using the layout.",
       "I learned to type Tamil by using two screens. On one screen, I kept the Tamil 99 keyboard layout open as a reference. On the other screen, I kept the Tamil text that I wanted to type. This helped me understand the key positions and gradually become familiar with the keyboard layout."
     ],
     "paragraphBelowDiagram": "Using the Tamil 99 typing method, I was able to type easily and quickly with fewer keystrokes. This gave me the idea of building a website that would help people install the Tamil 99 keyboard layout and learn to use it through structured typing practice.",
@@ -25,7 +25,7 @@
       "title": "The Journey of Building TypeBharat",
       "paragraphs": [
         "For a long time, this remained just an idea in my mind. Between office work, other responsibilities, and my tendency to keep postponing things (procrastination), I kept thinking about how to turn this idea into reality.",
-        "With the help of a few wonderful friends, I finally started building this platform using today's AI-powered coding tools and newer approaches such as **Spec-Driven Development** and **Vibe Coding**. The first release of this effort is **TypeBharat 1.0**.",
+        "With the help of a few wonderful friends and the amazing technology of AI, I finally started building this platform using newer approaches such as **Spec-Driven Development** and **Vibe Coding**. The first release of this effort is **TypeBharat 1.0**.",
         "I have released the source code of this platform on GitHub under the MIT License as an **Open Source** project. In future releases, I plan to introduce standardized typing support for other Indian languages as well, with the help of the open-source developer community.",
         "I have used several useful open-source software tools such as Linux, Notepad++, and PowerToys. For quite some time, I have had a desire to become an engineer who builds useful software tools, continuously improves them, and maintains them over time. This website is an expression of that long-standing aspiration."
       ]
@@ -33,7 +33,7 @@
     "paragraphsAfterDiagram": [
       "Using the Tamil 99 typing method, I was able to type easily and quickly with fewer keystrokes. This gave me the idea of building a website that would help people install the Tamil 99 keyboard layout and learn to use it through structured typing practice.",
       "For a long time, this remained just an idea in my mind. Between office work, other responsibilities, and my tendency to keep postponing things (procrastination), I kept thinking about how to turn this idea into reality.",
-      "With the help of a few wonderful friends, I finally started building this platform using today's AI-powered coding tools and newer approaches such as **Spec-Driven Development** and **Vibe Coding**. The first release of this effort is **TypeBharat 1.0**.",
+      "With the help of a few wonderful friends and the amazing technology of AI, I finally started building this platform using newer approaches such as **Spec-Driven Development** and **Vibe Coding**. The first release of this effort is **TypeBharat 1.0**.",
       "I have released the source code of this platform on GitHub under the MIT License as an **Open Source** project. In future releases, I plan to introduce standardized typing support for other Indian languages as well, with the help of the open-source developer community.",
       "I have used several useful open-source software tools such as Linux, Notepad++, and PowerToys. For quite some time, I have had a desire to become an engineer who builds useful software tools, continuously improves them, and maintains them over time. This website is an expression of that long-standing aspiration."
     ],
@@ -97,7 +97,7 @@
     "badge": "Native OS Setup Guide",
     "title": "OS Configuration Guide",
     "subtitle": "How to enable native Tamil 99 typing on Windows, macOS, and Linux",
-    "advisoryNote": "You do not need to install anything to learn or practice on TypeBharat — our web tutor maps your keyboard directly in the browser! Use this OS guide only when you want to type Tamil 99 system-wide in Microsoft Word, Google Docs, Email, or WhatsApp."
+    "advisoryNote": "You do not need to install anything to learn or practice on TypeBharat - our web tutor maps your keyboard directly in the browser! Use this OS guide only when you want to type Tamil 99 system-wide in Microsoft Word, Google Docs, Email, or WhatsApp."
   },
   "cta": {
     "title": "Ready to Master Tamil 99 Typing?",

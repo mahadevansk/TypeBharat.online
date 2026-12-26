@@ -13,6 +13,8 @@ import { describe, it, expect } from 'vitest';
 import { TAMIL99_CURRICULUM, getLessonAllowedKeys } from './curriculumData';
 import { encodeTamil99Text, getKeyDifficulty } from './curriculumEngine';
 import { TAMIL99_PHYSICAL_KEY_MAP } from '../typing-engine/tamil99/fingerMapping';
+import { Tamil99Engine } from '../typing-engine/tamil99/Tamil99Engine';
+import { getNextTamil99Keystroke } from '../typing-engine/tamil99/tamil99KeyGuide';
 
 describe('Curriculum Validation Tests', () => {
   const segmenter = new Intl.Segmenter('ta', { granularity: 'grapheme' });
@@ -106,5 +108,39 @@ describe('Curriculum Validation Tests', () => {
     expect(getKeyDifficulty('KeyF')).toBe(1);
     expect(getKeyDifficulty('KeyQ')).toBe(3);
     expect(getKeyDifficulty('KeyQ', true)).toBe(4);
+  });
+
+  it('verifies every stage is completable by following getNextTamil99Keystroke with Tamil99Engine', () => {
+    const failures: string[] = [];
+    for (const unit of TAMIL99_CURRICULUM) {
+      for (const lesson of unit.lessons) {
+        for (const stage of lesson.stages) {
+          const engine = new Tamil99Engine();
+          let steps = 0;
+          const maxSteps = stage.targetText.length * 4 + 20;
+          let failedReason = '';
+          while (engine.text !== stage.targetText && steps < maxSteps) {
+            const guidance = getNextTamil99Keystroke(stage.targetText, engine.text, engine.state);
+            if (!guidance) {
+              failedReason = `null guidance at "${engine.text}"`;
+              break;
+            }
+            engine.handleKeyDown(guidance.code, guidance.requiresShift);
+            if (!Tamil99Engine.isPrefixMatch(engine.text, stage.targetText)) {
+              failedReason = `prefix mismatch after ${guidance.code}(shift=${guidance.requiresShift}): got "${engine.text}" for target "${stage.targetText}"`;
+              break;
+            }
+            steps++;
+          }
+          if (!failedReason && engine.text !== stage.targetText) {
+            failedReason = `did not finish in ${maxSteps} steps (at "${engine.text}")`;
+          }
+          if (failedReason) {
+            failures.push(`${lesson.id} / ${stage.id}: ${failedReason}`);
+          }
+        }
+      }
+    }
+    expect(failures).toEqual([]);
   });
 });

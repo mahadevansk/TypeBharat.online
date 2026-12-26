@@ -10,6 +10,7 @@ import { useInputEngine } from '../../typing-engine/hooks/useInputEngine';
 import { splitGraphemes, getClusterProgress } from '../../typing-engine/utils/scriptUtils';
 import { VirtualKeyboard } from '../../keyboard/components/VirtualKeyboard';
 import { LessonResultsModal } from './LessonResultsModal';
+import { SkipConfirmModal } from './SkipConfirmModal';
 import { saveTypingSession } from '../../../shared/lib/firebase';
 import { tamil99Layout } from '../../../languages/tamil/tamilKeyboard';
 import { getNextTamil99Keystroke } from '../../typing-engine/tamil99/tamil99KeyGuide';
@@ -33,6 +34,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   const [stageIndex, setStageIndex] = useState(0);
   const [showResultsModal, setShowResultsModal] = useState(false);
+  const [pendingStageIndex, setPendingStageIndex] = useState<number | null>(null);
   const [isFocused, setIsFocused] = useState(true);
   const inputContainerRef = useRef<HTMLDivElement>(null);
 
@@ -64,6 +66,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     activeKey,
     isShiftActive,
     isPrefixValid,
+    tamil99State,
     handleKeyDown,
     handleKeyUp,
     reset,
@@ -80,7 +83,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   // Keep typing container focused when user clicks anywhere in the card
   const handleCardClick = () => {
-    inputContainerRef.current?.focus();
+    if (pendingStageIndex === null && !showResultsModal) {
+      inputContainerRef.current?.focus();
+    }
   };
 
   const targetGraphemes = useMemo(() => splitGraphemes(currentStage.targetText), [currentStage.targetText]);
@@ -144,8 +149,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   // Intelligent next keystroke guidance
   const nextGuidance = useMemo(() => {
-    return getNextTamil99Keystroke(currentStage.targetText, typedText);
-  }, [currentStage.targetText, typedText]);
+    return getNextTamil99Keystroke(currentStage.targetText, typedText, tamil99State);
+  }, [currentStage.targetText, typedText, tamil99State]);
 
   const startTimeRef = useRef<number | null>(null);
 
@@ -190,7 +195,6 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         duration_seconds: durationSeconds,
         mode: 'lesson',
         language: 'ta',
-        text_typed: typedText,
       });
     }
   }, [
@@ -205,14 +209,21 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     durationSeconds,
   ]);
 
+  const jumpToStage = useCallback((index: number) => {
+    setStageIndex(index);
+    setShowResultsModal(false);
+    startTimeRef.current = null;
+    reset();
+    setTimeout(() => inputContainerRef.current?.focus(), 50);
+  }, [reset]);
+
   const handleSelectStage = (index: number) => {
     const stg = lesson.stages[index];
-    if (stg && isStageUnlocked(stg.id)) {
-      setStageIndex(index);
-      setShowResultsModal(false);
-      startTimeRef.current = null;
-      reset();
-      setTimeout(() => inputContainerRef.current?.focus(), 50);
+    if (!stg) return;
+    if (isStageUnlocked(stg.id)) {
+      jumpToStage(index);
+    } else {
+      setPendingStageIndex(index);
     }
   };
 
@@ -240,7 +251,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
   }, [stageIndex, lesson.stages.length, reset, onLessonComplete, onBackToCourse]);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-3 select-none" onClick={handleCardClick}>
+    <div className="w-full max-w-6xl mx-auto space-y-3 select-none" onClick={handleCardClick}>
       {/* ── Top Navigation & Screen HUD ── */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2 sm:gap-3">
@@ -323,7 +334,6 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 <button
                   key={stg.id}
                   onClick={() => handleSelectStage(i)}
-                  disabled={!unlocked}
                   className={`
                     flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all
                     ${
@@ -333,7 +343,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                         ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
                         : unlocked
                         ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-                        : 'bg-slate-100 dark:bg-slate-800/40 text-slate-400 dark:text-slate-600 opacity-50 cursor-not-allowed'
+                        : 'bg-slate-100 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 opacity-70 hover:opacity-100 hover:bg-slate-200 dark:hover:bg-slate-800'
                     }
                   `}
                 >
@@ -566,14 +576,18 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       </div>
 
       {/* ── 5-Row Visual Keyboard with Next Key Glowing, Light Beam, and Overlaid Hands ── */}
-      <VirtualKeyboard
-        highlightKey={nextGuidance ? nextGuidance.code : activeKey}
-        activeKeys={activeCode ? [activeCode] : []}
-        activeFinger={nextGuidance?.finger}
-        requiresShift={nextGuidance?.requiresShift}
-        showShift={isShiftActive || Boolean(nextGuidance?.requiresShift)}
-        showHands={true}
-      />
+      <div className="w-full overflow-x-auto md:overflow-visible pb-2 md:pb-0">
+        <div className="min-w-[700px] md:min-w-0">
+          <VirtualKeyboard
+            highlightKey={nextGuidance ? nextGuidance.code : activeKey}
+            activeKeys={activeCode ? [activeCode] : []}
+            activeFinger={nextGuidance?.finger}
+            requiresShift={nextGuidance?.requiresShift}
+            showShift={isShiftActive || Boolean(nextGuidance?.requiresShift)}
+            showHands={true}
+          />
+        </div>
+      </div>
 
       {/* Results Modal */}
       {showResultsModal && (
@@ -589,6 +603,23 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           onRetry={handleRetry}
           onContinue={handleContinue}
           onBackToCourse={onBackToCourse}
+        />
+      )}
+
+      {pendingStageIndex !== null && (
+        <SkipConfirmModal
+          title={t('tutorial.skipConfirmStageTitle')}
+          message={t('tutorial.skipConfirmStageBody', { num: pendingStageIndex + 1 })}
+          confirmLabel={t('tutorial.skipConfirmOpenScreen')}
+          onCancel={() => {
+            setPendingStageIndex(null);
+            setTimeout(() => inputContainerRef.current?.focus(), 50);
+          }}
+          onConfirm={() => {
+            const targetIdx = pendingStageIndex;
+            setPendingStageIndex(null);
+            jumpToStage(targetIdx);
+          }}
         />
       )}
     </div>

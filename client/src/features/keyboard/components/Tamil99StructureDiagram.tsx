@@ -21,7 +21,7 @@ interface KeyModel {
 }
 
 const ROW_0: KeyModel[] = [
-  { code: 'Backquote', charKey: '`', base: '`', shift: '~', hand: 'special', isSpecial: true, width: 'w-10 sm:w-12' },
+  { code: 'Backquote', charKey: '`', base: '`', shift: '~', hand: 'special', isSpecial: true, width: 'w-10 md:w-auto md:flex-[1]' },
   { code: 'Digit1', charKey: '1', base: '1', shift: '!', hand: 'left', isSpecial: true },
   { code: 'Digit2', charKey: '2', base: '2', shift: '@', hand: 'left', isSpecial: true },
   { code: 'Digit3', charKey: '3', base: '3', shift: '#', hand: 'left', isSpecial: true },
@@ -34,11 +34,11 @@ const ROW_0: KeyModel[] = [
   { code: 'Digit0', charKey: '0', base: '0', shift: ')', hand: 'right', isSpecial: true },
   { code: 'Minus', charKey: '-', base: '-', shift: '_', hand: 'right', isSpecial: true },
   { code: 'Equal', charKey: '=', base: '=', shift: '+', hand: 'right', isSpecial: true },
-  { code: 'Backspace', charKey: '⌫', base: '', label: 'Backspace', hand: 'special', isSpecial: true, width: 'w-16 sm:w-20' },
+  { code: 'Backspace', charKey: '⌫', base: '', label: 'Backspace', hand: 'special', isSpecial: true, width: 'w-16 md:w-auto md:flex-[1.7]' },
 ];
 
 const ROW_1: KeyModel[] = [
-  { code: 'Tab', charKey: '⇥', base: '', label: 'Tab', hand: 'special', isSpecial: true, width: 'w-14 sm:w-16' },
+  { code: 'Tab', charKey: '⇥', base: '', label: 'Tab', hand: 'special', isSpecial: true, width: 'w-14 md:w-auto md:flex-[1.4]' },
   { code: 'KeyQ', charKey: 'Q', base: 'ஆ', shift: 'ஸ', hand: 'left', isVowel: true },
   { code: 'KeyW', charKey: 'W', base: 'ஈ', shift: 'ஷ', hand: 'left', isVowel: true },
   { code: 'KeyE', charKey: 'E', base: 'ஊ', shift: 'ஜ', hand: 'left', isVowel: true },
@@ -51,11 +51,11 @@ const ROW_1: KeyModel[] = [
   { code: 'KeyP', charKey: 'P', base: 'ண', hand: 'right', isConsonant: true },
   { code: 'BracketLeft', charKey: '[', base: 'ச', shift: '{', hand: 'right', isConsonant: true },
   { code: 'BracketRight', charKey: ']', base: 'ஞ', shift: '}', hand: 'right', isConsonant: true },
-  { code: 'Backslash', charKey: '\\', base: '\\', shift: '|', hand: 'special', isSpecial: true, width: 'w-12 sm:w-14' },
+  { code: 'Backslash', charKey: '\\', base: '\\', shift: '|', hand: 'special', isSpecial: true, width: 'w-12 md:w-auto md:flex-[1.3]' },
 ];
 
 const ROW_2: KeyModel[] = [
-  { code: 'CapsLock', charKey: '⇪', base: '', label: 'Caps', hand: 'special', isSpecial: true, width: 'w-16 sm:w-20' },
+  { code: 'CapsLock', charKey: '⇪', base: '', label: 'Caps', hand: 'special', isSpecial: true, width: 'w-16 md:w-auto md:flex-[1.7]' },
   { code: 'KeyA', charKey: 'A', base: 'அ', hand: 'left', isVowel: true },
   { code: 'KeyS', charKey: 'S', base: 'இ', hand: 'left', isVowel: true },
   { code: 'KeyD', charKey: 'D', base: 'உ', hand: 'left', isVowel: true },
@@ -67,11 +67,11 @@ const ROW_2: KeyModel[] = [
   { code: 'KeyL', charKey: 'L', base: 'த', hand: 'right', isConsonant: true },
   { code: 'Semicolon', charKey: ';', base: 'ந', shift: ':', hand: 'right', isConsonant: true },
   { code: 'Quote', charKey: "'", base: 'ய', shift: '"', hand: 'right', isConsonant: true },
-  { code: 'Enter', charKey: '↵', base: '', label: 'Enter', hand: 'special', isSpecial: true, width: 'w-16 sm:w-20' },
+  { code: 'Enter', charKey: '↵', base: '', label: 'Enter', hand: 'special', isSpecial: true, width: 'w-16 md:w-auto md:flex-[1.9]' },
 ];
 
 const ROW_3: KeyModel[] = [
-  { code: 'ShiftLeft', charKey: '⇧', base: '', label: 'Shift', hand: 'special', isSpecial: true, width: 'w-20 sm:w-24' },
+  { code: 'ShiftLeft', charKey: '⇧', base: '', label: 'Shift', hand: 'special', isSpecial: true, width: 'w-20 md:w-auto md:flex-[2.3]' },
   { code: 'KeyZ', charKey: 'Z', base: 'ஔ', hand: 'left', isVowel: true },
   { code: 'KeyX', charKey: 'X', base: 'ஓ', hand: 'left', isVowel: true },
   { code: 'KeyC', charKey: 'C', base: 'ஒ', hand: 'left', isVowel: true },
@@ -82,7 +82,7 @@ const ROW_3: KeyModel[] = [
   { code: 'Comma', charKey: ',', base: ',', shift: '<', hand: 'right', isSpecial: true },
   { code: 'Period', charKey: '.', base: '.', shift: '>', hand: 'right', isSpecial: true },
   { code: 'Slash', charKey: '/', base: 'ழ', shift: '?', hand: 'right', isConsonant: true },
-  { code: 'ShiftRight', charKey: '⇧', base: '', label: 'Shift', hand: 'special', isSpecial: true, width: 'w-20 sm:w-24' },
+  { code: 'ShiftRight', charKey: '⇧', base: '', label: 'Shift', hand: 'special', isSpecial: true, width: 'w-20 md:w-auto md:flex-[2.3]' },
 ];
 
 export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = ({
@@ -92,7 +92,7 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
   const [showShiftLayer, setShowShiftLayer] = useState(false);
 
   const renderKey = (key: KeyModel) => {
-    const widthClass = key.width || 'w-10 sm:w-12';
+    const widthClass = key.width || 'w-10 md:w-auto md:flex-1';
     const isGranthaKey = Boolean(key.shift && ['ஸ', 'ஷ', 'ஜ', 'ஹ', 'க்ஷ', 'ஸ்ரீ', 'ஃ'].includes(key.shift));
 
     // Dynamic keycap background and borders based on Tamil99 scientific zones
@@ -160,7 +160,7 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
 
   return (
     <div
-      className={`rounded-3xl border p-4 sm:p-6 md:p-8 my-8 shadow-xl overflow-hidden transition-all ${className}`}
+      className={`rounded-3xl border p-3 sm:p-6 md:p-8 my-6 sm:my-8 shadow-xl overflow-hidden transition-all ${className}`}
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-default)',
@@ -253,44 +253,47 @@ export const Tamil99StructureDiagram: React.FC<Tamil99StructureDiagramProps> = (
         </div>
       </div>
 
-      {/* ── Visual Keyboard Representation (Horizontally scrollable on small screens) ── */}
-      <div className="overflow-x-auto pb-3 pt-1 -mx-2 sm:mx-0 px-2 sm:px-0">
-        <div className="min-w-[660px] sm:min-w-[700px] flex flex-col gap-1.5 sm:gap-2 p-3 sm:p-4 rounded-2xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+      {/* ── Visual Keyboard Representation (Fits full width on tablet/desktop; scrolls only on mobile) ── */}
+      <div className="md:hidden text-center text-[11px] font-medium mb-1.5" style={{ color: 'var(--text-muted)' }}>
+        {isTamil ? '← முழு விசைப்பலகையைப் பார்க்க பக்கவாட்டில் நகர்த்தவும் →' : '← Swipe horizontally to view full keyboard →'}
+      </div>
+      <div className="overflow-x-auto md:overflow-visible pb-2 md:pb-0 -mx-1 sm:mx-0 px-1 sm:px-0">
+        <div className="min-w-[640px] md:min-w-0 md:w-full flex flex-col gap-1.5 sm:gap-2 p-2.5 sm:p-4 rounded-2xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
           {/* Row 0 */}
-          <div className="flex gap-1 sm:gap-1.5 justify-center">
+          <div className="flex gap-1 sm:gap-1.5 justify-center w-full">
             {ROW_0.map(renderKey)}
           </div>
 
           {/* Row 1 */}
-          <div className="flex gap-1 sm:gap-1.5 justify-center">
+          <div className="flex gap-1 sm:gap-1.5 justify-center w-full">
             {ROW_1.map(renderKey)}
           </div>
 
           {/* Row 2 (Home Row) */}
-          <div className="flex gap-1 sm:gap-1.5 justify-center">
+          <div className="flex gap-1 sm:gap-1.5 justify-center w-full">
             {ROW_2.map(renderKey)}
           </div>
 
           {/* Row 3 */}
-          <div className="flex gap-1 sm:gap-1.5 justify-center">
+          <div className="flex gap-1 sm:gap-1.5 justify-center w-full">
             {ROW_3.map(renderKey)}
           </div>
 
           {/* Row 4 (Spacebar Row) */}
-          <div className="flex gap-1 sm:gap-1.5 justify-center">
-            <div className="h-12 sm:h-14 w-14 sm:w-16 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-semibold">
+          <div className="flex gap-1 sm:gap-1.5 justify-center w-full">
+            <div className="h-12 sm:h-14 w-14 md:w-auto md:flex-[1.4] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-semibold">
               Ctrl
             </div>
-            <div className="h-12 sm:h-14 w-12 sm:w-14 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-semibold">
+            <div className="h-12 sm:h-14 w-12 md:w-auto md:flex-[1.2] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-semibold">
               Alt
             </div>
-            <div className="h-12 sm:h-14 flex-1 max-w-[340px] sm:max-w-[380px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs sm:text-sm font-tamil font-semibold shadow-sm">
+            <div className="h-12 sm:h-14 flex-1 md:flex-[6] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs sm:text-sm font-tamil font-semibold shadow-sm">
               {isTamil ? 'Space Bar (வெற்றிடம்)' : 'Space Bar'}
             </div>
-            <div className="h-12 sm:h-14 w-12 sm:w-14 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-semibold">
+            <div className="h-12 sm:h-14 w-12 md:w-auto md:flex-[1.2] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-semibold">
               Alt
             </div>
-            <div className="h-12 sm:h-14 w-14 sm:w-16 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-semibold">
+            <div className="h-12 sm:h-14 w-14 md:w-auto md:flex-[1.4] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-xs font-semibold">
               Ctrl
             </div>
           </div>

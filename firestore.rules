@@ -1,0 +1,120 @@
+rules_version = '2';
+
+// TypeBharat Cloud Firestore Security Rules
+//
+// Derived strictly from client/src/shared/lib/firebase.ts:
+//   - typing_sessions/{sessionId}  (authenticated users only; guests use localStorage)
+//   - user_profiles/{userId}       (owner get/create/delete only; no list or update)
+//
+// Static content (lessons, Tamil99 keyboard layout, literature corpus, Kids Mode,
+// i18n copy) is bundled in the frontend — no public Firestore collections exist yet.
+// No admin panel or Cloud Functions exist yet. If admin features are added later,
+// restrict them with verified custom claims (request.auth.token.admin == true) set
+// by Firebase Admin SDK — never trust client-supplied role/isAdmin fields.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Matches JS Date.prototype.toISOString() (e.g. 2026-12-26T11:25:00.123Z)
+    function isIsoTimestamp(value) {
+      return value is string
+        && value.size() >= 20
+        && value.size() <= 24
+        && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$');
+    }
+
+    // Matches sanitizeSession() + saveTypingSession() in client/src/shared/lib/firebase.ts
+    // and language codes from INDIAN_LANGUAGES_CATALOG in client/src/languages/catalog.ts.
+    function isValidTypingSession(d) {
+      let allowedKeys = [
+        'user_id',
+        'wpm',
+        'accuracy',
+        'duration_seconds',
+        'mode',
+        'language',
+        'created_at'
+      ];
+      let allowedModes = ['tutorial', 'speed_test', 'speed_test_timed', 'lesson'];
+      let allowedLanguages = [
+        'ta', 'hi', 'kn', 'te', 'ml', 'mr', 'bn', 'gu', 'pa', 'or', 'as', 'sa', 'ur'
+      ];
+      return d.keys().hasAll(allowedKeys)
+        && d.keys().hasOnly(allowedKeys)
+        && d.user_id is string
+        && d.user_id == request.auth.uid
+        && d.wpm is int && d.wpm >= 0 && d.wpm <= 300
+        && d.accuracy is int && d.accuracy >= 0 && d.accuracy <= 100
+        && d.duration_seconds is int && d.duration_seconds >= 1 && d.duration_seconds <= 7200
+        && d.mode is string && d.mode in allowedModes
+        && d.language is string && d.language in allowedLanguages
+        && isIsoTimestamp(d.created_at);
+    }
+
+    // Matches createUserProfile() in client/src/shared/lib/firebase.ts.
+    // Stats start at 0; client cannot self-assign elevated stats or role fields.
+    function isValidNewUserProfile(userId, d) {
+      let requiredKeys = [
+        'id',
+        'total_sessions',
+        'best_wpm',
+        'average_wpm',
+        'created_at',
+        'updated_at'
+      ];
+      let allowedKeys = [
+        'id',
+        'display_name',
+        'total_sessions',
+        'best_wpm',
+        'average_wpm',
+        'created_at',
+        'updated_at'
+      ];
+      let validDisplayName = !('display_name' in d)
+        || (d.display_name is string && d.display_name.size() >= 1 && d.display_name.size() <= 120);
+
+      return d.keys().hasAll(requiredKeys)
+        && d.keys().hasOnly(allowedKeys)
+        && validDisplayName
+        && d.id is string && d.id == userId
+        && d.total_sessions is int && d.total_sessions == 0
+        && d.best_wpm is int && d.best_wpm == 0
+        && d.average_wpm is int && d.average_wpm == 0
+        && isIsoTimestamp(d.created_at)
+        && isIsoTimestamp(d.updated_at);
+    }
+
+    // Authenticated users can read, create, and delete only their own typing sessions.
+    // Unauthenticated guest sessions stay in localStorage (anonymous_id cannot be verified by Firestore).
+    match /typing_sessions/{sessionId} {
+      allow read: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow create: if isSignedIn() && isValidTypingSession(request.resource.data);
+      allow update: if false;
+      allow delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+    }
+
+    // Authenticated users can get, create (once), and delete only their own profile document.
+    // Collection listing and client-side updates are denied to prevent enumeration and stat/role tampering.
+    match /user_profiles/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidNewUserProfile(userId, request.resource.data);
+      allow update: if false;
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny for all unmatched collections and subcollections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
